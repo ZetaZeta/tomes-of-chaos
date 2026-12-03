@@ -185,7 +185,7 @@ func run_sim(n: int, per: int, seed_: int) -> void:
 			by_lvl[l].append(id)
 	var bags := {}
 	var envs: Array = DB.envs.keys()
-	var objs := ["slay_all", "slay_wizard", "retrieve"]
+	var objs := ["slay_all", "slay_wizard", "retrieve", "survive"]
 	var rows: Array = []
 	for i in range(n):
 		var load_: Array = []
@@ -263,7 +263,7 @@ func run_paired(force: Array, m: int, seed_: int, per: int) -> void:
 				by_lvl[l] = []
 			by_lvl[l].append(id)
 	var envs: Array = DB.envs.keys()
-	var objs := ["slay_all", "slay_wizard", "retrieve"]
+	var objs := ["slay_all", "slay_wizard", "retrieve", "survive"]
 	var rows: Array = []
 	for id in force:
 		if not DB.spells.has(id):
@@ -398,7 +398,7 @@ func run_mix(n: int, seed_: int, need: Array = []) -> void:
 	var pools := _role_pools()
 	var bags := {}
 	var envs: Array = DB.envs.keys()
-	var objs := ["slay_all", "slay_wizard", "retrieve"]
+	var objs := ["slay_all", "slay_wizard", "retrieve", "survive"]
 	var archs: Array = ["summoner", "balanced", "blaster", "controller", "light_summons"]
 	var rows: Array = []
 	var need_by_key := {}
@@ -446,7 +446,7 @@ func run_mix_paired(force: Array, m: int, seed_: int) -> void:
 	rng.seed = seed_ * 104729
 	var pools := _role_pools()
 	var envs: Array = DB.envs.keys()
-	var objs := ["slay_all", "slay_wizard", "retrieve"]
+	var objs := ["slay_all", "slay_wizard", "retrieve", "survive"]
 	var archs: Array = ARCHETYPES.keys()
 	var rows: Array = []
 	for id in force:

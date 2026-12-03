@@ -19,6 +19,53 @@ const MOD_INFO := {
 	"carrier": "A thief carries the book and runs from you. Kill it to claim the book.",
 }
 
+## Reinforcement style for a mission: "none", "limited" (a few waves, then it is over) or "endless" (they keep coming, so
+## killing everything cannot win). Deterministic from the offer, so the map screen can announce it.
+static func reinf_mode(objective: String, diff: float, p_seed: int) -> String:
+	if objective == "survive":
+		return "endless"
+	if diff < 1.8:
+		return "none"
+	var r := RandomNumberGenerator.new()
+	r.seed = p_seed ^ 0x7e1af
+	var x := r.randf()
+	var p_lim := 0.0
+	var p_end := 0.0
+	match objective:
+		"retrieve":
+			p_lim = clampf((diff - 1.5) * 0.15, 0.0, 0.35)
+			p_end = clampf((diff - 2.4) * 0.2, 0.0, 0.4)
+		"slay_all":
+			p_lim = clampf((diff - 1.8) * 0.2, 0.0, 0.4)
+		"slay_wizard":
+			p_lim = clampf((diff - 2.5) * 0.15, 0.0, 0.3)
+			p_end = clampf((diff - 3.0) * 0.15, 0.0, 0.3)
+	if x < p_lim:
+		return "limited"
+	if x > 1.0 - p_end:
+		return "endless"
+	return "none"
+
+## How many rounds a "survive" mission lasts.
+static func survive_turns(diff: float) -> int:
+	return clampi(6 + int(diff * 1.5), 7, 14)
+
+## One reinforcement wave: monsters from the level's pool, up to `budget` worth of tier cost.
+static func roll_wave(rng: RandomNumberGenerator, pool: Array, budget: float) -> Array:
+	var ids: Array = []
+	var safety := 0
+	while budget > 0.9 and safety < 20 and not pool.is_empty():
+		safety += 1
+		var pick: Array = _weighted_entry(rng, pool)
+		if pick.is_empty():
+			break
+		var cost: float = TIER_COST[DB.monsters[pick[0]].tier]
+		if cost > budget + 1.0:
+			continue
+		ids.append(pick[0])
+		budget -= cost
+	return ids
+
 static func mission_mods(objective: String, diff: float, p_seed: int) -> Array:
 	if objective != "retrieve" or diff < 1.8:
 		return []
@@ -103,6 +150,10 @@ static func generate(env_id: String, diff: float, objective: String, p_seed: int
 		b.board.sight_limit = 4
 	b.difficulty = diff
 	b.objective = {"type": objective}
+	var rmode := reinf_mode(objective, diff, p_seed)
+	b.objective["reinf"] = rmode
+	if objective == "survive":
+		b.objective["turns"] = survive_turns(diff)
 	var rng := b.rng
 	var bd := b.board
 	var start := Vector2i(1, DB.H / 2)
@@ -204,6 +255,8 @@ static func generate(env_id: String, diff: float, objective: String, p_seed: int
 			n_wiz = 1 if rng.randf() < 0.30 + diff * 0.05 else 0
 		"retrieve":
 			n_wiz = 1 if rng.randf() < 0.2 + diff * 0.05 else 0
+		"survive":
+			n_wiz = 0
 	for i in range(n_wiz):
 		var p := _pick(rng, free, taken, bd.w - 5)
 		if p == Vector2i(-1, -1):
@@ -215,6 +268,14 @@ static func generate(env_id: String, diff: float, objective: String, p_seed: int
 	var budget := 2.5 + diff * 2.2
 	if objective == "slay_wizard":
 		budget *= 0.7
+	if objective == "survive":
+		budget *= 0.55
+	if rmode != "none":
+		var waves := 1 + int(diff / 1.5)
+		b.reinf = {"mode": rmode, "period": 3 if diff < 3.5 else 2, "arrive": 3, "waves_left": clampi(waves, 1, 4),
+			"budget": 1.4 + diff * 0.9, "pool": pool.duplicate(), "spots": [], "ids": []}
+		if objective == "survive":
+			b.reinf["arrive"] = 2
 	var guard_count := 0
 	var safety := 0
 	while budget > 0.9 and safety < 40:

@@ -5418,6 +5418,34 @@ func test_wave56() -> void:
 	var gap8: int = Board.cheb(nec.pos, b8.player.pos)
 	if gap8 < 3:
 		issue("A summoner should step back from an adjacent foe (gap %d)" % gap8)
+	# Reinforcements: marked a round ahead, then they land; endless waves block the kill-everything win; survive ends on time
+	var b9 := arena([])
+	b9.reinf = {"mode": "limited", "period": 3, "arrive": 3, "waves_left": 1, "budget": 3.0, "pool": [["goblin_archer", 1.0]], "spots": [], "ids": []}
+	b9.round_no = 2
+	b9._reinforce_tick()
+	if b9.reinf.spots.is_empty():
+		issue("Reinforcements should be marked a round ahead")
+	var n_before9: int = b9.board.units_of(Battle.ENEMY).size()
+	b9.round_no = 3
+	b9._reinforce_tick()
+	if b9.board.units_of(Battle.ENEMY).size() <= n_before9:
+		issue("Reinforcements did not land")
+	if b9.reinf_active():
+		issue("A spent limited wave should end the reinforcements")
+	var b10 := arena([])
+	b10.reinf = {"mode": "endless", "period": 3, "arrive": 9, "waves_left": 1, "budget": 3.0, "pool": [["goblin_archer", 1.0]], "spots": [], "ids": []}
+	for fe in b10.board.units_of(Battle.ENEMY):
+		fe.alive = false
+	b10._cleanup()
+	b10.check_end()
+	if b10.result != "":
+		issue("Killing everything must not win while reinforcements are endless")
+	var b11 := arena([])
+	b11.objective = {"type": "survive", "turns": 3}
+	b11.round_no = 3
+	b11._reinforce_tick()
+	if b11.result != "win":
+		issue("Surviving the set rounds should win")
 	print("wave56 tests done")
 
 func test_wave55() -> void:

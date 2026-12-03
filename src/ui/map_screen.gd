@@ -72,7 +72,7 @@ func _card(o: Dictionary) -> Control:
 	d.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	v.add_child(d)
 	var mods := LevelGen.mission_mods(o.obj, o.diff, o.seed)
-	v.add_child(UIKit.rich("[b]Goal:[/b] %s" % Game.objective_text(o.obj, mods)))
+	v.add_child(UIKit.rich("[b]Goal:[/b] %s" % Game.objective_text(o.obj, mods, false, LevelGen.reinf_mode(o.obj, o.diff, o.seed), LevelGen.survive_turns(o.diff))))
 	var band := clampi(int((o.diff - Game.base_difficulty() + 0.9) / 0.75), 0, 3)
 	var dc: Color = [UIKit.GOOD, UIKit.TEXT, Color("f0a050"), UIKit.BAD][band]
 	var skulls := "☠".repeat(1 + band)

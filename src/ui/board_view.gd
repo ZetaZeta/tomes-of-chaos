@@ -335,6 +335,15 @@ func _draw_overlay(o: Node2D) -> void:
 				var c := Vector2(r.position.x + r.size.x / 2.0, r.position.y - 6.0 + bob)
 				o.draw_colored_polygon(PackedVector2Array([c + Vector2(0, 9), c + Vector2(-8, -3), c + Vector2(8, -3)]), Color(1.0, 0.85, 0.3, 0.95))
 				o.draw_rect(r.grow(-1), Color(1.0, 0.85, 0.3, 0.6 + 0.3 * sin(t * 4.0)), false, 2.0)
+	# reinforcements marked for the end of this round
+	if battle != null and not battle.reinf.is_empty() and not battle.reinf.spots.is_empty():
+		for sp in battle.reinf.spots:
+			var rr := tile_rect(sp)
+			var pc := rr.get_center()
+			var pul := 0.5 + 0.5 * sin(t * 5.0)
+			o.draw_rect(rr.grow(-2), Color(0.85, 0.1, 0.15, 0.18 + 0.15 * pul))
+			o.draw_arc(pc, 17.0 + 3.0 * pul, 0, TAU, 28, Color(1.0, 0.25, 0.25, 0.95), 3.0)
+			o.draw_arc(pc, 9.0, 0, TAU, 20, Color(1.0, 0.6, 0.4, 0.9), 2.0)
 	if selected_tile.x >= 0:
 		var a2 := 0.8 + 0.2 * sin(t * 5.0)
 		o.draw_rect(tile_rect(selected_tile).grow(-1), Color(1, 0.95, 0.4, a2), false, 3.0)

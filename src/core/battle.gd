@@ -14,6 +14,8 @@ var phase: String = "player"        # player | enemy | over
 var events: Array = []
 var result: String = ""             # "" | win | lose
 var objective: Dictionary = {"type": "slay_all"}
+## Enemy reinforcements: {mode, period, arrive (round at whose end the next wave lands), waves_left, budget, pool, spots, ids}
+var reinf: Dictionary = {}
 var env_id: String = ""
 var difficulty: float = 1.0
 var rng := RandomNumberGenerator.new()
@@ -2789,12 +2791,76 @@ func end_player_phase() -> void:
 	round_no += 1
 	begin_player_phase()
 
+## True while more enemies are still due: killing everyone on the field is then not a victory.
+func reinf_active() -> bool:
+	if reinf.is_empty():
+		return false
+	if reinf.mode == "endless":
+		return true
+	return int(reinf.waves_left) > 0
+
+## Rounds until the telegraphed wave lands (1 = at the end of this round), or -1 when none is marked.
+func reinf_eta() -> int:
+	if reinf.is_empty() or reinf.spots.is_empty():
+		return -1
+	return maxi(1, int(reinf.arrive) - round_no + 1)
+
+func _reinforce_tick() -> void:
+	if result != "":
+		return
+	if objective.get("type") == "survive" and round_no >= int(objective.get("turns", 99)):
+		msg("You survived!")
+		win()
+		return
+	if reinf.is_empty():
+		return
+	var period: int = reinf.period
+	# land the wave that was marked a round ago
+	if not reinf.spots.is_empty() and round_no >= int(reinf.arrive):
+		var n := 0
+		for i in range(reinf.spots.size()):
+			var p: Vector2i = reinf.spots[i]
+			if not board.is_free(p) or board.unit_at(p) != null:
+				var alt := board.free_near_n(p, 1, 3)
+				if alt.is_empty():
+					continue
+				p = alt[0]
+			var e := spawn_creature(reinf.ids[i], p, ENEMY, -1, false)
+			e.dormant = false
+			n += 1
+		ev("reinf", {"spots": reinf.spots.duplicate()})
+		msg("Reinforcements arrive! (%d)" % n)
+		reinf.spots = []
+		reinf.ids = []
+		if reinf.mode == "limited":
+			reinf.waves_left = int(reinf.waves_left) - 1
+		reinf.arrive = round_no + period
+	# mark the next wave one round ahead
+	if reinf.spots.is_empty() and reinf_active() and round_no + 1 >= int(reinf.arrive):
+		var ids: Array = LevelGen.roll_wave(rng, reinf.pool, float(reinf.budget))
+		if ids.is_empty():
+			return
+		var cand: Array = []
+		for y in range(board.h):
+			for x in range(board.w):
+				var p := Vector2i(x, y)
+				if x >= board.w - 5 and board.is_free(p) and board.unit_at(p) == null and Board.cheb(p, player.pos) >= 5:
+					cand.append(p)
+		cand.shuffle()
+		if cand.size() < ids.size():
+			return
+		reinf.spots = cand.slice(0, ids.size())
+		reinf.ids = ids
+		ev("reinf_warn", {"spots": reinf.spots.duplicate()})
+		msg("Reinforcements will arrive at the end of next round - see the marked squares.")
+
 func round_end() -> void:
 	ev("round_end", {"round": round_no})
 	_aura_ticks()
 	_return_banished()
 	_tick_tod()
 	_tick_weather()
+	_reinforce_tick()
 	for o in board.ents.duplicate():
 		if not o.alive or o.kind != Entity.OBJECT:
 			continue
@@ -3151,8 +3217,10 @@ func check_end() -> void:
 			if not any_wiz:
 				win()
 		"retrieve", "slay_all":
-			if foes.is_empty():
+			if foes.is_empty() and not reinf_active():
 				win()
+		"survive":
+			pass     # only time ends it
 
 func win() -> void:
 	if result != "":

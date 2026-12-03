@@ -543,13 +543,17 @@ func _refresh() -> void:
 	if b == null:
 		return
 	var pl := b.player
-	top_label.text = "%s — %s" % [DB.envs[b.env_id].nm, Game.objective_text(b.objective.type, b.objective.get("mods", []), b.book_taken)]
+	top_label.text = "%s — %s" % [DB.envs[b.env_id].nm, Game.objective_text(b.objective.type, b.objective.get("mods", []), b.book_taken, b.objective.get("reinf", "none"), int(b.objective.get("turns", 0)))]
 	top_label.text += "  ·  " + b.tod_name()
 	if b.weather_name() != "":
 		top_label.text += "  ·  " + b.weather_name()
 	bv.queue_redraw()
 	var foes := b.board.units_of(Battle.ENEMY).size()
 	round_label.text = "Round %d   ·   Foes left: %d" % [b.round_no, foes]
+	if b.objective.get("type") == "survive":
+		round_label.text = "Round %d/%d   ·   Foes left: %d" % [b.round_no, int(b.objective.turns), foes]
+	if b.reinf_eta() > 0:
+		round_label.text += "   ·   Reinforcements: end of round"
 	round_label.position.x = 976 - round_label.get_minimum_size().x - 30
 	# wizard card
 	var sts: Array = []

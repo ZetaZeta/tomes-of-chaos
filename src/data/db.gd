@@ -429,7 +429,7 @@ static func validate() -> Array:
 		var s: Dictionary = spells[id]
 		if not SCHOOLS.has(s.school):
 			errs.append("spell %s: bad school %s" % [id, s.school])
-		if not ["self", "enemy", "ally", "unit", "tile", "free", "corpse", "fire", "grove", "door"].has(s.tgt):
+		if not ["self", "enemy", "ally", "unit", "tile", "free", "corpse", "fire", "grove", "door", "wall"].has(s.tgt):
 			errs.append("spell %s: bad tgt %s" % [id, s.tgt])
 		if not ["single", "burst", "line", "cone", "bolt", "chain", "los", "all", "perp", "pick", "rebound", "phase_line", "cross", "saltire", "star"].has(s.shape):
 			errs.append("spell %s: bad shape %s" % [id, s.shape])
@@ -476,7 +476,7 @@ static func _check_fx(owner: String, f: Dictionary) -> Array:
 		"st":
 			if not STATUS.has(f.s):
 				errs.append("%s: bad status %s" % [owner, f.s])
-		"animate":
+		"animate", "animate_wall":
 			if not monsters.has(f.m):
 				errs.append("%s: bad animate %s" % [owner, f.m])
 		"convert":

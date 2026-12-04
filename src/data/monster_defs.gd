@@ -210,6 +210,7 @@ static func register() -> void:
 	m("relay_double", "Relay Double", "ghost", "b0e0ff", 2, 0, 0, 0, ["phantom"], {"summon": true})
 	m("haunting_shade", "Haunting Shade", "ghost", "8090a0", 2, 2, 2, 2, ["fly", "undead", "res:phys"], {"summon": true})
 	m("unerring_hunter", "Unerring Hunter", "ghost", "403048", 6, 4, 2, 3, ["fly", "res:phys"], {"summon": true, "on_hit": ["stunned", 1]})
+	m("walking_wall", "Walking Wall", "golem", "7c7c86", 6, 1, 2, 3, ["construct", "heavy", "res:phys"], {"summon": true})
 	m("clay_golem", "Clay Golem", "golem", "a08050", 5, 1, 2, 3, ["construct", "heavy", "regen"], {"summon": true})
 	m("fire_spirit", "Fire Spirit", "elemental", "ff8030", 2, 4, 1, 2, ["imm:fire", "fly", "aura_fire"], {"summon": true, "dt": "fire"})
 	m("frost_spirit", "Frost Spirit", "elemental", "a0f0ff", 2, 4, 1, 2, ["imm:cold", "fly", "aura_cold"], {"summon": true, "dt": "cold"})

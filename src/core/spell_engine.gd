@@ -99,6 +99,14 @@ static func door_partner(b: Battle, caster: Entity, a: Vector2i) -> Vector2i:
 				best = p
 	return best
 
+static func _animatable_wall(bd: Board, p: Vector2i) -> bool:
+	if bd.terrain(p) == "wall":
+		return true
+	for o in bd.objects_at(p):
+		if o.alive and DB.objs[o.def_id].get("bm", false) and DB.objs[o.def_id].get("hp", 0) > 0 and o.def_id != "force_wall":
+			return true
+	return false
+
 static func valid_targets(b: Battle, caster: Entity, sp: Dictionary) -> Array:
 	sp = effective(caster, sp)
 	var out: Array = []
@@ -135,6 +143,8 @@ static func valid_targets(b: Battle, caster: Entity, sp: Dictionary) -> Array:
 					ok = u == null and _has_fire(b, p)
 				"grove":
 					ok = b.board.is_free(p) and _near_tree(b, p)
+				"wall":
+					ok = u == null and _animatable_wall(b.board, p)
 				"door":
 					ok = Board.is_door(b.board.terrain(p)) and door_partner(b, caster, p).x >= 0
 			if ok:
@@ -1107,6 +1117,24 @@ static func _apply_one(b: Battle, ctx: Dictionary, f: Dictionary, tiles: Array, 
 				if e.alive and e.has_st("rampage"):
 					b.remove_status(e, "rampage")
 					b.msg("%s is bound to your will." % e.nm)
+		"animate_wall":
+			if caster != null:
+				var wt: Vector2i = ctx.target
+				var made := false
+				if b.board.terrain(wt) == "wall":
+					b.set_terrain_ev(wt, "rubble")
+					made = true
+				else:
+					for wo in b.board.objects_at(wt):
+						if wo.alive and DB.objs[wo.def_id].get("bm", false) and wo.def_id != "force_wall":
+							b.remove_entity(wo, "animated")
+							made = true
+							break
+				if made:
+					var wm := b.spawn_creature(f.m, wt, caster.team, caster.uid if caster.kind == Entity.WIZARD else caster.owner_uid)
+					wm.moves_left = 0
+					wm.attacks_left = 0
+					_boost(b, caster, wm)
 		"door_link":
 			if caster != null:
 				var da: Vector2i = ctx.target

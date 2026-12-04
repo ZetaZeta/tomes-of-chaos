@@ -1114,6 +1114,8 @@ static func _score_special(b: Battle, caster: Entity, f: Dictionary, hit: Array,
 				av += (0.6 + 0.9 * _need_scale(b, en)) * (1.0 if en != caster else 0.8)
 			return av
 		# --- making new bodies
+		"animate_wall":
+			return 2.0 * (0.6 + 0.6 * nd) * (1.0 if b.round_no <= 6 else 0.7)
 		"animate", "conjure_mount", "raise_from", "chimera", "copy_creature", "free_soul", "seekers", "leap_fire":
 			var cnt := maxi(1, mini(int(f.get("c", 1)), b.board.free_near(target, 2).size()))
 			var base := 2.6 if k in ["copy_creature", "chimera"] else 2.0

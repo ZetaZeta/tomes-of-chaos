@@ -5560,6 +5560,21 @@ func test_wave56() -> void:
 		issue("Earthquake should smash doors")
 	if b16.board.terrain(Vector2i(7, 4)) == "wall" and b16.board.terrain(Vector2i(7, 5)) == "wall":
 		issue("Earthquake should bring down some thin walls")
+	var b17 := arena(["animate_wall"])
+	b17.board.terr.fill("floor")
+	b17.board.set_terrain(Vector2i(6, 5), "wall")
+	b17.player.pos = Vector2i(4, 5)
+	b17.player.casts_left = 3
+	if not b17.cast_spell(b17.player, "animate_wall", Vector2i(6, 5)):
+		issue("Animate Wall refused a rock wall")
+	var ww: Entity = b17.board.unit_at(Vector2i(6, 5))
+	if ww == null or ww.def_id != "walking_wall" or ww.team != Battle.PLAYER or b17.board.terrain(Vector2i(6, 5)) != "rubble":
+		issue("Animate Wall should leave rubble and an allied Walking Wall")
+	var b18 := arena(["animate_wall"])
+	b18.board.terr.fill("floor")
+	b18.player.pos = Vector2i(4, 5)
+	if SpellEngine.valid_targets(b18, b18.player, DB.spells["animate_wall"]).size() > 0:
+		issue("Animate Wall needs a wall to target")
 	print("wave56 tests done")
 
 func test_wave55() -> void:

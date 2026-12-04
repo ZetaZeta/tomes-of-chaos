@@ -240,6 +240,10 @@ static func halve(t: String = "necro") -> Dictionary:
 static func animate(from: Array, mon: String) -> Dictionary:
 	return {"k": "animate", "from": from, "m": mon}
 
+## The targeted wall (rock, or a wall built by a spell) steps out of the masonry as a creature on your side, leaving rubble.
+static func animate_wall(mon: String) -> Dictionary:
+	return {"k": "animate_wall", "m": mon}
+
 ## Objects of the listed kinds in the area become another kind of object.
 static func convert(from: Array, to: String) -> Dictionary:
 	return {"k": "convert", "from": from, "o": to}

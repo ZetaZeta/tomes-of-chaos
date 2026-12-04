@@ -17,4 +17,6 @@ static func list() -> Array:
 		"A wooden door rigged with flame: whoever opens it first takes 3 fire damage and catches alight."))
 	L.append(SB.sp("door_to_door", "Door to Door", "spatial", 3, "door", 8, "single", 0, [Fx.door_link(8)],
 		"Choose any door in range. It is joined to the door nearest you by a pair of gates for eight turns: step into one and you leave by the other. Anyone may use them, foes too.", {"los": false}))
+	L.append(SB.sp("animate_wall", "Animate Wall", "earth", 4, "wall", 5, "single", 0, [Fx.animate_wall("walking_wall")],
+		"A wall tears itself loose from the masonry and fights for you, leaving rubble where it stood. It works on rock and on walls built by spells.", {"los": false}))
 	return L

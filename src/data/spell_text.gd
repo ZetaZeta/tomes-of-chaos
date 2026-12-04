@@ -15,6 +15,7 @@ static func target_text(sp: Dictionary) -> String:
 		"fire": t = "Unoccupied fire"
 		"grove": t = "Free square beside a tree"
 		"door": t = "Any door"
+		"wall": t = "Any wall"
 	if sp.rng > 0 and sp.tgt != "self":
 		t += ", range %d" % sp.rng
 	elif sp.rng < 0 and sp.tgt != "self":
@@ -134,6 +135,7 @@ static func _fx_base(f: Dictionary) -> String:
 			if f.to in ["door_wood", "door_wood_trap"]:
 				return "Raises a %s" % tnm.to_lower()
 			return "Turns ground into %s" % tnm
+		"animate_wall": return "The wall comes to life as a %s on your side, leaving rubble" % DB.monsters[f.m].nm
 		"door_link": return "Joins this door to the door nearest you with gates, open to all"
 		"crumble": return "Smashes doors, collapses thin walls, and deals %d damage to built walls" % int(f.n)
 		"blink": return "You teleport there"

@@ -434,6 +434,8 @@ func run_mix(n: int, seed_: int, need: Array = []) -> void:
 		var env: String = envs[rng.randi() % envs.size()]
 		var obj: String = objs[rng.randi() % objs.size()]
 		var bseed := rng.randi()
+		if args.has("trace"):
+			print("BATTLE ", i, " ", env, " ", diff, " ", obj, " ", bseed)
 		var r := play(env, diff, obj, bseed, d.load)
 		rows.append({"arch": arch, "win": r.win, "hp": r.hp, "rounds": r.rounds, "cast": r.cast, "res": r.res, "diff": diff, "obj": obj, "reinf": r.get("reinf", "none"), "load": d.load})
 	var f := FileAccess.open("/home/claude/work/out/balance_mix_%s_%d.json" % [args.get("tag", "x"), seed_], FileAccess.WRITE)

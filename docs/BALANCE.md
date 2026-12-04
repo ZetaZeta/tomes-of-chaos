@@ -160,3 +160,8 @@ Findings: damage 2→1 is worth about 6 points, HP 3→2 about 3 points, and bod
 
 ## Monster behaviour, skill 3 (enemy default from 2026-11-23)
 Enemy team now runs AI skill 3 (player bot stays 2). Adds: ranged units kite to 3+ tiles before shooting; creature casters position/cast like wizards; summoners hang back behind minions, attack only what is in reach, and are priority targets (+2.5). A/B, 700 battles seed 1201: kiting 0.800 -> 0.806; summoners 0.807 -> 0.801. Win rate neutral (noise ~±3), so no curve re-measure needed yet.
+
+## Objectives and reinforcements (2026-12-04)
+New goals: Survive N rounds, Hold the circle, Assassinate the champion, Escort the pilgrim. Reinforcement modes (none / limited waves / endless) roll by difficulty (`LevelGen.reinf_mode`); endless means killing everything cannot win. Waves are marked on the board one round ahead (red rings) and land at the end of the round. Wave: budget 0.8+0.55*diff, 1-3 waves (limited), period 4 (diff<2.5) else 3.
+Bot win rates, 400 battles per row, forced mode (seed 3301): none 0.81; limited 0.54 -> 0.66 after shrinking waves; endless 0.41 -> 0.52. Per objective after tuning (limited / endless): slay_all .69/-, retrieve .47/.34, hold .86/.74, assassinate .67/.60, escort .58/.44. Unforced mix: survive .86, hold none .95 (too easy without waves: killing everything ends it first).
+Sim args: `reinf=none|limited|endless`, `objs=a,b,c`.

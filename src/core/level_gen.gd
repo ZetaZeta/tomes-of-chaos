@@ -21,9 +21,13 @@ const MOD_INFO := {
 
 ## Reinforcement style for a mission: "none", "limited" (a few waves, then it is over) or "endless" (they keep coming, so
 ## killing everything cannot win). Deterministic from the offer, so the map screen can announce it.
+static var force_reinf := ""     # test hook: make every eligible mission use this mode
+
 static func reinf_mode(objective: String, diff: float, p_seed: int) -> String:
 	if objective == "survive":
 		return "endless"
+	if force_reinf != "" and not (force_reinf == "endless" and objective == "slay_all"):
+		return force_reinf
 	if diff < 1.8:
 		return "none"
 	var r := RandomNumberGenerator.new()

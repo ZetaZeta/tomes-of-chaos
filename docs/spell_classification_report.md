@@ -3376,6 +3376,11 @@ Source: the Tabletop Simulator assets for Wiz-War (about 330 distinct cards acro
 - **Balance check (60 pairs each, noise about ±10 points)**: Meteor Strike +1, Kamikaze Crabs -4, Alter Ego -6, Time Draft -2, Revolution -6, Spell Vending Machine -2, Soul Anchor -6, Flamethrower 0, Exploding Creature 0, Hotfoot -2, Blaster Stick +1, Wall of Glass 0. None stands out; most are situational and the sim bot barely uses them, so no change was made.
 
 
+### Addendum 36: doors (wave 57)
+New terrain: closed doors (wooden door, bone gate, bramble curtain) block sight but not movement; the first unit to step in opens them for good. Levels place them in the gaps of region-specific walls (crypt bone gates, keep and ruin wooden doors, forest and marsh brambles). Fire burns a closed wooden door or thicket open; beams and rays now strike a closed door and stop there; Breach Ray and Searing Sweep smash doors to rubble.
+- **New spells (SpellsBG, 4)**: Knock (L1, opens every closed door within 3 tiles), Slam the Doors (L1, shuts open ones), Conjure Door (L1, a door on an empty square: a cheap sight screen) and Boobytrapped Door (L2, whoever opens it first takes 3 fire and burns). The existing wall spells (Phase Door, Meld into Stone, Ghost Form, Breach Ray, Wall of Glass, Quarter Turn) already cover wall-passing, breaking and rearranging, so none were duplicated.
+- Total spells: 1,200. Audit 0 issues.
+
 ## Current spell counts by data file and wave (1,174 total, regenerated at wave 54)
 
 Spell counts come from the game's data files. 'Data file' is the class in src/data. Waves 1-3 were written before the book pass, so waves 17 and 20+ also hold a few spells from earlier file names. Details for each wave are in the matching Addendum above.

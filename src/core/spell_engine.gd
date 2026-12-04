@@ -173,6 +173,8 @@ static func tiles_for(b: Battle, caster: Entity, sp: Dictionary, target: Vector2
 				if not bd.inb(p) or Board.cheb(from, p) > r:
 					break
 				if bd.tdef(p).get("los", false):
+					if bd.tdef(p).has("door"):
+						out.append(p)       # a closed door is struck, and stops the beam
 					break           # solid rock, trees, statues stop it
 				out.append(p)
 				if bd.blocking_object_at(p) != null or bd.los_blocking_at(p):
@@ -584,6 +586,12 @@ static func _apply_one(b: Battle, ctx: Dictionary, f: Dictionary, tiles: Array, 
 	var origin: Vector2i = ctx.origin
 	match f.k:
 		"dmg":
+			if f.t == "fire":
+				# flame takes a closed wooden door or thicket in its path
+				for t in tiles:
+					var td0: Dictionary = b.board.tdef(t)
+					if td0.has("door") and td0.get("flam", false):
+						b.ignite_tile(t)
 			for e in targets:
 				if e.alive:
 					var dn: int = f.n + ctx.get("bonus", 0)
@@ -1214,6 +1222,9 @@ static func _apply_one(b: Battle, ctx: Dictionary, f: Dictionary, tiles: Array, 
 						b.heal(a, dealt)
 		"breach":
 			for t in tiles:
+				var bt: String = b.board.terrain(t)
+				if bt.begins_with("door_") or bt.begins_with("bramble"):
+					b.set_terrain_ev(t, "rubble")
 				for o in b.board.objects_at(t):
 					if o.alive and DB.objs[o.def_id].get("bm", false) and o.def_id != "force_wall":
 						b.remove_entity(o, "destroyed")

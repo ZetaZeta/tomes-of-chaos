@@ -335,6 +335,44 @@ func _draw_overlay(o: Node2D) -> void:
 				var c := Vector2(r.position.x + r.size.x / 2.0, r.position.y - 6.0 + bob)
 				o.draw_colored_polygon(PackedVector2Array([c + Vector2(0, 9), c + Vector2(-8, -3), c + Vector2(8, -3)]), Color(1.0, 0.85, 0.3, 0.95))
 				o.draw_rect(r.grow(-1), Color(1.0, 0.85, 0.3, 0.6 + 0.3 * sin(t * 4.0)), false, 2.0)
+	# doors drawn over the floor
+	for di in range(terr.size()):
+		var dt: String = terr[di]
+		if dt.begins_with("door_") or dt.begins_with("bramble"):
+			var dr := tile_rect(Vector2i(di % battle.board.w, di / battle.board.w)).grow(-3)
+			var is_open := dt.ends_with("_open")
+			if dt.begins_with("door_wood"):
+				var wc := Color("7a4e2a")
+				if is_open:
+					o.draw_rect(Rect2(dr.position, Vector2(4, dr.size.y)), wc)
+					o.draw_rect(Rect2(dr.position + Vector2(dr.size.x - 4, 0), Vector2(4, dr.size.y)), wc)
+				else:
+					o.draw_rect(dr, wc)
+					for k in range(1, 4):
+						o.draw_line(dr.position + Vector2(dr.size.x * k / 4.0, 0), dr.position + Vector2(dr.size.x * k / 4.0, dr.size.y), wc.darkened(0.4), 2.0)
+					o.draw_rect(dr, Color("3a2210"), false, 2.0)
+			elif dt.begins_with("door_bone"):
+				var bc := Color("e4dfc8")
+				if is_open:
+					o.draw_rect(Rect2(dr.position, Vector2(4, dr.size.y)), bc)
+					o.draw_rect(Rect2(dr.position + Vector2(dr.size.x - 4, 0), Vector2(4, dr.size.y)), bc)
+				else:
+					for k in range(5):
+						var bx := dr.position.x + dr.size.x * (k + 0.5) / 5.0
+						o.draw_line(Vector2(bx, dr.position.y), Vector2(bx, dr.end.y), bc, 4.0)
+					o.draw_line(dr.position + Vector2(0, dr.size.y * 0.35), dr.position + Vector2(dr.size.x, dr.size.y * 0.35), bc.darkened(0.2), 3.0)
+					o.draw_line(dr.position + Vector2(0, dr.size.y * 0.7), dr.position + Vector2(dr.size.x, dr.size.y * 0.7), bc.darkened(0.2), 3.0)
+			else:
+				var gc := Color("3a7a34")
+				if is_open:
+					o.draw_circle(dr.position + dr.size * 0.25, 4.0, gc.darkened(0.2))
+					o.draw_circle(dr.position + dr.size * 0.75, 4.0, gc.darkened(0.2))
+				else:
+					o.draw_rect(dr, Color(0.14, 0.32, 0.12, 0.92))
+					for k in range(8):
+						var kx := dr.position.x + dr.size.x * fmod(k * 0.37 + 0.1, 1.0)
+						var ky := dr.position.y + dr.size.y * fmod(k * 0.61 + 0.15, 1.0)
+						o.draw_line(Vector2(kx - 5, ky + 3), Vector2(kx + 5, ky - 3), Color("8a5a3a"), 2.0)
 	# mission markers: the hold circle, the escort exit, the marked champion
 	if battle != null:
 		var otype: String = battle.objective.get("type", "")

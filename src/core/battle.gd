@@ -1688,6 +1688,11 @@ func enter_tile(e: Entity, p: Vector2i, from_spawn: bool = false) -> bool:
 		return false
 	var stop := false
 	var td := board.tdef(p)
+	var door_to := ""
+	if td.has("door"):
+		door_to = str(td.door)
+		if e.team == PLAYER and not td.has("hurt"):
+			msg("You open the %s." % str(td.nm).to_lower())
 	if td.has("hurt") and not e.flies() and not e.phases():
 		if not (td.get("lava", false) and e.has_ab("imm:fire")):
 			deal_damage(null, e, td.hurt[0], td.hurt[1])
@@ -1695,6 +1700,8 @@ func enter_tile(e: Entity, p: Vector2i, from_spawn: bool = false) -> bool:
 		apply_status(e, td.st[0], td.st[1], 1, null)
 	if e.alive and td.get("douse", false) and e.has_st("burning"):
 		remove_status(e, "burning")
+	if door_to != "":
+		set_terrain_ev(p, door_to)
 	if not e.alive:
 		return true
 	if e == player and book_taken and has_mod("escape"):

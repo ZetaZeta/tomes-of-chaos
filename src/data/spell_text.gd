@@ -123,7 +123,15 @@ static func _fx_base(f: Dictionary) -> String:
 				return "Summons %s (a double of you; casts up to %d of your own prepared spells, chosen when it appears)" % [m.nm, f.copy]
 			return "Summons %s%s (%s)%s" % [m.nm, " x%d" % f.c if f.c > 1 else "", summon_stats(m), (". UNCONTROLLED: attacks whatever is nearest, friend or foe" if f.get("rogue", false) else "") + (". Leaves after %d turns" % f.timed if f.get("timed", 0) > 0 else "") + (". HASTY: acts the turn it arrives" if f.get("hasty", false) else "")]
 		"obj": return _obj_text(f)
-		"terr": return "Turns ground into %s" % DB.TERRAIN[f.to].nm
+		"terr":
+			var tnm: String = DB.TERRAIN[f.to].nm
+			if f.to.ends_with("_open") or f.to == "bramble_open":
+				return "Opens closed %s" % ("thickets" if f.to == "bramble_open" else ("bone gates" if f.to.begins_with("door_bone") else "wooden doors"))
+			if f.to in ["door_wood", "door_bone", "bramble"] and f.from.size() == 1 and str(f.from[0]).ends_with("_open"):
+				return "Shuts open %s" % ("thickets" if f.to == "bramble" else ("bone gates" if f.to == "door_bone" else "wooden doors"))
+			if f.to in ["door_wood", "door_wood_trap"]:
+				return "Raises a %s" % tnm.to_lower()
+			return "Turns ground into %s" % tnm
 		"blink": return "You teleport there"
 		"swap": return "Swap places"
 		"tele": return "Teleports randomly%s" % side

@@ -31,7 +31,8 @@ static func take_turn(b: Battle, e: Entity) -> void:
 		return
 	if e.dormant:
 		for u in b.board.units_of(Battle.PLAYER):
-			if Board.cheb(u.pos, e.pos) <= e.aggro:
+			var dd := Board.cheb(u.pos, e.pos)
+			if dd <= e.aggro and (dd <= 2 or b.board.los(u.pos, e.pos)):
 				e.dormant = false
 				b.ev("alert", {"id": e.uid})
 				break

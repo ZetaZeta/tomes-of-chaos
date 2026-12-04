@@ -68,6 +68,14 @@ static var TERRAIN := {
 	"snow":    {"mat": "snow", "nm": "Snow"},
 	"carpet":  {"mat": "cloth", "nm": "Carpet", "flam": true},
 	"bones":   {"mat": "bone", "nm": "Bones"},
+	# doors: closed ones block sight until a unit steps in, then stay open (see Battle.enter_tile)
+	"door_wood":      {"mat": "wood", "nm": "Wooden Door", "los": true, "flam": true, "door": "door_wood_open"},
+	"door_wood_open": {"mat": "wood", "nm": "Open Door", "flam": true},
+	"door_bone":      {"mat": "bone", "nm": "Bone Gate", "los": true, "door": "door_bone_open"},
+	"door_bone_open": {"mat": "bone", "nm": "Open Bone Gate"},
+	"door_wood_trap": {"mat": "wood", "nm": "Boobytrapped Door", "los": true, "flam": true, "hurt": [3, "fire"], "st": ["burning", 2], "door": "door_wood_open"},
+	"bramble":        {"mat": "plant", "nm": "Bramble Curtain", "los": true, "flam": true, "cost": 2, "door": "bramble_open"},
+	"bramble_open":   {"mat": "plant", "nm": "Trampled Brambles", "flam": true},
 }
 
 # ---------------------------------------------------------------- statuses

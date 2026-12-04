@@ -614,21 +614,32 @@ static func _flood(bd: Board, start: Vector2i) -> Dictionary:
 ##        "tunnels" (chambers joined by narrow gaps), "treeline" (wide-gapped belts), "open"
 ##  cuts: [min, max] partitions; gap: [min, max] opening width; ragged: chance a wall tile is missing (ruin)
 const STRUCT := {
-	"crypt": {"kind": "hall", "gap": [1, 2], "ragged": 0.0},
-	"keep": {"kind": "keep", "gap": [1, 2], "ragged": 0.05},
+	"crypt": {"kind": "hall", "gap": [1, 2], "ragged": 0.0, "door": "door_bone", "door_p": 0.75},
+	"keep": {"kind": "keep", "gap": [1, 2], "ragged": 0.05, "door": "door_wood", "door_p": 0.8},
 	"warren": {"kind": "tunnels", "cuts": [2, 3], "gap": [1, 1], "ragged": 0.0},
 	"cavern": {"kind": "tunnels", "cuts": [2, 3], "gap": [1, 2], "ragged": 0.0},
 	"foundry": {"kind": "rooms", "cuts": [2, 3], "gap": [1, 2], "ragged": 0.0},
-	"temple": {"kind": "rooms", "cuts": [1, 2], "gap": [2, 3], "ragged": 0.1},
-	"ruins": {"kind": "rooms", "cuts": [1, 2], "gap": [1, 3], "ragged": 0.35},
-	"forest": {"kind": "treeline", "cuts": [1, 2], "gap": [2, 4], "ragged": 0.2},
-	"swamp": {"kind": "treeline", "cuts": [1, 1], "gap": [3, 4], "ragged": 0.4},
+	"temple": {"kind": "rooms", "cuts": [1, 2], "gap": [2, 3], "ragged": 0.1, "door": "door_wood", "door_p": 0.35},
+	"ruins": {"kind": "rooms", "cuts": [1, 2], "gap": [1, 3], "ragged": 0.35, "door": "door_wood", "door_p": 0.3},
+	"forest": {"kind": "treeline", "cuts": [1, 2], "gap": [2, 4], "ragged": 0.2, "door": "bramble", "door_p": 0.6},
+	"swamp": {"kind": "treeline", "cuts": [1, 1], "gap": [3, 4], "ragged": 0.4, "door": "bramble", "door_p": 0.6},
 	"glacier": {"kind": "treeline", "cuts": [1, 2], "gap": [2, 3], "ragged": 0.25},
 	"peak": {"kind": "treeline", "cuts": [1, 2], "gap": [2, 3], "ragged": 0.2},
 	"lair": {"kind": "keep", "gap": [2, 3], "ragged": 0.15},
 	"volcano": {"kind": "open"},
 	"rift": {"kind": "random"},
 }
+
+static var _door_t := ""
+static var _door_p := 0.0
+
+## Fill a gap with doors (all of its tiles, or none), by the region's door type and chance.
+static func _doorize(b: Battle, tiles: Array, start: Vector2i) -> void:
+	if _door_t == "" or tiles.is_empty() or b.rng.randf() >= _door_p:
+		return
+	for p in tiles:
+		if b.board.inb(p) and Board.cheb(p, start) > 2 and not b.board.tdef(p).get("block", false):
+			b.board.set_terrain(p, _door_t)
 
 static func _wall_tile(env: Dictionary, rng: RandomNumberGenerator, prefer_wall: bool) -> String:
 	var solids: Array = env.solid
@@ -655,6 +666,11 @@ static func _vcut(b: Battle, env: Dictionary, x: int, y0: int, y1: int, gaps: in
 	for y in range(y0, y1 + 1):
 		if not open.has(y):
 			_put_wall(b, env, Vector2i(x, y), start, ragged, pw)
+	var gt: Array = []
+	for y in open:
+		if y >= y0 and y <= y1:
+			gt.append(Vector2i(x, y))
+	_doorize(b, gt, start)
 
 static func _hcut(b: Battle, env: Dictionary, y: int, x0: int, x1: int, gaps: int, gw: int, start: Vector2i, ragged: float, pw: bool) -> void:
 	var rng := b.rng
@@ -666,6 +682,11 @@ static func _hcut(b: Battle, env: Dictionary, y: int, x0: int, x1: int, gaps: in
 	for x in range(x0, x1 + 1):
 		if not open.has(x):
 			_put_wall(b, env, Vector2i(x, y), start, ragged, pw)
+	var gt: Array = []
+	for x in open:
+		if x >= x0 and x <= x1:
+			gt.append(Vector2i(x, y))
+	_doorize(b, gt, start)
 
 static func _place_structure(b: Battle, env: Dictionary, start: Vector2i) -> void:
 	var rng := b.rng
@@ -677,6 +698,8 @@ static func _place_structure(b: Battle, env: Dictionary, start: Vector2i) -> voi
 		prof = {"kind": kind, "cuts": [1, 3], "gap": [1, 3], "ragged": 0.2}
 	var gap: Array = prof.get("gap", [1, 2])
 	var ragged: float = prof.get("ragged", 0.0)
+	_door_t = str(prof.get("door", ""))
+	_door_p = float(prof.get("door_p", 0.0))
 	var pw: bool = kind in ["rooms", "hall", "keep", "tunnels"]
 	match kind:
 		"rooms", "tunnels", "treeline":

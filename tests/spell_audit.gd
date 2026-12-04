@@ -5477,6 +5477,55 @@ func test_wave56() -> void:
 				gb._hold_tick() if Battle.ENEMY == 1 and gb.board.units_of(Battle.ENEMY).filter(func(x): return Board.cheb(x.pos, gb.hold_pos) <= 1).is_empty() else null
 			if gb.hold_n < 1:
 				issue("holding the circle should count")
+	# Doors block sight until a unit steps in; then they stay open
+	var b12 := arena([])
+	b12.board.terr.fill("floor")
+	b12.board.set_terrain(Vector2i(5, 5), "door_wood")
+	b12.player.pos = Vector2i(3, 5)
+	if b12.board.los(Vector2i(3, 5), Vector2i(7, 5)):
+		issue("A closed door should block sight")
+	b12.player.moves_left = 4
+	b12.walk(b12.player, [Vector2i(4, 5), Vector2i(5, 5)])
+	if b12.board.terrain(Vector2i(5, 5)) != "door_wood_open":
+		issue("Stepping into a door should open it")
+	if not b12.board.los(Vector2i(3, 5), Vector2i(7, 5)):
+		issue("An open door should not block sight")
+	# Door spells
+	var b13 := arena(["knock", "slam_the_doors", "conjure_door", "boobytrapped_door", "breach_ray"])
+	b13.board.terr.fill("floor")
+	b13.player.casts_left = 9
+	b13.board.set_terrain(Vector2i(6, 5), "door_bone")
+	b13.cast_spell(b13.player, "knock", Vector2i(6, 5))
+	if b13.board.terrain(Vector2i(6, 5)) != "door_bone_open":
+		issue("Knock should open a bone gate")
+	b13.cast_spell(b13.player, "slam_the_doors", Vector2i(6, 5))
+	if b13.board.terrain(Vector2i(6, 5)) != "door_bone":
+		issue("Slam the Doors should shut it again")
+	b13.cast_spell(b13.player, "conjure_door", Vector2i(5, 3))
+	if b13.board.terrain(Vector2i(5, 3)) != "door_wood":
+		issue("Conjure Door should make a wooden door")
+	b13.cast_spell(b13.player, "boobytrapped_door", Vector2i(4, 5))
+	if b13.board.terrain(Vector2i(4, 5)) != "door_wood_trap":
+		issue("Boobytrapped Door should rig the tile")
+	var hp13: int = b13.player.hp
+	b13.player.pos = Vector2i(3, 5)
+	b13.player.moves_left = 3
+	b13.walk(b13.player, [Vector2i(4, 5)])
+	if b13.player.hp >= hp13 or b13.board.terrain(Vector2i(4, 5)) != "door_wood_open":
+		issue("Opening a boobytrapped door should burn the opener and open it")
+	b13.board.set_terrain(Vector2i(6, 5), "door_bone")
+	b13.player.pos = Vector2i(3, 5)
+	b13.cast_spell(b13.player, "breach_ray", Vector2i(8, 5))
+	if b13.board.terrain(Vector2i(6, 5)) != "rubble":
+		issue("Breach Ray should smash a door")
+	var b14 := arena(["fire_bolt"])
+	b14.board.terr.fill("floor")
+	b14.board.set_terrain(Vector2i(6, 5), "door_wood")
+	b14.player.pos = Vector2i(3, 5)
+	var df14 := dummy(b14, Vector2i(6, 5), 1, 20)
+	b14.cast_spell(b14.player, "fire_bolt", df14.pos)
+	if b14.board.terrain(Vector2i(6, 5)) == "door_wood":
+		issue("Fire should burn a wooden door")
 	print("wave56 tests done")
 
 func test_wave55() -> void:

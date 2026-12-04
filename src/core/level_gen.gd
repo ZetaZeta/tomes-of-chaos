@@ -616,16 +616,16 @@ static func _flood(bd: Board, start: Vector2i) -> Dictionary:
 const STRUCT := {
 	"crypt": {"kind": "hall", "gap": [1, 2], "ragged": 0.0, "door": "door_bone", "door_p": 0.75},
 	"keep": {"kind": "keep", "gap": [1, 2], "ragged": 0.05, "door": "door_wood", "door_p": 0.8},
-	"warren": {"kind": "tunnels", "cuts": [2, 3], "gap": [1, 1], "ragged": 0.0},
+	"warren": {"kind": "tunnels", "cuts": [2, 3], "gap": [1, 1], "ragged": 0.0, "door": "door_wood", "door_p": 0.5},
 	"cavern": {"kind": "tunnels", "cuts": [2, 3], "gap": [1, 2], "ragged": 0.0},
-	"foundry": {"kind": "rooms", "cuts": [2, 3], "gap": [1, 2], "ragged": 0.0},
+	"foundry": {"kind": "rooms", "cuts": [2, 3], "gap": [1, 2], "ragged": 0.0, "door": "door_iron", "door_p": 0.75},
 	"temple": {"kind": "rooms", "cuts": [1, 2], "gap": [2, 3], "ragged": 0.1, "door": "door_wood", "door_p": 0.35},
 	"ruins": {"kind": "rooms", "cuts": [1, 2], "gap": [1, 3], "ragged": 0.35, "door": "door_wood", "door_p": 0.3},
 	"forest": {"kind": "treeline", "cuts": [1, 2], "gap": [2, 4], "ragged": 0.2, "door": "bramble", "door_p": 0.6},
 	"swamp": {"kind": "treeline", "cuts": [1, 1], "gap": [3, 4], "ragged": 0.4, "door": "bramble", "door_p": 0.6},
 	"glacier": {"kind": "treeline", "cuts": [1, 2], "gap": [2, 3], "ragged": 0.25},
 	"peak": {"kind": "treeline", "cuts": [1, 2], "gap": [2, 3], "ragged": 0.2},
-	"lair": {"kind": "keep", "gap": [2, 3], "ragged": 0.15},
+	"lair": {"kind": "keep", "gap": [2, 3], "ragged": 0.15, "door": "door_bone", "door_p": 0.5},
 	"volcano": {"kind": "open"},
 	"rift": {"kind": "random"},
 }
@@ -700,6 +700,9 @@ static func _place_structure(b: Battle, env: Dictionary, start: Vector2i) -> voi
 	var ragged: float = prof.get("ragged", 0.0)
 	_door_t = str(prof.get("door", ""))
 	_door_p = float(prof.get("door_p", 0.0))
+	if env.id == "rift":
+		_door_t = ["door_wood", "door_bone", "door_iron", "bramble"][rng.randi() % 4]
+		_door_p = 0.5
 	var pw: bool = kind in ["rooms", "hall", "keep", "tunnels"]
 	match kind:
 		"rooms", "tunnels", "treeline":

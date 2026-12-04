@@ -78,6 +78,27 @@ static func _teleports(sp: Dictionary) -> bool:
 			return true
 	return false
 
+## True when a wall tile has open ground on both sides along one axis: a partition, not a thick mass of rock.
+static func _thin_wall(bd: Board, p: Vector2i) -> bool:
+	var ew: bool = bd.inb(p + Vector2i(1, 0)) and bd.inb(p + Vector2i(-1, 0)) and not bd.tdef(p + Vector2i(1, 0)).get("block", false) and not bd.tdef(p + Vector2i(-1, 0)).get("block", false)
+	var ns: bool = bd.inb(p + Vector2i(0, 1)) and bd.inb(p + Vector2i(0, -1)) and not bd.tdef(p + Vector2i(0, 1)).get("block", false) and not bd.tdef(p + Vector2i(0, -1)).get("block", false)
+	return ew or ns
+
+## The other end for Door to Door: the door nearest the caster that is not part of the same gap as `a`.
+static func door_partner(b: Battle, caster: Entity, a: Vector2i) -> Vector2i:
+	var best := Vector2i(-1, -1)
+	var bd := 999
+	for y in range(b.board.h):
+		for x in range(b.board.w):
+			var p := Vector2i(x, y)
+			if p == a or Board.cheb(p, a) <= 2 or not Board.is_door(b.board.terrain(p)):
+				continue
+			var d: int = Board.cheb(p, caster.pos)
+			if d < bd:
+				bd = d
+				best = p
+	return best
+
 static func valid_targets(b: Battle, caster: Entity, sp: Dictionary) -> Array:
 	sp = effective(caster, sp)
 	var out: Array = []
@@ -114,6 +135,8 @@ static func valid_targets(b: Battle, caster: Entity, sp: Dictionary) -> Array:
 					ok = u == null and _has_fire(b, p)
 				"grove":
 					ok = b.board.is_free(p) and _near_tree(b, p)
+				"door":
+					ok = Board.is_door(b.board.terrain(p)) and door_partner(b, caster, p).x >= 0
 			if ok:
 				out.append(p)
 	return out
@@ -1084,6 +1107,32 @@ static func _apply_one(b: Battle, ctx: Dictionary, f: Dictionary, tiles: Array, 
 				if e.alive and e.has_st("rampage"):
 					b.remove_status(e, "rampage")
 					b.msg("%s is bound to your will." % e.nm)
+		"door_link":
+			if caster != null:
+				var da: Vector2i = ctx.target
+				var db_: Vector2i = door_partner(b, caster, da)
+				if db_.x >= 0:
+					for dp in [da, db_]:
+						var dtd: Dictionary = b.board.tdef(dp)
+						if dtd.has("door"):
+							b.set_terrain_ev(dp, str(dtd.door))
+					var ga := b.spawn_object("portal", da, f.t, caster.team, true)
+					var gb := b.spawn_object("portal", db_, f.t, caster.team, true)
+					ga.props["link"] = gb.uid
+					gb.props["link"] = ga.uid
+					b.ev("spawn", {"id": ga.uid, "ent": ga, "pos": ga.pos})
+					b.ev("spawn", {"id": gb.uid, "ent": gb, "pos": gb.pos})
+					b.msg("Two doors are joined: step through one and you leave by the other.")
+		"crumble":
+			for t in tiles:
+				var ct: String = b.board.terrain(t)
+				if Board.is_door(ct):
+					b.set_terrain_ev(t, "rubble")
+				elif ct == "wall" and _thin_wall(b.board, t):
+					b.set_terrain_ev(t, "rubble")
+				for o in b.board.objects_at(t).duplicate():
+					if o.alive and DB.objs[o.def_id].get("hp", 0) > 0 and DB.objs[o.def_id].get("bm", false):
+						b.deal_damage(caster, o, int(f.n), "phys", {"spell": true})
 		"portals":
 			if caster != null:
 				var near: Array = b.board.free_near(caster.pos, 2)

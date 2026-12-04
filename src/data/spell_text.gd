@@ -14,6 +14,7 @@ static func target_text(sp: Dictionary) -> String:
 		"corpse": t = "Corpse"
 		"fire": t = "Unoccupied fire"
 		"grove": t = "Free square beside a tree"
+		"door": t = "Any door"
 	if sp.rng > 0 and sp.tgt != "self":
 		t += ", range %d" % sp.rng
 	elif sp.rng < 0 and sp.tgt != "self":
@@ -125,13 +126,16 @@ static func _fx_base(f: Dictionary) -> String:
 		"obj": return _obj_text(f)
 		"terr":
 			var tnm: String = DB.TERRAIN[f.to].nm
-			if f.to.ends_with("_open") or f.to == "bramble_open":
-				return "Opens closed %s" % ("thickets" if f.to == "bramble_open" else ("bone gates" if f.to.begins_with("door_bone") else "wooden doors"))
-			if f.to in ["door_wood", "door_bone", "bramble"] and f.from.size() == 1 and str(f.from[0]).ends_with("_open"):
-				return "Shuts open %s" % ("thickets" if f.to == "bramble" else ("bone gates" if f.to == "door_bone" else "wooden doors"))
+			var dkind: String = "thickets" if f.to.begins_with("bramble") else ("bone gates" if f.to.begins_with("door_bone") else ("iron doors" if f.to.begins_with("door_iron") else "wooden doors"))
+			if f.to.ends_with("_open"):
+				return "Opens closed %s" % dkind
+			if f.to in ["door_wood", "door_bone", "door_iron", "bramble"] and f.from.size() == 1 and str(f.from[0]).ends_with("_open"):
+				return "Shuts open %s" % dkind
 			if f.to in ["door_wood", "door_wood_trap"]:
 				return "Raises a %s" % tnm.to_lower()
 			return "Turns ground into %s" % tnm
+		"door_link": return "Joins this door to the door nearest you with gates, open to all"
+		"crumble": return "Smashes doors, collapses thin walls, and deals %d damage to built walls" % int(f.n)
 		"blink": return "You teleport there"
 		"swap": return "Swap places"
 		"tele": return "Teleports randomly%s" % side

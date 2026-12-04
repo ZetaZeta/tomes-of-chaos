@@ -11,7 +11,7 @@ static func list() -> Array:
 	L.append(SB.wall("stone_wall_spell", "Wall of Stone", "earth", 3, 5, 5, [Fx.obj("stone_wall")], "A solid wall."))
 	L.append(SB.sp("crystal_spire", "Crystal Spire", "earth", 2, "free", 5, "single", 0, [Fx.obj("crystal")], "A spire of crystal."))
 	L.append(SB.burst("tremor", "Tremor", "earth", 2, 6, 2, [Fx.only(Fx.st("slowed", 2), "nonflying")], "The ground shakes."))
-	L.append(SB.aura("earthquake", "Earthquake", "earth", 4, 4, [Fx.only(Fx.dmg(1, "phys"), "nonflying"), Fx.only(Fx.st("stunned", 1), "nonflying"), Fx.terr("rubble", ["floor", "sand", "grass", "carpet", "snow"])], "The earth heaves."))
+	L.append(SB.aura("earthquake", "Earthquake", "earth", 4, 4, [Fx.only(Fx.dmg(1, "phys"), "nonflying"), Fx.only(Fx.st("stunned", 1), "nonflying"), Fx.terr("rubble", ["floor", "sand", "grass", "carpet", "snow"]), Fx.crumble(4)], "The earth heaves: doors are smashed, thin walls fall, and built walls take 4 damage."))
 	L.append(SB.burst("sinkhole", "Sinkhole", "earth", 4, 5, 1, [Fx.terr("chasm", ["floor", "sand", "grass", "mud", "rubble", "snow", "carpet", "scorched", "bones"])], "The ground opens. Walkers fall for 2 damage."))
 	L.append(SB.burst("fissure", "Fissure", "earth", 3, 6, 0, [Fx.terr("chasm", ["floor", "sand", "grass", "mud", "rubble", "snow", "carpet", "scorched", "bones"])], "A crack opens underfoot."))
 	L.append(SB.cone("crystal_shards", "Crystal Shards", "earth", 3, 3, [Fx.dmg(1, "phys"), Fx.st("bleeding", 2)], "Razor shards."))

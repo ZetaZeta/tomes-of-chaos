@@ -292,6 +292,14 @@ static func unlife() -> Dictionary:
 static func ally_strike(n: int = 2, t: String = "necro", rng: int = 5, stun: int = 0, melee: bool = false, heal: bool = false, one: bool = false) -> Dictionary:
 	return {"k": "ally_strike", "n": n, "t": t, "rng": rng, "stun": stun, "melee": melee, "heal": heal, "one": one}
 
+## Link the targeted door to the nearest other door to the caster with a pair of gates; both open.
+static func door_link(t: int = 8) -> Dictionary:
+	return {"k": "door_link", "t": t}
+
+## Collapse the area: doors are destroyed, thin walls (one tile thick) fall to rubble, and walls built by spells take heavy damage.
+static func crumble(n: int = 4) -> Dictionary:
+	return {"k": "crumble", "n": n}
+
 ## Destroy walls and solid objects in the area.
 static func breach() -> Dictionary:
 	return {"k": "breach"}

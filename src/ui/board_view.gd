@@ -351,6 +351,17 @@ func _draw_overlay(o: Node2D) -> void:
 					for k in range(1, 4):
 						o.draw_line(dr.position + Vector2(dr.size.x * k / 4.0, 0), dr.position + Vector2(dr.size.x * k / 4.0, dr.size.y), wc.darkened(0.4), 2.0)
 					o.draw_rect(dr, Color("3a2210"), false, 2.0)
+			elif dt.begins_with("door_iron"):
+				var ic := Color("8a929c")
+				if is_open:
+					o.draw_rect(Rect2(dr.position, Vector2(5, dr.size.y)), ic)
+					o.draw_rect(Rect2(dr.position + Vector2(dr.size.x - 5, 0), Vector2(5, dr.size.y)), ic)
+				else:
+					o.draw_rect(dr, ic)
+					o.draw_line(dr.position + Vector2(0, dr.size.y * 0.33), dr.position + Vector2(dr.size.x, dr.size.y * 0.33), ic.darkened(0.45), 2.0)
+					o.draw_line(dr.position + Vector2(0, dr.size.y * 0.66), dr.position + Vector2(dr.size.x, dr.size.y * 0.66), ic.darkened(0.45), 2.0)
+					o.draw_circle(dr.position + dr.size * Vector2(0.78, 0.5), 3.0, Color("e8d890"))
+					o.draw_rect(dr, Color("3a4048"), false, 2.0)
 			elif dt.begins_with("door_bone"):
 				var bc := Color("e4dfc8")
 				if is_open:

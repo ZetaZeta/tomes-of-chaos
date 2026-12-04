@@ -74,6 +74,8 @@ static var TERRAIN := {
 	"door_bone":      {"mat": "bone", "nm": "Bone Gate", "los": true, "door": "door_bone_open"},
 	"door_bone_open": {"mat": "bone", "nm": "Open Bone Gate"},
 	"door_wood_trap": {"mat": "wood", "nm": "Boobytrapped Door", "los": true, "flam": true, "hurt": [3, "fire"], "st": ["burning", 2], "door": "door_wood_open"},
+	"door_iron":      {"mat": "stone", "nm": "Iron Door", "los": true, "door": "door_iron_open"},
+	"door_iron_open": {"mat": "stone", "nm": "Open Iron Door"},
 	"bramble":        {"mat": "plant", "nm": "Bramble Curtain", "los": true, "flam": true, "cost": 2, "door": "bramble_open"},
 	"bramble_open":   {"mat": "plant", "nm": "Trampled Brambles", "flam": true},
 }
@@ -427,7 +429,7 @@ static func validate() -> Array:
 		var s: Dictionary = spells[id]
 		if not SCHOOLS.has(s.school):
 			errs.append("spell %s: bad school %s" % [id, s.school])
-		if not ["self", "enemy", "ally", "unit", "tile", "free", "corpse", "fire", "grove"].has(s.tgt):
+		if not ["self", "enemy", "ally", "unit", "tile", "free", "corpse", "fire", "grove", "door"].has(s.tgt):
 			errs.append("spell %s: bad tgt %s" % [id, s.tgt])
 		if not ["single", "burst", "line", "cone", "bolt", "chain", "los", "all", "perp", "pick", "rebound", "phase_line", "cross", "saltire", "star"].has(s.shape):
 			errs.append("spell %s: bad shape %s" % [id, s.shape])

@@ -22,6 +22,10 @@ func inb(p: Vector2i) -> bool:
 func idx(p: Vector2i) -> int:
 	return p.y * w + p.x
 
+## Doors, gates and thickets (open or closed).
+static func is_door(t: String) -> bool:
+	return t.begins_with("door_") or t.begins_with("bramble")
+
 func terrain(p: Vector2i) -> String:
 	return terr[idx(p)] if inb(p) else "wall"
 

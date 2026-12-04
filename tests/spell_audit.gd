@@ -2977,7 +2977,7 @@ func test_wave27() -> void:
 		issue("Kindred (g1 %d, g2 %d)" % [g1.hp, g2.hp])
 	# melee rupture: foe adjacent to ally dummy
 	var m1 := dummy(b, Vector2i(11, 7), 1, 40)
-	var m2 := dummy(b, Vector2i(12, 7), 0, 40)
+	var m2 := dummy(b, Vector2i(10, 7), 0, 40)
 	var m3 := dummy(b, Vector2i(13, 5), 0, 40)
 	b.cast_spell(pl, "melee_rupture", pl.pos)
 	if m1.hp != 37 or m2.hp != 37 or m3.hp != 40:
@@ -5069,7 +5069,7 @@ func test_wave53() -> void:
 	# grove: trees never appear on a creature
 	var foe := dummy(b, Vector2i(13, 7), 1, 60)
 	pl.pos = Vector2i(9, 7)
-	if not b.cast_spell(pl, "sprouting_grove", Vector2i(12, 7)):
+	if not b.cast_spell(pl, "sprouting_grove", Vector2i(10, 7)):
 		issue("cast refused: sprouting_grove")
 	for i in range(5):
 		b.round_end()
@@ -5526,6 +5526,40 @@ func test_wave56() -> void:
 	b14.cast_spell(b14.player, "fire_bolt", df14.pos)
 	if b14.board.terrain(Vector2i(6, 5)) == "door_wood":
 		issue("Fire should burn a wooden door")
+	# Door to Door and Earthquake
+	var b15 := arena(["door_to_door", "earthquake"])
+	b15.board.terr.fill("floor")
+	b15.player.casts_left = 9
+	b15.player.pos = Vector2i(3, 5)
+	b15.board.set_terrain(Vector2i(4, 2), "door_wood")
+	b15.board.set_terrain(Vector2i(10, 7), "door_bone")
+	if not b15.cast_spell(b15.player, "door_to_door", Vector2i(10, 7)):
+		issue("Door to Door refused two doors")
+	var gates := 0
+	for ge in b15.board.ents:
+		if ge.alive and ge.def_id == "portal":
+			gates += 1
+	if gates != 2:
+		issue("Door to Door should make two gates (%d)" % gates)
+	b15.player.pos = Vector2i(4, 2)
+	b15.enter_tile(b15.player, Vector2i(4, 2))
+	if b15.player.pos != Vector2i(10, 7):
+		issue("Stepping into one door should leave by the other (%s)" % str(b15.player.pos))
+	var b16 := arena(["earthquake"])
+	b16.board.terr.fill("floor")
+	b16.player.pos = Vector2i(5, 5)
+	b16.board.set_terrain(Vector2i(6, 5), "door_wood")
+	b16.board.set_terrain(Vector2i(7, 4), "wall")
+	b16.board.set_terrain(Vector2i(7, 5), "wall")
+	b16.board.set_terrain(Vector2i(7, 6), "wall")
+	b16.board.set_terrain(Vector2i(8, 5), "wall")
+	b16.board.set_terrain(Vector2i(9, 5), "wall")
+	b16.player.casts_left = 5
+	b16.cast_spell(b16.player, "earthquake", b16.player.pos)
+	if b16.board.terrain(Vector2i(6, 5)) != "rubble":
+		issue("Earthquake should smash doors")
+	if b16.board.terrain(Vector2i(7, 4)) == "wall" and b16.board.terrain(Vector2i(7, 5)) == "wall":
+		issue("Earthquake should bring down some thin walls")
 	print("wave56 tests done")
 
 func test_wave55() -> void:

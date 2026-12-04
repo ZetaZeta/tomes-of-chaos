@@ -3379,7 +3379,8 @@ Source: the Tabletop Simulator assets for Wiz-War (about 330 distinct cards acro
 ### Addendum 36: doors (wave 57)
 New terrain: closed doors (wooden door, bone gate, bramble curtain) block sight but not movement; the first unit to step in opens them for good. Levels place them in the gaps of region-specific walls (crypt bone gates, keep and ruin wooden doors, forest and marsh brambles). Fire burns a closed wooden door or thicket open; beams and rays now strike a closed door and stop there; Breach Ray and Searing Sweep smash doors to rubble.
 - **New spells (SpellsBG, 4)**: Knock (L1, opens every closed door within 3 tiles), Slam the Doors (L1, shuts open ones), Conjure Door (L1, a door on an empty square: a cheap sight screen) and Boobytrapped Door (L2, whoever opens it first takes 3 fire and burns). The existing wall spells (Phase Door, Meld into Stone, Ghost Form, Breach Ray, Wall of Glass, Quarter Turn) already cover wall-passing, breaking and rearranging, so none were duplicated.
-- Total spells: 1,200. Audit 0 issues.
+- **Door to Door** (L3, SpellsBG): choose any door in range; it is joined to the door nearest you by two gates for eight turns (both open). Uses the existing portal mechanic and a new `door` target kind. **Earthquake** now also smashes doors, brings down thin (one-tile) walls and hurts built walls for 4 (new `crumble` effect). Iron doors added (foundry); warrens, lairs and the rift get doors too.
+- Total spells: 1,201. Audit 0 issues.
 
 ## Current spell counts by data file and wave (1,174 total, regenerated at wave 54)
 

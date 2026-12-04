@@ -83,6 +83,11 @@ func _card(o: Dictionary) -> Control:
 	for m in mods:
 		if LevelGen.MOD_INFO.get(m, "") != "":
 			hints.append(LevelGen.MOD_INFO[m])
+	var n_el := LevelGen.elite_count(o.diff, o.seed)
+	if n_el == 1:
+		hints.append("An elite guards this place.")
+	elif n_el > 1:
+		hints.append("Elites guard this place.")
 	hints.append("Hazards: " + ", ".join(_hazard_names(env)))
 	var hint := UIKit.label("\n".join(hints), 13, UIKit.DIM)
 	hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART

@@ -59,6 +59,51 @@ static func reinf_mode(objective: String, diff: float, p_seed: int) -> String:
 		return "endless"
 	return "none"
 
+static var force_elites := -1      # test hook: fixed elite count (-1 = by difficulty)
+
+## How many elite monsters a mission holds: uncommon, more likely as difficulty rises. Deterministic from the offer so
+## the map screen can announce it.
+static func elite_count(diff: float, p_seed: int) -> int:
+	if force_elites >= 0:
+		return force_elites
+	if diff < 1.7:
+		return 0
+	var r := RandomNumberGenerator.new()
+	r.seed = p_seed ^ 0x3117e
+	var n := 1 if r.randf() < clampf((diff - 1.6) * 0.12, 0.0, 0.28) else 0
+	if n == 1 and diff >= 3.6 and r.randf() < 0.15:
+		n = 2
+	return n
+
+const ELITE_MODS := {
+	"armoured": {"adj": "Armoured", "hp": 2},
+	"brutal": {"adj": "Brutal", "hp": 1, "dmg": 1},
+	"swift": {"adj": "Swift", "mv": 2},
+	"vampiric": {"adj": "Vampiric", "st": "vampiric"},
+	"warded": {"adj": "Warded", "hp": 1, "st": "warded"},
+	"regenerating": {"adj": "Regenerating", "ab": "regen"},
+	"spiked": {"adj": "Spiked", "hp": 1, "ab": "thorns"},
+}
+
+static func make_elite(e: Entity, rng: RandomNumberGenerator) -> void:
+	var keys: Array = ELITE_MODS.keys()
+	var key: String = keys[rng.randi() % keys.size()]
+	if key == "swift" and e.move <= 0:
+		key = "armoured"
+	var m: Dictionary = ELITE_MODS[key]
+	e.nm = "%s %s" % [m.adj, e.nm]
+	e.max_hp += int(m.get("hp", 0)) + 1
+	e.hp = e.max_hp
+	e.dmg += int(m.get("dmg", 0))
+	e.move += int(m.get("mv", 0))
+	if m.has("st"):
+		e.status[m.st] = {"t": 99, "n": 1}
+	if m.has("ab") and not e.has_ab(m.ab):
+		e.ab.append(m.ab)
+	if key == "armoured":
+		e.ab.append("res:phys")
+	e.props["elite"] = true
+
 ## How many rounds a "survive" mission lasts.
 static func survive_turns(diff: float) -> int:
 	return clampi(6 + int(diff * 1.5), 7, 14)
@@ -325,6 +370,13 @@ static func generate(env_id: String, diff: float, objective: String, p_seed: int
 		budget *= 0.55
 	elif objective in ["hold", "assassinate", "escort"]:
 		budget *= 0.8
+	# waves and elites are paid for out of the level's budget, so they do not simply stack on top of it
+	if rmode == "limited":
+		budget *= 0.85
+	elif rmode == "endless":
+		budget *= 0.75
+	var n_elite := elite_count(diff, p_seed)
+	budget = maxf(1.0, budget - 1.2 * float(n_elite))
 	if rmode != "none":
 		var waves := 1 + int(diff / 2.0)
 		b.reinf = {"mode": rmode, "period": 4 if diff < 2.5 else 3, "arrive": 3, "waves_left": clampi(waves, 1, 3),
@@ -368,6 +420,15 @@ static func generate(env_id: String, diff: float, objective: String, p_seed: int
 			e.aggro = pack_aggro
 		budget -= cost
 		guard_count += 1
+	# elites: the toughest regular monsters placed get a modifier
+	if n_elite > 0:
+		var regular: Array = []
+		for ue in b.board.units_of(Battle.ENEMY):
+			if ue.kind == Entity.CREATURE and not ue.has_ab("boss") and not ue.has_ab("stationary"):
+				regular.append(ue)
+		regular.sort_custom(func(a, c): return a.max_hp > c.max_hp)
+		for i in range(mini(n_elite, regular.size())):
+			make_elite(regular[i], rng)
 	# ---------------------------------------------------------- objective props
 	if objective == "retrieve" and mods.has("carrier"):
 		# a thief carries the book and runs; a few bodyguards stay near it

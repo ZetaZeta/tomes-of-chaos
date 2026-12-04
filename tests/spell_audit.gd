@@ -5575,6 +5575,16 @@ func test_wave56() -> void:
 	b18.player.pos = Vector2i(4, 5)
 	if SpellEngine.valid_targets(b18, b18.player, DB.spells["animate_wall"]).size() > 0:
 		issue("Animate Wall needs a wall to target")
+	# Elites
+	LevelGen.force_elites = 1
+	var b19 := LevelGen.generate("ruins", 3.0, "slay_all", 91, {"nm": "T", "hp": 7, "spells": []})
+	LevelGen.force_elites = -1
+	var elites := 0
+	for ue in b19.board.ents:
+		if ue.alive and ue.props.get("elite", false):
+			elites += 1
+	if elites != 1:
+		issue("Expected one elite, found %d" % elites)
 	print("wave56 tests done")
 
 func test_wave55() -> void:

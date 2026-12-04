@@ -335,6 +335,12 @@ func _draw_overlay(o: Node2D) -> void:
 				var c := Vector2(r.position.x + r.size.x / 2.0, r.position.y - 6.0 + bob)
 				o.draw_colored_polygon(PackedVector2Array([c + Vector2(0, 9), c + Vector2(-8, -3), c + Vector2(8, -3)]), Color(1.0, 0.85, 0.3, 0.95))
 				o.draw_rect(r.grow(-1), Color(1.0, 0.85, 0.3, 0.6 + 0.3 * sin(t * 4.0)), false, 2.0)
+	# elites wear a gold ring
+	if battle != null:
+		for ee in battle.board.ents:
+			if ee.alive and ee.props.get("elite", false):
+				var er2 := tile_rect(ee.pos)
+				o.draw_arc(er2.get_center(), 24.0 + 1.5 * sin(t * 3.0), 0, TAU, 28, Color(1.0, 0.82, 0.25, 0.85), 2.5)
 	# doors drawn over the floor
 	for di in range(terr.size()):
 		var dt: String = terr[di]

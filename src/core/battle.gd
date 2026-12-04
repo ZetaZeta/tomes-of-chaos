@@ -2892,6 +2892,9 @@ func _reinforce_tick() -> void:
 		cand.shuffle()
 		if cand.size() < ids.size():
 			return
+		# an arrival point: the foes land in a tight cluster around one square
+		var anchor: Vector2i = cand[0]
+		cand.sort_custom(func(a, c): return Board.cheb(a, anchor) < Board.cheb(c, anchor))
 		reinf.spots = cand.slice(0, ids.size())
 		reinf.ids = ids
 		ev("reinf_warn", {"spots": reinf.spots.duplicate()})

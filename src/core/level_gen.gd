@@ -189,6 +189,7 @@ static func generate(env_id: String, diff: float, objective: String, p_seed: int
 		for i in range(bd.w * bd.h):
 			bd.terr[i] = env.floor
 			bd.variant[i] = rng.randi() % 4
+		_gap_tiles = {}
 		_place_solids(b, env, start)
 		if attempt < 28:
 			_place_structure(b, env, start)
@@ -221,6 +222,29 @@ static func generate(env_id: String, diff: float, objective: String, p_seed: int
 	var free: Array = []
 	for p in reach_set:
 		free.append(p)
+	# rooms: pockets of floor separated by the partitions' openings (open or doored)
+	var room_of := {}
+	var room_tiles: Array = []
+	for p in free:
+		if room_of.has(p) or _gap_tiles.has(p):
+			continue
+		var rid := room_tiles.size()
+		var members: Array = []
+		var stack: Array = [p]
+		room_of[p] = rid
+		while not stack.is_empty():
+			var c: Vector2i = stack.pop_back()
+			members.append(c)
+			for dd in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]:
+				var nb: Vector2i = c + dd
+				if reach_set.has(nb) and not room_of.has(nb) and not _gap_tiles.has(nb):
+					room_of[nb] = rid
+					stack.append(nb)
+		room_tiles.append(members)
+	var dist_from_start := _dists(bd, start)
+	var max_dist := 1
+	for k in dist_from_start:
+		max_dist = maxi(max_dist, int(dist_from_start[k]))
 
 	# ---------------------------------------------------------- the wizard
 	b.player = b.spawn_wizard(player.get("nm", "You"), start, Battle.PLAYER, player.get("hp", 5), Color("5a7aff"), player.get("spells", []))
@@ -309,6 +333,10 @@ static func generate(env_id: String, diff: float, objective: String, p_seed: int
 			b.reinf["arrive"] = 2
 	var guard_count := 0
 	var safety := 0
+	var pack_room := -1
+	var pack_left := 0
+	var pack_dorm := false
+	var pack_aggro := 3
 	while budget > 0.9 and safety < 40:
 		safety += 1
 		var pick: Array = _weighted_entry(rng, pool)
@@ -318,14 +346,26 @@ static func generate(env_id: String, diff: float, objective: String, p_seed: int
 		var cost: float = TIER_COST[md.tier]
 		if cost > budget + 1.0:
 			continue
-		var p := _pick(rng, free, taken, 5)
+		var p := Vector2i(-1, -1)
+		if pack_left > 0 and pack_room >= 0:
+			p = _pick(rng, room_tiles[pack_room], taken, 4)     # packs keep to one room
+		if p == Vector2i(-1, -1):
+			p = _pick(rng, free, taken, 5)
+			pack_left = 0
 		if p == Vector2i(-1, -1):
 			break
 		taken[p] = true
 		var e := b.spawn_creature(pick[0], p, Battle.ENEMY, -1, true)
-		if md.ab.has("guard") or rng.randf() < 0.55:
+		if pack_left > 0:
+			pack_left -= 1
+		else:
+			pack_room = room_of.get(p, -1)
+			pack_left = rng.randi_range(1, 2)
+			pack_dorm = rng.randf() < 0.55
+			pack_aggro = rng.randi_range(3, 5)
+		if md.ab.has("guard") or pack_dorm:
 			e.dormant = true
-			e.aggro = rng.randi_range(3, 5)
+			e.aggro = pack_aggro
 		budget -= cost
 		guard_count += 1
 	# ---------------------------------------------------------- objective props
@@ -416,7 +456,15 @@ static func generate(env_id: String, diff: float, objective: String, p_seed: int
 				top.append(m)
 		if top.is_empty():
 			top = pool
-		var tp2 := _pick(rng, free, taken, bd.w - 6)
+		var far: Array = []
+		for q in free:
+			if not taken.has(q) and not _gap_tiles.has(q) and int(dist_from_start.get(q, 0)) >= int(max_dist * 0.75):
+				far.append(q)
+		var tp2 := Vector2i(-1, -1)
+		if not far.is_empty():
+			tp2 = far[rng.randi() % far.size()]
+		if tp2 == Vector2i(-1, -1):
+			tp2 = _pick(rng, free, taken, bd.w - 6)
 		if tp2 == Vector2i(-1, -1):
 			tp2 = _pick(rng, free, taken, 6)
 		if tp2 != Vector2i(-1, -1):
@@ -591,6 +639,22 @@ static func _walkable_terrain(bd: Board, p: Vector2i) -> bool:
 	var td := bd.tdef(p)
 	return not (td.get("block", false) or td.get("deep", false) or td.get("fall", false) or td.get("lava", false))
 
+## Walking distance (in steps) from `start` over walkable terrain.
+static func _dists(bd: Board, start: Vector2i) -> Dictionary:
+	var dist := {start: 0}
+	var q: Array = [start]
+	var head := 0
+	while head < q.size():
+		var c: Vector2i = q[head]
+		head += 1
+		for dy in range(-1, 2):
+			for dx in range(-1, 2):
+				var nb := c + Vector2i(dx, dy)
+				if (dx != 0 or dy != 0) and bd.inb(nb) and not dist.has(nb) and _walkable_terrain(bd, nb):
+					dist[nb] = int(dist[c]) + 1
+					q.append(nb)
+	return dist
+
 static func _flood(bd: Board, start: Vector2i) -> Dictionary:
 	var seen := {start: true}
 	var q: Array = [start]
@@ -630,6 +694,7 @@ const STRUCT := {
 	"rift": {"kind": "random"},
 }
 
+static var _gap_tiles := {}      # every opening cut into a partition this attempt (door or not)
 static var _door_t := ""
 static var _door_p := 0.0
 
@@ -670,6 +735,7 @@ static func _vcut(b: Battle, env: Dictionary, x: int, y0: int, y1: int, gaps: in
 	for y in open:
 		if y >= y0 and y <= y1:
 			gt.append(Vector2i(x, y))
+			_gap_tiles[Vector2i(x, y)] = true
 	_doorize(b, gt, start)
 
 static func _hcut(b: Battle, env: Dictionary, y: int, x0: int, x1: int, gaps: int, gw: int, start: Vector2i, ragged: float, pw: bool) -> void:
@@ -686,6 +752,7 @@ static func _hcut(b: Battle, env: Dictionary, y: int, x0: int, x1: int, gaps: in
 	for x in open:
 		if x >= x0 and x <= x1:
 			gt.append(Vector2i(x, y))
+			_gap_tiles[Vector2i(x, y)] = true
 	_doorize(b, gt, start)
 
 static func _place_structure(b: Battle, env: Dictionary, start: Vector2i) -> void:

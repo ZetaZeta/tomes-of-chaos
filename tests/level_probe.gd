@@ -32,6 +32,11 @@ func _init() -> void:
 					for x in range(b.board.w):
 						var p := Vector2i(x, y)
 						var ch := "."
+						var tn: String = b.board.terrain(p)
+						if tn.begins_with("belt_"):
+							ch = {"belt_e": ">", "belt_w": "<", "belt_n": "^", "belt_s": "v"}[tn]
+						elif tn.begins_with("door_") or tn.begins_with("bramble"):
+							ch = "+"
 						if b.board.tdef(p).get("block", false):
 							ch = "#"
 						elif b.board.unit_at(p) != null:

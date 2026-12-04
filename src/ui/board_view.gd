@@ -335,6 +335,20 @@ func _draw_overlay(o: Node2D) -> void:
 				var c := Vector2(r.position.x + r.size.x / 2.0, r.position.y - 6.0 + bob)
 				o.draw_colored_polygon(PackedVector2Array([c + Vector2(0, 9), c + Vector2(-8, -3), c + Vector2(8, -3)]), Color(1.0, 0.85, 0.3, 0.95))
 				o.draw_rect(r.grow(-1), Color(1.0, 0.85, 0.3, 0.6 + 0.3 * sin(t * 4.0)), false, 2.0)
+	# conveyor belts: dark plates with chevrons sliding along the arrow
+	for bi in range(terr.size()):
+		var bt: String = terr[bi]
+		if bt.begins_with("belt_"):
+			var bdir: Vector2 = Vector2(DB.TERRAIN[bt].belt)
+			var br := tile_rect(Vector2i(bi % battle.board.w, bi / battle.board.w)).grow(-1)
+			o.draw_rect(br, Color(0.16, 0.17, 0.2, 0.85))
+			var ph := fmod(t * 0.7, 1.0)
+			for k in range(2):
+				var f := fmod(ph + 0.5 * k, 1.0) - 0.5
+				var c := br.get_center() + bdir * br.size.x * f
+				var perp := Vector2(-bdir.y, bdir.x)
+				o.draw_line(c - bdir * 5.0 + perp * 7.0, c + bdir * 3.0, Color(1.0, 0.8, 0.3, 0.9), 2.5)
+				o.draw_line(c - bdir * 5.0 - perp * 7.0, c + bdir * 3.0, Color(1.0, 0.8, 0.3, 0.9), 2.5)
 	# elites wear a gold ring
 	if battle != null:
 		for ee in battle.board.ents:

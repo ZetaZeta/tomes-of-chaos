@@ -5585,6 +5585,30 @@ func test_wave56() -> void:
 			elites += 1
 	if elites != 1:
 		issue("Expected one elite, found %d" % elites)
+	# Conveyor belts carry units one square at the end of the round and queue properly
+	var b20 := arena([])
+	b20.board.terr.fill("floor")
+	for bx in range(4, 8):
+		b20.board.set_terrain(Vector2i(bx, 5), "belt_e")
+	var bf1 := dummy(b20, Vector2i(4, 5), 1, 9)
+	var bf2 := dummy(b20, Vector2i(5, 5), 1, 9)
+	b20.player.pos = Vector2i(2, 2)
+	b20._belts_tick()
+	if bf1.pos != Vector2i(5, 5) or bf2.pos != Vector2i(6, 5):
+		issue("Belt should move the queue together (%s %s)" % [str(bf1.pos), str(bf2.pos)])
+	b20.board.set_terrain(Vector2i(8, 5), "wall")
+	bf2.pos = Vector2i(7, 5)
+	b20._belts_tick()
+	if bf2.pos != Vector2i(7, 5):
+		issue("A belt should not push a unit into a wall")
+	var gf := LevelGen.generate("foundry", 2.0, "slay_all", 12, {"nm": "T", "hp": 7, "spells": []})
+	var belts := 0
+	for y in range(gf.board.h):
+		for x in range(gf.board.w):
+			if gf.board.terrain(Vector2i(x, y)).begins_with("belt_"):
+				belts += 1
+	if belts == 0:
+		issue("Foundry levels should have conveyor belts")
 	print("wave56 tests done")
 
 func test_wave55() -> void:

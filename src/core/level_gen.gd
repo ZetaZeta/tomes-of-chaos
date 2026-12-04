@@ -304,6 +304,29 @@ static func generate(env_id: String, diff: float, objective: String, p_seed: int
 			for dx in range(-2, 3):
 				taken[pp + Vector2i(dx, dy)] = true
 
+	# ---------------------------------------------------------- conveyor belts (the foundry's machinery)
+	if env_id == "foundry":
+		var runs := rng.randi_range(1, 3)
+		for i in range(runs):
+			var horiz := rng.randf() < 0.6
+			var dir_ix := rng.randi_range(0, 1)
+			var kind: String = (["belt_e", "belt_w"] if horiz else ["belt_s", "belt_n"])[dir_ix]
+			var ln := rng.randi_range(3, 6)
+			for attempt2 in range(8):
+				var x0 := rng.randi_range(3, bd.w - 2 - (ln if horiz else 0))
+				var y0 := rng.randi_range(0, bd.h - 1 - (0 if horiz else ln))
+				var tiles: Array = []
+				var good := true
+				for j in range(ln):
+					var q := Vector2i(x0 + (j if horiz else 0), y0 + (0 if horiz else j))
+					if not reach_set.has(q) or _gap_tiles.has(q) or Board.cheb(q, start) <= 3 or bd.terrain(q) != env.floor:
+						good = false
+						break
+					tiles.append(q)
+				if good:
+					for q in tiles:
+						bd.set_terrain(q, kind)
+					break
 	# ---------------------------------------------------------- decor
 	var decor: Array = env.decor
 	var n_decor := rng.randi_range(2, 5)

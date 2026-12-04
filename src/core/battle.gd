@@ -2900,8 +2900,31 @@ func _reinforce_tick() -> void:
 		ev("reinf_warn", {"spots": reinf.spots.duplicate()})
 		msg("Reinforcements will arrive at the end of next round - see the marked squares.")
 
+## Conveyor belts carry every walker standing on them one square along the arrow. Units further along go first so a
+## queue moves together; a unit whose next square is blocked or occupied stays put.
+func _belts_tick() -> void:
+	var riders: Array = []
+	for u in board.units():
+		if u.alive and board.tdef(u.pos).has("belt") and not u.flies() and not u.has_st("anchored") and not u.has_st("rooted"):
+			riders.append(u)
+	if riders.is_empty():
+		return
+	riders.sort_custom(func(a, c):
+		var da: Vector2i = board.tdef(a.pos).belt
+		var dc: Vector2i = board.tdef(c.pos).belt
+		return (a.pos.x * da.x + a.pos.y * da.y) > (c.pos.x * dc.x + c.pos.y * dc.y))
+	for u in riders:
+		if not u.alive or not board.tdef(u.pos).has("belt"):
+			continue
+		var dest: Vector2i = u.pos + Vector2i(board.tdef(u.pos).belt)
+		if board.inb(dest) and board.unit_at(dest) == null and board.can_enter(u, dest):
+			u.pos = dest
+			ev("move", {"id": u.uid, "to": dest})
+			enter_tile(u, dest)
+
 func round_end() -> void:
 	ev("round_end", {"round": round_no})
+	_belts_tick()
 	_aura_ticks()
 	_return_banished()
 	_tick_tod()

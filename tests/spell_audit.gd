@@ -5446,6 +5446,37 @@ func test_wave56() -> void:
 	b11._reinforce_tick()
 	if b11.result != "win":
 		issue("Surviving the set rounds should win")
+	# Hold, assassinate and escort missions generate and resolve
+	for ob in ["hold", "assassinate", "escort"]:
+		var gb := LevelGen.generate("ruins", 3.0, ob, 77, {"nm": "T", "hp": 7, "spells": []})
+		if ob == "hold" and gb.hold_pos.x < 0:
+			issue("hold mission has no circle")
+		if ob == "assassinate" and gb.target_uid < 0:
+			issue("assassinate mission has no target")
+		if ob == "escort" and (gb.vip_ent() == null or gb.exit_pos.x < 0):
+			issue("escort mission has no pilgrim or exit")
+		if ob == "escort":
+			gb.vip_ent().pos = gb.exit_pos
+			gb.check_end()
+			if gb.result != "win":
+				issue("pilgrim at the exit should win")
+		if ob == "assassinate":
+			for te in gb.board.ents:
+				if te.uid == gb.target_uid:
+					te.alive = false
+			gb._cleanup()
+			gb.check_end()
+			if gb.result != "win":
+				issue("killing the target should win")
+		if ob == "hold":
+			gb.player.pos = gb.hold_pos
+			for fe in gb.board.units_of(Battle.ENEMY):
+				fe.pos = Vector2i(0, 0) if fe.pos == gb.hold_pos else fe.pos
+			for k in range(gb.hold_need):
+				gb.round_no = k + 1
+				gb._hold_tick() if Battle.ENEMY == 1 and gb.board.units_of(Battle.ENEMY).filter(func(x): return Board.cheb(x.pos, gb.hold_pos) <= 1).is_empty() else null
+			if gb.hold_n < 1:
+				issue("holding the circle should count")
 	print("wave56 tests done")
 
 func test_wave55() -> void:

@@ -552,6 +552,8 @@ func _refresh() -> void:
 	round_label.text = "Round %d   ·   Foes left: %d" % [b.round_no, foes]
 	if b.objective.get("type") == "survive":
 		round_label.text = "Round %d/%d   ·   Foes left: %d" % [b.round_no, int(b.objective.turns), foes]
+	if b.objective.get("type") == "hold":
+		round_label.text += "   ·   Held %d/%d" % [b.hold_n, b.hold_need]
 	if b.reinf_eta() > 0:
 		round_label.text += "   ·   Reinforcements: end of round"
 	round_label.position.x = 976 - round_label.get_minimum_size().x - 30

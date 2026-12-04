@@ -16,6 +16,11 @@ var result: String = ""             # "" | win | lose
 var objective: Dictionary = {"type": "slay_all"}
 ## Enemy reinforcements: {mode, period, arrive (round at whose end the next wave lands), waves_left, budget, pool, spots, ids}
 var reinf: Dictionary = {}
+var hold_pos := Vector2i(-1, -1)      # "hold" missions: centre of the circle
+var hold_need := 0
+var hold_n := 0                       # consecutive rounds held so far
+var target_uid := -1                  # "assassinate": the marked champion
+var vip_uid := -1                     # "escort": the pilgrim
 var env_id: String = ""
 var difficulty: float = 1.0
 var rng := RandomNumberGenerator.new()
@@ -2805,9 +2810,40 @@ func reinf_eta() -> int:
 		return -1
 	return maxi(1, int(reinf.arrive) - round_no + 1)
 
+func vip_ent() -> Entity:
+	for e in board.ents:
+		if e.uid == vip_uid:
+			return e
+	return null
+
+## "hold" missions: the circle counts a round when we stand in it and no foe does.
+func _hold_tick() -> void:
+	var mine := false
+	var theirs := false
+	for u in board.units():
+		if not u.alive or Board.cheb(u.pos, hold_pos) > 1:
+			continue
+		if u.team == PLAYER:
+			mine = true
+		else:
+			theirs = true
+	if mine and not theirs:
+		hold_n += 1
+		msg("You hold the circle (%d/%d)." % [hold_n, hold_need])
+		if hold_n >= hold_need:
+			win()
+	else:
+		if hold_n > 0:
+			msg("The circle is lost! The count starts over.")
+		hold_n = 0
+
 func _reinforce_tick() -> void:
 	if result != "":
 		return
+	if objective.get("type") == "hold":
+		_hold_tick()
+		if result != "":
+			return
 	if objective.get("type") == "survive" and round_no >= int(objective.get("turns", 99)):
 		msg("You survived!")
 		win()
@@ -3216,8 +3252,23 @@ func check_end() -> void:
 					any_wiz = true
 			if not any_wiz:
 				win()
-		"retrieve", "slay_all":
+		"retrieve", "slay_all", "hold":
 			if foes.is_empty() and not reinf_active():
+				win()
+		"assassinate":
+			var alive_t := false
+			for f in foes:
+				if f.uid == target_uid:
+					alive_t = true
+			if not alive_t:
+				win()
+		"escort":
+			var vip := vip_ent()
+			if vip == null or not vip.alive:
+				lose()
+			elif vip.pos == exit_pos:
+				win()
+			elif foes.is_empty() and not reinf_active():
 				win()
 		"survive":
 			pass     # only time ends it

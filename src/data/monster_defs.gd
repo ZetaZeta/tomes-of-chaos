@@ -27,6 +27,7 @@ static func m(id: String, nm: String, arch: String, col: String, hp: int, mv: in
 
 static func register() -> void:
 	# ============================================================ TIER 1
+	m("escort_pilgrim", "Pilgrim", "humanoid", "d8c8a0", 6, 2, 1, 1, [], {"summon": true})
 	m("phantom", "Phantom", "ghost", "b0c0ff", 1, 3, 1, 1, ["phantom", "phased"], {"summon": true})
 	# ---- casting summons: carry their own spells, at will, one a turn
 	m("flame_imp", "Flame Sprite", "imp", "ff7030", 4, 3, 1, 2, ["fly", "imm:fire"], {"summon": true, "spells": ["fire_bolt", "scorch", "smoke_screen"]})

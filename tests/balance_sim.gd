@@ -185,7 +185,7 @@ func run_sim(n: int, per: int, seed_: int) -> void:
 			by_lvl[l].append(id)
 	var bags := {}
 	var envs: Array = DB.envs.keys()
-	var objs := ["slay_all", "slay_wizard", "retrieve", "survive"]
+	var objs := ["slay_all", "slay_wizard", "retrieve", "survive", "hold", "assassinate", "escort"]
 	var rows: Array = []
 	for i in range(n):
 		var load_: Array = []
@@ -250,7 +250,7 @@ func play(env: String, diff: float, obj: String, bseed: int, load_: Array) -> Di
 			EnemyAI.take_turn(b, u)
 		EnemyAI.dbg = false
 		print("STALL reach=", rc, " move=", b.player.move, " st=", b.player.status.keys(), " allies=", b.board.units_of(Battle.PLAYER).size(), " rd=", b.round_no, " ", obj, " player ", b.player.pos, " hp ", b.player.hp, " spells ", b.player.spells.size(), " foes ", names, " book ", b.book_taken)
-	return {"win": b.result == "win", "hp": float(maxi(b.player.hp, 0)) / float(maxi(b.player.max_hp, 1)), "rounds": b.round_no, "cast": b.used_spells.size(), "res": b.result}
+	return {"win": b.result == "win", "hp": float(maxi(b.player.hp, 0)) / float(maxi(b.player.max_hp, 1)), "rounds": b.round_no, "cast": b.used_spells.size(), "res": b.result, "reinf": b.objective.get("reinf", "none")}
 
 func run_paired(force: Array, m: int, seed_: int, per: int) -> void:
 	var rng := RandomNumberGenerator.new()
@@ -263,7 +263,7 @@ func run_paired(force: Array, m: int, seed_: int, per: int) -> void:
 				by_lvl[l] = []
 			by_lvl[l].append(id)
 	var envs: Array = DB.envs.keys()
-	var objs := ["slay_all", "slay_wizard", "retrieve", "survive"]
+	var objs := ["slay_all", "slay_wizard", "retrieve", "survive", "hold", "assassinate", "escort"]
 	var rows: Array = []
 	for id in force:
 		if not DB.spells.has(id):
@@ -398,7 +398,7 @@ func run_mix(n: int, seed_: int, need: Array = []) -> void:
 	var pools := _role_pools()
 	var bags := {}
 	var envs: Array = DB.envs.keys()
-	var objs := ["slay_all", "slay_wizard", "retrieve", "survive"]
+	var objs := ["slay_all", "slay_wizard", "retrieve", "survive", "hold", "assassinate", "escort"]
 	var archs: Array = ["summoner", "balanced", "blaster", "controller", "light_summons"]
 	var rows: Array = []
 	var need_by_key := {}
@@ -434,7 +434,7 @@ func run_mix(n: int, seed_: int, need: Array = []) -> void:
 		var obj: String = objs[rng.randi() % objs.size()]
 		var bseed := rng.randi()
 		var r := play(env, diff, obj, bseed, d.load)
-		rows.append({"arch": arch, "win": r.win, "hp": r.hp, "rounds": r.rounds, "cast": r.cast, "res": r.res, "diff": diff, "obj": obj, "load": d.load})
+		rows.append({"arch": arch, "win": r.win, "hp": r.hp, "rounds": r.rounds, "cast": r.cast, "res": r.res, "diff": diff, "obj": obj, "reinf": r.get("reinf", "none"), "load": d.load})
 	var f := FileAccess.open("/home/claude/work/out/balance_mix_%s_%d.json" % [args.get("tag", "x"), seed_], FileAccess.WRITE)
 	f.store_string(JSON.stringify(rows))
 	print("MIXED ", rows.size())
@@ -446,7 +446,7 @@ func run_mix_paired(force: Array, m: int, seed_: int) -> void:
 	rng.seed = seed_ * 104729
 	var pools := _role_pools()
 	var envs: Array = DB.envs.keys()
-	var objs := ["slay_all", "slay_wizard", "retrieve", "survive"]
+	var objs := ["slay_all", "slay_wizard", "retrieve", "survive", "hold", "assassinate", "escort"]
 	var archs: Array = ARCHETYPES.keys()
 	var rows: Array = []
 	for id in force:

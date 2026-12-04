@@ -40,6 +40,15 @@ static func reinf_mode(objective: String, diff: float, p_seed: int) -> String:
 		"slay_wizard":
 			p_lim = clampf((diff - 2.5) * 0.15, 0.0, 0.3)
 			p_end = clampf((diff - 3.0) * 0.15, 0.0, 0.3)
+		"hold":
+			p_lim = clampf((diff - 1.8) * 0.2, 0.0, 0.4)
+			p_end = clampf((diff - 2.4) * 0.2, 0.0, 0.4)
+		"assassinate":
+			p_lim = clampf((diff - 2.0) * 0.15, 0.0, 0.3)
+			p_end = clampf((diff - 3.0) * 0.2, 0.0, 0.4)
+		"escort":
+			p_lim = clampf((diff - 2.0) * 0.15, 0.0, 0.3)
+			p_end = clampf((diff - 2.6) * 0.2, 0.0, 0.4)
 	if x < p_lim:
 		return "limited"
 	if x > 1.0 - p_end:
@@ -49,6 +58,18 @@ static func reinf_mode(objective: String, diff: float, p_seed: int) -> String:
 ## How many rounds a "survive" mission lasts.
 static func survive_turns(diff: float) -> int:
 	return clampi(6 + int(diff * 1.5), 7, 14)
+
+## Rounds the circle must be held on a "hold" mission.
+static func hold_need(diff: float) -> int:
+	return clampi(3 + int(diff / 2.0), 3, 5)
+
+## The number shown after the goal text: rounds to survive or to hold (0 for other goals).
+static func obj_turns(objective: String, diff: float) -> int:
+	if objective == "survive":
+		return survive_turns(diff)
+	if objective == "hold":
+		return hold_need(diff)
+	return 0
 
 ## One reinforcement wave: monsters from the level's pool, up to `budget` worth of tier cost.
 static func roll_wave(rng: RandomNumberGenerator, pool: Array, budget: float) -> Array:
@@ -152,8 +173,7 @@ static func generate(env_id: String, diff: float, objective: String, p_seed: int
 	b.objective = {"type": objective}
 	var rmode := reinf_mode(objective, diff, p_seed)
 	b.objective["reinf"] = rmode
-	if objective == "survive":
-		b.objective["turns"] = survive_turns(diff)
+	b.objective["turns"] = obj_turns(objective, diff)
 	var rng := b.rng
 	var bd := b.board
 	var start := Vector2i(1, DB.H / 2)
@@ -270,6 +290,8 @@ static func generate(env_id: String, diff: float, objective: String, p_seed: int
 		budget *= 0.7
 	if objective == "survive":
 		budget *= 0.55
+	elif objective in ["hold", "assassinate", "escort"]:
+		budget *= 0.8
 	if rmode != "none":
 		var waves := 1 + int(diff / 1.5)
 		b.reinf = {"mode": rmode, "period": 3 if diff < 3.5 else 2, "arrive": 3, "waves_left": clampi(waves, 1, 4),
@@ -357,6 +379,74 @@ static func generate(env_id: String, diff: float, objective: String, p_seed: int
 			var e := b.spawn_creature(pick[0], q, Battle.ENEMY, -1, true)
 			e.dormant = true
 			e.aggro = 3
+	elif objective == "hold":
+		var hp0 := Vector2i(bd.w / 2, bd.h / 2)
+		if not reach_set.has(hp0):
+			var best_d := 999
+			for q in free:
+				var dd := absi(q.x - hp0.x) + absi(q.y - hp0.y)
+				if dd < best_d:
+					best_d = dd
+					hp0 = q
+		b.hold_pos = hp0
+		b.hold_need = hold_need(diff)
+		for dy in range(-1, 2):
+			for dx in range(-1, 2):
+				taken[hp0 + Vector2i(dx, dy)] = true
+	elif objective == "assassinate":
+		var top: Array = []
+		var top_tier := 0
+		for m in pool:
+			var mt: int = DB.monsters[m[0]].tier
+			if DB.monsters[m[0]].ab.has("stationary"):
+				continue
+			if mt > top_tier:
+				top_tier = mt
+				top = [m]
+			elif mt == top_tier:
+				top.append(m)
+		if top.is_empty():
+			top = pool
+		var tp2 := _pick(rng, free, taken, bd.w - 6)
+		if tp2 == Vector2i(-1, -1):
+			tp2 = _pick(rng, free, taken, 6)
+		if tp2 != Vector2i(-1, -1):
+			taken[tp2] = true
+			var tg := b.spawn_creature(_weighted_entry(rng, top)[0], tp2, Battle.ENEMY, -1, true)
+			tg.props["target"] = true
+			tg.nm += " (target)"
+			tg.max_hp = int(ceil(tg.max_hp * 1.5)) + 1
+			tg.hp = tg.max_hp
+			tg.dormant = true
+			tg.aggro = 3
+			b.target_uid = tg.uid
+			for i in range(2 + int(diff / 2.0)):
+				var q2 := _pick(rng, free, taken, bd.w - 9)
+				if q2 == Vector2i(-1, -1) or pool.is_empty():
+					break
+				taken[q2] = true
+				var g2 := b.spawn_creature(_weighted_entry(rng, pool)[0], q2, Battle.ENEMY, -1, true)
+				g2.dormant = true
+				g2.aggro = 3
+	elif objective == "escort":
+		var ex := Vector2i(bd.w - 2, bd.h / 2)
+		if not reach_set.has(ex):
+			ex = _pick(rng, free, taken, bd.w - 4)
+		if ex == Vector2i(-1, -1):
+			ex = free[free.size() - 1]
+		b.exit_pos = ex
+		var vp := start + Vector2i(1, 0)
+		if not bd.is_free(vp) or bd.unit_at(vp) != null:
+			var alt: Array = bd.free_near_n(start, 1, 3)
+			if not alt.is_empty():
+				vp = alt[0]
+		var vip := b.spawn_creature("escort_pilgrim", vp, Battle.PLAYER, -1, true)
+		vip.props["free"] = true
+		vip.props["vip"] = true
+		vip.nm = "Pilgrim"
+		vip.max_hp = 5 + int(diff)
+		vip.hp = vip.max_hp
+		b.vip_uid = vip.uid
 	# nobody may stand on the book itself (it would be hidden under the sprite)
 	if objective == "retrieve" and not mods.has("carrier"):
 		for e in bd.units():
@@ -379,6 +469,14 @@ static func generate(env_id: String, diff: float, objective: String, p_seed: int
 	b.events.clear()
 	for e in bd.ents:
 		b.ev("spawn", {"id": e.uid, "ent": e, "pos": e.pos, "initial": true})
+	if objective == "hold":
+		b.msg("Hold the marked circle (stand within 1 square of its centre with no foe inside) for %d rounds in a row." % b.hold_need)
+	elif objective == "assassinate":
+		b.msg("Slay the marked champion and the mission is won.")
+	elif objective == "escort":
+		b.msg("Lead the Pilgrim to the green circle. It walks on its own while you are near. If it dies, you lose.")
+	elif objective == "survive":
+		b.msg("Survive %d rounds. Reinforcements keep coming." % int(b.objective.turns))
 	if objective == "retrieve":
 		if mods.has("carrier"):
 			b.msg("The book is carried by a thief (marked in gold) who will run from you. Kill it to claim the book.")

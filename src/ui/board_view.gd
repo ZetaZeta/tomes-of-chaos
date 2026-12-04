@@ -335,6 +335,27 @@ func _draw_overlay(o: Node2D) -> void:
 				var c := Vector2(r.position.x + r.size.x / 2.0, r.position.y - 6.0 + bob)
 				o.draw_colored_polygon(PackedVector2Array([c + Vector2(0, 9), c + Vector2(-8, -3), c + Vector2(8, -3)]), Color(1.0, 0.85, 0.3, 0.95))
 				o.draw_rect(r.grow(-1), Color(1.0, 0.85, 0.3, 0.6 + 0.3 * sin(t * 4.0)), false, 2.0)
+	# mission markers: the hold circle, the escort exit, the marked champion
+	if battle != null:
+		var otype: String = battle.objective.get("type", "")
+		if otype == "hold":
+			var hc := tile_rect(battle.hold_pos).get_center()
+			var hr := Rect2(tile_rect(battle.hold_pos).position - Vector2(tile_rect(battle.hold_pos).size.x, tile_rect(battle.hold_pos).size.y), tile_rect(battle.hold_pos).size * 3.0)
+			o.draw_rect(hr, Color(1.0, 0.85, 0.3, 0.10 + 0.10 * float(battle.hold_n) / maxf(1.0, float(battle.hold_need))))
+			o.draw_rect(hr, Color(1.0, 0.85, 0.3, 0.8), false, 2.0)
+			o.draw_arc(hc, 14.0 + 2.0 * sin(t * 3.0), 0, TAU, 24, Color(1.0, 0.9, 0.4, 0.9), 2.0)
+		elif otype == "escort":
+			var xc := tile_rect(battle.exit_pos).get_center()
+			o.draw_arc(xc, 20.0 + 2.0 * sin(t * 4.0), 0, TAU, 32, Color(0.4, 1.0, 0.6, 0.95), 3.0)
+			o.draw_arc(xc, 12.0, 0, TAU, 24, Color(0.4, 1.0, 0.6, 0.6), 2.0)
+			var vv: Entity = battle.vip_ent()
+			if vv != null and vv.alive:
+				o.draw_rect(tile_rect(vv.pos).grow(-1), Color(0.4, 1.0, 0.6, 0.6 + 0.3 * sin(t * 4.0)), false, 2.0)
+		elif otype == "assassinate":
+			for e in battle.board.ents:
+				if e.alive and e.props.get("target", false):
+					var tr := tile_rect(e.pos)
+					o.draw_rect(tr.grow(-1), Color(1.0, 0.25, 0.25, 0.6 + 0.3 * sin(t * 4.0)), false, 3.0)
 	# reinforcements marked for the end of this round
 	if battle != null and not battle.reinf.is_empty() and not battle.reinf.spots.is_empty():
 		for sp in battle.reinf.spots:

@@ -317,6 +317,9 @@ const OBJECTIVE_NAMES := {
 	"slay_wizard": "Defeat the rival wizard",
 	"retrieve": "Seize the spell book",
 	"survive": "Survive",
+	"hold": "Hold the circle",
+	"assassinate": "Slay the marked champion",
+	"escort": "Escort the pilgrim",
 }
 ## Goal line shown on mission cards and in battle; `taken` once the book is in hand.
 func objective_text(obj: String, mods: Array, taken: bool = false, reinf: String = "none", turns: int = 0) -> String:
@@ -330,6 +333,8 @@ func objective_text(obj: String, mods: Array, taken: bool = false, reinf: String
 func _objective_core(obj: String, mods: Array, taken: bool, turns: int) -> String:
 	if obj == "survive":
 		return "Survive %d rounds" % turns if turns > 0 else "Survive"
+	if obj == "hold":
+		return "Hold the circle for %d rounds" % turns if turns > 0 else "Hold the circle"
 	if obj != "retrieve" or mods.is_empty():
 		return OBJECTIVE_NAMES[obj]
 	if mods.has("carrier"):
@@ -365,7 +370,7 @@ func make_offers() -> void:
 	var used_books := {}
 	for i in range(3):
 		var env_id: String = envs[i % envs.size()]
-		var obj: String = ["slay_all", "slay_all", "slay_wizard", "retrieve", "retrieve", "survive"][rng.randi() % 6]
+		var obj: String = ["slay_all", "slay_all", "slay_wizard", "retrieve", "retrieve", "survive", "hold", "assassinate", "escort"][rng.randi() % 9]
 		var diff := maxf(0.6, base_difficulty() + mods[i] + rng.randf_range(-0.15, 0.15))
 		var o := {"env": env_id, "obj": obj, "diff": diff, "seed": rng.randi(), "tier": i}
 		o["book"] = _pick_book(env_id, i, used_books, rng)

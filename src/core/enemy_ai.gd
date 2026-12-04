@@ -45,6 +45,9 @@ static func take_turn(b: Battle, e: Entity) -> void:
 	if e.props.get("carrier", false):
 		_flee(b, e, hostiles)
 		return
+	if e.props.get("vip", false):
+		_vip_step(b, e)
+		return
 	# teleporters blink next to trouble
 	if e.has_ab("teleport") and b.rng.randf() < 0.4:
 		var nearest := _nearest(e, hostiles)
@@ -162,6 +165,8 @@ static func _target_score(b: Battle, e: Entity, t: Entity) -> float:
 		s += 3.0
 	if _v(e) >= 3 and t.has_ab("summoner"):
 		s += 2.5
+	if t.props.get("vip", false):
+		s += 3.5
 	if t.has_ab("phantom") and t.team != e.team:
 		s += 6.0 if not e.has_st("truesight") else -9.0
 	if t.has_st("shielded") or t.has_st("mirror"):
@@ -244,6 +249,35 @@ static func _act_once(b: Battle, e: Entity, hostiles: Array) -> bool:
 				return b.attack(e, best_t)
 			return false
 	return false
+
+## The escorted pilgrim: walks for the exit while the wizard is close, steering clear of foes, and never fights.
+static func _vip_step(b: Battle, e: Entity) -> void:
+	if e.moves_left <= 0 or e.has_st("rooted") or b.exit_pos.x < 0:
+		return
+	if Board.cheb(e.pos, b.player.pos) > 5:
+		return
+	var field := _dist_field(b, e, [b.exit_pos])
+	var prev := {}
+	var reach := b.board.reach(e, e.moves_left, prev, true)
+	var foes := _hostiles(b, e)
+	var best := e.pos
+	var best_s := -999.0
+	for p in reach:
+		var sc := -float(field.get(p, 60))
+		for h in foes:
+			if h.is_unit():
+				var d := Board.cheb(p, h.pos)
+				if d <= 1:
+					sc -= 4.0
+				elif d <= 2:
+					sc -= 1.5
+		if p == e.pos:
+			sc += 0.2
+		if sc > best_s:
+			best_s = sc
+			best = p
+	if best != e.pos:
+		b.walk(e, b.board.path_from(prev, e.pos, best))
 
 ## Summoners keep their minions between themselves and the foe: step away from anything close, toward friends.
 static func _hang_back(b: Battle, e: Entity, hostiles: Array) -> void:
@@ -636,6 +670,20 @@ static func _wizard_step(b: Battle, e: Entity, hostiles: Array) -> void:
 			goal = b.book_pos
 		elif b.has_mod("escape"):
 			goal = b.exit_pos
+	if e == b.player:
+		match b.objective.get("type", ""):
+			"hold":
+				if b.hold_pos.x >= 0:
+					goal = b.hold_pos
+			"escort":
+				var vv: Entity = b.vip_ent()
+				if vv != null and vv.alive:
+					goal = b.exit_pos if Board.cheb(vv.pos, e.pos) <= 3 else vv.pos
+			"assassinate":
+				if b.round_no >= 4:
+					for t2 in b.board.ents:
+						if t2.alive and t2.uid == b.target_uid:
+							goal = t2.pos
 	var aggr: bool = e.spells.is_empty() or b.round_no >= 6
 	var gfield := {}
 	if goal.x >= 0:

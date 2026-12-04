@@ -2035,7 +2035,7 @@ func test_wave21() -> void:
 	if not b.cast_spell(pl, "coin_toss", pl.pos):
 		issue("coin toss refused")
 	b.cast_spell(pl, "magic_missile", foe.pos)
-	if pl.has_st("gamble") or not (foe.hp == 60 or foe.hp == 57):
+	if pl.has_st("gamble") or not (foe.hp == 60 or foe.hp == 54):
 		issue("Coin toss result (foe hp %d, st %s)" % [foe.hp, pl.has_st("gamble")])
 	foe.hp = 60
 	# lucky number

@@ -190,6 +190,8 @@ static func generate(env_id: String, diff: float, objective: String, p_seed: int
 			bd.terr[i] = env.floor
 			bd.variant[i] = rng.randi() % 4
 		_place_solids(b, env, start)
+		if attempt < 28:
+			_place_structure(b, env, start)
 		if env.fluid != "":
 			_place_fluid(b, env, start)
 		reach_set = _flood(bd, start)
@@ -211,6 +213,9 @@ static func generate(env_id: String, diff: float, objective: String, p_seed: int
 			pp = Vector2i(bd.w - 4, bd.h / 2 + rng.randi_range(-1, 1))
 			_carve_chamber(b, env, pp, start, diff)
 			reach_set = _flood(bd, start)
+			if not reach_set.has(pp):
+				_open_path(bd, pp, start, reach_set, env.floor)
+				reach_set = _flood(bd, start)
 		elif not reach_set.has(pp):
 			pp = Vector2i(-1, -1)     # fall back to a random spot below
 	var free: Array = []
@@ -603,6 +608,123 @@ static func _flood(bd: Board, start: Vector2i) -> Dictionary:
 				seen[n] = true
 				q.append(n)
 	return seen
+
+## Layout profile per region: how its walls divide the board. Each seed still varies counts, gap widths and positions.
+##  kind: "rooms" (vertical partitions), "hall" (central corridor with side chambers), "keep" (walled inner hall),
+##        "tunnels" (chambers joined by narrow gaps), "treeline" (wide-gapped belts), "open"
+##  cuts: [min, max] partitions; gap: [min, max] opening width; ragged: chance a wall tile is missing (ruin)
+const STRUCT := {
+	"crypt": {"kind": "hall", "gap": [1, 2], "ragged": 0.0},
+	"keep": {"kind": "keep", "gap": [1, 2], "ragged": 0.05},
+	"warren": {"kind": "tunnels", "cuts": [2, 3], "gap": [1, 1], "ragged": 0.0},
+	"cavern": {"kind": "tunnels", "cuts": [2, 3], "gap": [1, 2], "ragged": 0.0},
+	"foundry": {"kind": "rooms", "cuts": [2, 3], "gap": [1, 2], "ragged": 0.0},
+	"temple": {"kind": "rooms", "cuts": [1, 2], "gap": [2, 3], "ragged": 0.1},
+	"ruins": {"kind": "rooms", "cuts": [1, 2], "gap": [1, 3], "ragged": 0.35},
+	"forest": {"kind": "treeline", "cuts": [1, 2], "gap": [2, 4], "ragged": 0.2},
+	"swamp": {"kind": "treeline", "cuts": [1, 1], "gap": [3, 4], "ragged": 0.4},
+	"glacier": {"kind": "treeline", "cuts": [1, 2], "gap": [2, 3], "ragged": 0.25},
+	"peak": {"kind": "treeline", "cuts": [1, 2], "gap": [2, 3], "ragged": 0.2},
+	"lair": {"kind": "keep", "gap": [2, 3], "ragged": 0.15},
+	"volcano": {"kind": "open"},
+	"rift": {"kind": "random"},
+}
+
+static func _wall_tile(env: Dictionary, rng: RandomNumberGenerator, prefer_wall: bool) -> String:
+	var solids: Array = env.solid
+	if prefer_wall and solids.has("wall"):
+		return "wall"
+	return solids[rng.randi() % solids.size()]
+
+static func _put_wall(b: Battle, env: Dictionary, p: Vector2i, start: Vector2i, ragged: float, prefer_wall: bool) -> void:
+	var bd := b.board
+	if not bd.inb(p) or Board.cheb(p, start) <= 2:
+		return
+	if ragged > 0.0 and b.rng.randf() < ragged:
+		return
+	bd.set_terrain(p, _wall_tile(env, b.rng, prefer_wall))
+
+## A vertical partition at x with `gaps` openings of width `gw`.
+static func _vcut(b: Battle, env: Dictionary, x: int, y0: int, y1: int, gaps: int, gw: int, start: Vector2i, ragged: float, pw: bool) -> void:
+	var rng := b.rng
+	var open := {}
+	for k in range(gaps):
+		var gy := rng.randi_range(y0, maxi(y0, y1 - gw + 1))
+		for j in range(gw):
+			open[gy + j] = true
+	for y in range(y0, y1 + 1):
+		if not open.has(y):
+			_put_wall(b, env, Vector2i(x, y), start, ragged, pw)
+
+static func _hcut(b: Battle, env: Dictionary, y: int, x0: int, x1: int, gaps: int, gw: int, start: Vector2i, ragged: float, pw: bool) -> void:
+	var rng := b.rng
+	var open := {}
+	for k in range(gaps):
+		var gx := rng.randi_range(x0, maxi(x0, x1 - gw + 1))
+		for j in range(gw):
+			open[gx + j] = true
+	for x in range(x0, x1 + 1):
+		if not open.has(x):
+			_put_wall(b, env, Vector2i(x, y), start, ragged, pw)
+
+static func _place_structure(b: Battle, env: Dictionary, start: Vector2i) -> void:
+	var rng := b.rng
+	var bd := b.board
+	var prof: Dictionary = STRUCT.get(env.id, {"kind": "open"})
+	var kind: String = prof.kind
+	if kind == "random":
+		kind = ["rooms", "tunnels", "keep", "treeline", "hall", "open"][rng.randi() % 6]
+		prof = {"kind": kind, "cuts": [1, 3], "gap": [1, 3], "ragged": 0.2}
+	var gap: Array = prof.get("gap", [1, 2])
+	var ragged: float = prof.get("ragged", 0.0)
+	var pw: bool = kind in ["rooms", "hall", "keep", "tunnels"]
+	match kind:
+		"rooms", "tunnels", "treeline":
+			var cuts: Array = prof.get("cuts", [1, 2])
+			var n := rng.randi_range(cuts[0], cuts[1])
+			var span := float(bd.w - 4) / float(n + 1)
+			for i in range(n):
+				var x := 3 + int(round(span * float(i + 1))) + rng.randi_range(-1, 1)
+				var gaps := 1 if kind == "tunnels" else rng.randi_range(1, 2)
+				_vcut(b, env, clampi(x, 4, bd.w - 3), 0, bd.h - 1, gaps, rng.randi_range(gap[0], gap[1]), start, ragged, pw)
+			if kind == "rooms" and rng.randf() < 0.5:
+				# one room is split again, top from bottom
+				var hx0 := 3 + int(round(span))
+				_hcut(b, env, bd.h / 2 + rng.randi_range(-1, 0), hx0 + 1, mini(bd.w - 2, hx0 + int(span) - 1), 1, rng.randi_range(gap[0], gap[1]), start, ragged, pw)
+		"hall":
+			# a corridor down the middle with chambers above and below, reached through gaps
+			var ya := 3
+			var yb := bd.h - 4
+			_hcut(b, env, ya, 3, bd.w - 1, rng.randi_range(2, 3), rng.randi_range(gap[0], gap[1]), start, ragged, pw)
+			_hcut(b, env, yb, 3, bd.w - 1, rng.randi_range(2, 3), rng.randi_range(gap[0], gap[1]), start, ragged, pw)
+			for i in range(rng.randi_range(1, 2)):
+				var vx := rng.randi_range(5, bd.w - 3)
+				for y in range(0, ya):
+					_put_wall(b, env, Vector2i(vx, y), start, ragged, pw)
+				for y in range(yb + 1, bd.h):
+					_put_wall(b, env, Vector2i(vx + rng.randi_range(-2, 2), y), start, ragged, pw)
+		"keep":
+			# a walled inner hall on the far side, entered through gates
+			var x0 := rng.randi_range(6, 7)
+			var x1 := bd.w - 2 - rng.randi_range(0, 1)
+			var y0 := rng.randi_range(1, 2)
+			var y1 := bd.h - 1 - rng.randi_range(2, 3)
+			var gates := rng.randi_range(1, 2)
+			_vcut(b, env, x0, y0, y1, gates, rng.randi_range(gap[0], gap[1]), start, ragged, pw)
+			_hcut(b, env, y0, x0, x1, 1, rng.randi_range(gap[0], gap[1]), start, ragged, pw)
+			_hcut(b, env, y1, x0, x1, 1, rng.randi_range(gap[0], gap[1]), start, ragged, pw)
+
+## Cut a straight-ish passage from `from` toward `to` until it joins the reachable area.
+static func _open_path(bd: Board, from: Vector2i, to: Vector2i, reach_set: Dictionary, floor_t: String) -> void:
+	var cur := from
+	for i in range(40):
+		if reach_set.has(cur):
+			return
+		if bd.tdef(cur).get("block", false) or bd.tdef(cur).get("deep", false) or bd.tdef(cur).get("lava", false):
+			bd.set_terrain(cur, floor_t)
+		var dx := signi(to.x - cur.x)
+		var dy := signi(to.y - cur.y)
+		cur += Vector2i(dx, 0) if dx != 0 else Vector2i(0, dy)
 
 static func _place_solids(b: Battle, env: Dictionary, start: Vector2i) -> void:
 	var rng := b.rng

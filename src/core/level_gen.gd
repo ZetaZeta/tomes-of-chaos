@@ -297,9 +297,9 @@ static func generate(env_id: String, diff: float, objective: String, p_seed: int
 	elif objective in ["hold", "assassinate", "escort"]:
 		budget *= 0.8
 	if rmode != "none":
-		var waves := 1 + int(diff / 1.5)
-		b.reinf = {"mode": rmode, "period": 3 if diff < 3.5 else 2, "arrive": 3, "waves_left": clampi(waves, 1, 4),
-			"budget": 1.4 + diff * 0.9, "pool": pool.duplicate(), "spots": [], "ids": []}
+		var waves := 1 + int(diff / 2.0)
+		b.reinf = {"mode": rmode, "period": 4 if diff < 2.5 else 3, "arrive": 3, "waves_left": clampi(waves, 1, 3),
+			"budget": 0.8 + diff * 0.55, "pool": pool.duplicate(), "spots": [], "ids": []}
 		if objective == "survive":
 			b.reinf["arrive"] = 2
 	var guard_count := 0

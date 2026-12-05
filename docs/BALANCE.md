@@ -195,3 +195,11 @@ Measured (n = 500 mixed battles each, wet and grassy regions only; same seeds):
 - Mount spells are valued by what the steed adds (stride beyond the rider's own, flight, hit points) instead of the flat "new body" score; Mount Up counts the best steed within reach; a wizard already riding values another mount at almost nothing. Summoning a steed gets a small bonus for a wizard who will climb on it.
 - Rule fix: spells that give you a mount (Ghostly Charger, Skyborne Steed, Unicorn Ride, War Eagle, Mount Up) now give the steed's stride the same turn, counting what you had already walked. Before, the stride only arrived next turn.
 - Measured: 560 paired battles (80 per spell, same seeds) swapping each mount spell into a loadout in place of a same-role spell. Wins: baseline 424, mount spell with the new AI 441, mount spell with the old AI 434. So mount spells are about 3 points better than the spell they replace, awareness adds about 1 point more, all within noise. None is an outlier; nothing needs tuning.
+
+## Doors, belts and region modifiers; difficulty re-measure (Dec 2026)
+- **Locked iron doors and levers (foundry):** some iron gaps are locked; one lever, reachable without passing a locked door, opens all of them. Knock and Breach also open them. The AI walks to the lever when no path exists.
+- **Plugs (cavern, peak, glacier):** rockfall and ice blocks seal some gaps; only the player's side may smash them, and the bot does.
+- **Belt spells:** Reverse Belt, Jam the Gears, Lay Belt, Belt Surge (total 1,213 spells). The AI values them by whether belts carry foes away or into harm, and avoids belts that drop it into hazards.
+- **Region modifiers:** crumbling ruins (chasm), rising-tide temple (shallow water), unstable rift (periodic teleport and 1 damage), waking lair (lava). Rolled like overgrowth, 10% budget cost, symmetric. Sim on those four environments, 300 battles each: 75.0% wins without, 75.3% with.
+- **Lever and plug sim** (foundry, cavern, glacier, peak): 76% wins, longest battle 41 rounds, no hangs.
+- **Difficulty curve (900 mixed battles, all environments, seed 8301):** win rate by difficulty quartile is 90% / 81% / 70% / 62%, 76% overall. The earlier 64% / 43% / 32% bands came from a weaker bot, so the game is now easier at every band. Not retuned; deciding on enemy scaling is yours.

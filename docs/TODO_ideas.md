@@ -45,4 +45,4 @@ The core loop stays as it is. Out of scope because they would turn it into a dif
 - Terrain and weather interacting with spells.
 - Mounts: make the bot able to use them, then check if they are too strong or weak.
 - Level structure: make level types feel distinct by building area-specific layouts (for example themed rooms joined by doors instead of open fields).
-After these, re-measure the difficulty curve (win rate was 64% / 43% / 32% across bands, and the stronger bot has probably made it easier).
+Done: all of the above shipped, difficulty re-measured (see BALANCE.md). Parked: outlier-spell tuning.

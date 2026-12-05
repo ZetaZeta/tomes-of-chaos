@@ -3499,3 +3499,6 @@ Addendum 38b: the AI plays these rules too (ground bonus in spell scoring, weath
 
 ### Addendum 39: mounts and the AI
 Wizards (bot and enemy) climb onto adjacent steeds and value mount spells by stride, flight and hit points; spells that grant a mount now give its stride the same turn. Mount spells measured at about +3 points of win rate over the spells they replace (see docs/BALANCE.md). Spell count unchanged (1,209).
+
+### Addendum 40: belt spells (total 1,213)
+Reverse Belt (L2 enchantment), Jam the Gears (L2 transmutation), Lay Belt (L2 conjuration), Belt Surge (L3 storm). All act on foundry-style conveyors through the new `Fx.belt` effect.

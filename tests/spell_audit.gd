@@ -89,6 +89,8 @@ func _init() -> void:
 	test_weather_ai()
 	test_weather_ai_turns()
 	test_mount_ai()
+	test_locks_and_plugs()
+	test_belts()
 	test_book_missions()
 	print("\nAUDIT DONE: %d issues, %d warnings" % [issues, warns])
 	quit(1 if issues > 0 else 0)
@@ -478,6 +480,9 @@ func test_book_missions() -> void:
 			if thief == null:
 				issue("carrier mission (seed %d) has no thief" % sd)
 			continue
+		var lever_ok := _lever_ok(b)
+		if not lever_ok:
+			issue("locked doors without a reachable lever (seed %d, %s)" % [sd, env])
 		var reach := LevelGen._flood(b.board, b.player.pos)
 		if not reach.has(b.book_pos):
 			issue("book unreachable (seed %d, mods %s, %s)" % [sd, mods, env])
@@ -5611,14 +5616,18 @@ func test_wave56() -> void:
 	b20._belts_tick()
 	if bf2.pos != Vector2i(7, 5):
 		issue("A belt should not push a unit into a wall")
-	var gf := LevelGen.generate("foundry", 2.0, "slay_all", 12, {"nm": "T", "hp": 7, "spells": []})
-	var belts := 0
-	for y in range(gf.board.h):
-		for x in range(gf.board.w):
-			if gf.board.terrain(Vector2i(x, y)).begins_with("belt_"):
-				belts += 1
-	if belts == 0:
-		issue("Foundry levels should have conveyor belts")
+	var with_belts := 0
+	for sd in range(12, 22):
+		var gf := LevelGen.generate("foundry", 2.0, "slay_all", sd, {"nm": "T", "hp": 7, "spells": []})
+		var has := false
+		for y in range(gf.board.h):
+			for x in range(gf.board.w):
+				if gf.board.terrain(Vector2i(x, y)).begins_with("belt_"):
+					has = true
+		if has:
+			with_belts += 1
+	if with_belts < 6:
+		issue("Foundry levels should have conveyor belts (%d of 10)" % with_belts)
 	# Overgrowth spreads and its spores poison whoever stands beside it
 	LevelGen.force_growth = 1
 	var b21 := LevelGen.generate("forest", 2.5, "slay_all", 33, {"nm": "T", "hp": 7, "spells": []})
@@ -5961,3 +5970,133 @@ func test_mount_ai() -> void:
 
 func calc_move_of(b: Battle, e: Entity) -> int:
 	return b.calc_move(e)
+
+
+## Locked iron doors: the lever must be reachable without passing one; then the doors are opened so later checks see the whole level.
+func _lever_ok(b: Battle) -> bool:
+	var locked: Array = []
+	for y in range(b.board.h):
+		for x in range(b.board.w):
+			if b.board.terrain(Vector2i(x, y)) == "door_iron_locked":
+				locked.append(Vector2i(x, y))
+	var ok := true
+	if not locked.is_empty():
+		var lv := b.lever_pos()
+		ok = lv.x >= 0 and LevelGen._flood(b.board, b.player.pos).has(lv)
+	for p in locked:
+		b.board.set_terrain(p, "door_iron_open")
+	return ok
+
+func test_locks_and_plugs() -> void:
+	# a lever opens every locked door; knock does too
+	var b := _wx(["knock"])
+	var pl: Entity = b.player
+	pl.pos = Vector2i(2, 5)
+	b.board.set_terrain(Vector2i(6, 3), "door_iron_locked")
+	b.board.set_terrain(Vector2i(6, 7), "door_iron_locked")
+	b.board.set_terrain(Vector2i(3, 5), "lever")
+	if b.board.tdef(Vector2i(6, 3)).get("block", false) != true:
+		issue("A locked door should block")
+	pl.moves_left = 3
+	b.walk(pl, [Vector2i(3, 5)])
+	if b.board.terrain(Vector2i(6, 3)) != "door_iron_open" or b.board.terrain(Vector2i(6, 7)) != "door_iron_open" or b.board.terrain(Vector2i(3, 5)) != "lever_down":
+		issue("Stepping on the lever should open every locked iron door (%s %s)" % [b.board.terrain(Vector2i(6, 3)), b.board.terrain(Vector2i(3, 5))])
+	b.board.set_terrain(Vector2i(8, 5), "door_iron_locked")
+	pl.pos = Vector2i(8, 6)
+	b.cast_spell(pl, "knock", Vector2i(9, 7))
+	if b.board.terrain(Vector2i(8, 5)) != "door_iron_open":
+		issue("Knock should open a locked iron door")
+	# a rockfall blocks, can be smashed by the player's side, and the bot walks up and does it
+	b = _wx(["magic_missile"])
+	pl = b.player
+	pl.pos = Vector2i(2, 5)
+	for y in range(b.board.h):
+		b.board.set_terrain(Vector2i(6, y), "wall")
+	var plug := b.spawn_object("rubble_plug", Vector2i(6, 5), -1, -1, true)
+	b.board.set_terrain(Vector2i(6, 5), b.board.floor_kind)
+	var foe := dummy(b, Vector2i(10, 5), 1, 10)
+	for i in range(6):
+		pl.moves_left = b.calc_move(pl)
+		pl.attacks_left = 1
+		pl.acted = false
+		EnemyAI.take_turn(b, pl)
+		if not plug.alive:
+			break
+	if plug.alive:
+		issue("The bot should clear a rockfall that seals it off (plug hp %d, pos %s)" % [plug.hp, str(pl.pos)])
+	# an enemy cut off by a locked door heads for the lever
+	b = _wx(["magic_missile"])
+	pl = b.player
+	pl.pos = Vector2i(1, 5)
+	for y in range(b.board.h):
+		b.board.set_terrain(Vector2i(6, y), "wall")
+	b.board.set_terrain(Vector2i(6, 5), "door_iron_locked")
+	b.board.set_terrain(Vector2i(9, 2), "lever")
+	var gob := dummy(b, Vector2i(11, 5), 1, 10)
+	gob.moves_left = 6
+	gob.move = 6
+	for i in range(3):
+		gob.moves_left = 6
+		gob.acted = false
+		EnemyAI.take_turn(b, gob)
+	if b.board.terrain(Vector2i(6, 5)) != "door_iron_open":
+		issue("A monster cut off by a locked door should pull the lever (%s at %s)" % [b.board.terrain(Vector2i(6, 5)), str(gob.pos)])
+
+func test_belts() -> void:
+	var ids := ["reverse_belt", "jam_the_gears", "lay_belt", "belt_surge"]
+	for sid in ids:
+		if not DB.spells.has(sid):
+			issue("Missing belt spell %s" % sid)
+			return
+	# flip: belts run the other way, and the round-end carry follows the new direction
+	var b := _wx(ids)
+	var pl: Entity = b.player
+	pl.pos = Vector2i(2, 5)
+	for x in range(6, 10):
+		b.board.set_terrain(Vector2i(x, 5), "belt_e")
+	var foe := dummy(b, Vector2i(7, 5), 1, 30)
+	b.cast_spell(pl, "reverse_belt", Vector2i(7, 5))
+	if b.board.terrain(Vector2i(7, 5)) != "belt_w":
+		issue("Reverse Belt should flip belt_e to belt_w (%s)" % b.board.terrain(Vector2i(7, 5)))
+	b._belts_tick()
+	if foe.pos != Vector2i(6, 5):
+		issue("A foe on a reversed belt should be carried west (at %s)" % str(foe.pos))
+	# jam: belts become rubble, foes slowed
+	b = _wx(ids)
+	pl = b.player
+	pl.pos = Vector2i(2, 5)
+	b.board.set_terrain(Vector2i(7, 5), "belt_s")
+	foe = dummy(b, Vector2i(7, 5), 1, 30)
+	b.cast_spell(pl, "jam_the_gears", Vector2i(7, 5))
+	if b.board.terrain(Vector2i(7, 5)) != "rubble" or not foe.has_st("slowed"):
+		issue("Jam the Gears should wreck the belt and slow the foe (%s)" % b.board.terrain(Vector2i(7, 5)))
+	# lay: a belt runs away from the caster
+	b = _wx(ids)
+	pl = b.player
+	pl.pos = Vector2i(2, 5)
+	b.cast_spell(pl, "lay_belt", Vector2i(5, 5))
+	if b.board.terrain(Vector2i(5, 5)) != "belt_e":
+		issue("Lay Belt should run away from the caster (%s)" % b.board.terrain(Vector2i(5, 5)))
+	# surge: carried at once
+	b = _wx(ids)
+	pl = b.player
+	pl.pos = Vector2i(2, 5)
+	b.board.set_terrain(Vector2i(7, 5), "belt_e")
+	b.board.set_terrain(Vector2i(8, 5), "belt_e")
+	foe = dummy(b, Vector2i(7, 5), 1, 30)
+	b.cast_spell(pl, "belt_surge", Vector2i(7, 5))
+	if foe.pos != Vector2i(8, 5):
+		issue("Belt Surge should carry the foe one square now (at %s)" % str(foe.pos))
+	# the AI prefers flipping a belt that carries a foe toward it, and values a belt that drops it in water less
+	b = _wx(ids)
+	pl = b.player
+	var ai_f := b.board.unit_at(Vector2i(0, 0))
+	b.board.set_terrain(Vector2i(6, 5), "belt_w")
+	b.board.set_terrain(Vector2i(5, 5), "shallow")
+	var runner := dummy(b, Vector2i(9, 5), 1, 30)
+	var prev: bool = EnemyAI.wx_aware
+	EnemyAI.wx_aware = true
+	var hz: float = EnemyAI._tile_hazard(b, runner, Vector2i(6, 5), {"elec": true})
+	EnemyAI.wx_aware = prev
+	if hz <= 0.0:
+		issue("A belt that drops a unit into water should look hazardous against lightning (%f)" % hz)

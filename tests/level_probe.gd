@@ -15,6 +15,18 @@ func _init() -> void:
 				for x in range(b.board.w):
 					if b.board.tdef(Vector2i(x, y)).get("block", false):
 						walls += 1
+			var lv_locked := false
+			for y in range(b.board.h):
+				for x in range(b.board.w):
+					if b.board.terrain(Vector2i(x, y)) == "door_iron_locked":
+						lv_locked = true
+			if lv_locked and (b.lever_pos().x < 0 or not LevelGen._flood(b.board, b.player.pos).has(b.lever_pos())):
+				print("LEVER UNREACHABLE ", env_id, " seed ", sd * 7 + 3)
+				bad += 1
+			for y in range(b.board.h):
+				for x in range(b.board.w):
+					if b.board.terrain(Vector2i(x, y)) == "door_iron_locked":
+						b.board.set_terrain(Vector2i(x, y), "door_iron_open")
 			var reach := LevelGen._flood(b.board, b.player.pos)
 			var free_total := 0
 			for y in range(b.board.h):
@@ -37,6 +49,8 @@ func _init() -> void:
 							ch = {"belt_e": ">", "belt_w": "<", "belt_n": "^", "belt_s": "v"}[tn]
 						elif tn.begins_with("door_") or tn.begins_with("bramble"):
 							ch = "+"
+						elif tn == "lever":
+							ch = "L"
 						if b.board.tdef(p).get("block", false):
 							ch = "#"
 						elif b.board.unit_at(p) != null:

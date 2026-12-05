@@ -76,6 +76,9 @@ static var TERRAIN := {
 	"door_wood_trap": {"mat": "wood", "nm": "Boobytrapped Door", "los": true, "flam": true, "hurt": [3, "fire"], "st": ["burning", 2], "door": "door_wood_open"},
 	"door_iron":      {"mat": "stone", "nm": "Iron Door", "los": true, "door": "door_iron_open"},
 	"door_iron_open": {"mat": "stone", "nm": "Open Iron Door"},
+	"door_iron_locked": {"mat": "stone", "nm": "Locked Iron Door", "block": true},
+	"lever":          {"mat": "stone", "nm": "Lever", "lever": true},
+	"lever_down":     {"mat": "stone", "nm": "Pulled Lever"},
 	# conveyor belts: at the end of every round they carry whoever stands on them one square along the arrow
 	"belt_e": {"mat": "stone", "nm": "Conveyor (east)", "belt": Vector2i(1, 0)},
 	"belt_w": {"mat": "stone", "nm": "Conveyor (west)", "belt": Vector2i(-1, 0)},

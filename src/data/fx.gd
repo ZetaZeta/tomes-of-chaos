@@ -300,6 +300,10 @@ static func ally_strike(n: int = 2, t: String = "necro", rng: int = 5, stun: int
 static func door_link(t: int = 8) -> Dictionary:
 	return {"k": "door_link", "t": t}
 
+## Conveyor belts in the area: mode "flip" reverses them, "jam" wrecks them, "lay" turns floor into a belt running away from the caster, "surge" carries everyone standing on one a square now.
+static func belt(mode: String) -> Dictionary:
+	return {"k": "belt", "mode": mode}
+
 ## Collapse the area: doors are destroyed, thin walls (one tile thick) fall to rubble, and walls built by spells take heavy damage.
 static func crumble(n: int = 4) -> Dictionary:
 	return {"k": "crumble", "n": n}

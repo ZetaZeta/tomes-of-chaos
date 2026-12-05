@@ -1716,6 +1716,8 @@ func enter_tile(e: Entity, p: Vector2i, from_spawn: bool = false) -> bool:
 		remove_status(e, "burning")
 	if door_to != "":
 		set_terrain_ev(p, door_to)
+	if board.terrain(p) == "lever" and e.is_unit():
+		pull_lever(p, e)
 	if not e.alive:
 		return true
 	if e == player and book_taken and has_mod("escape"):
@@ -2923,9 +2925,11 @@ func _reinforce_tick() -> void:
 
 ## Conveyor belts carry every walker standing on them one square along the arrow. Units further along go first so a
 ## queue moves together; a unit whose next square is blocked or occupied stays put.
-func _belts_tick() -> void:
+func _belts_tick(only: Array = []) -> void:
 	var riders: Array = []
 	for u in board.units():
+		if only.size() > 0 and not (u.pos in only):
+			continue
 		if u.alive and board.tdef(u.pos).has("belt") and not u.flies() and not u.has_st("anchored") and not u.has_st("rooted"):
 			riders.append(u)
 	if riders.is_empty():
@@ -3234,6 +3238,24 @@ func _fire_spread_p(dd: Vector2i) -> float:
 	return 0.35
 
 const GAS_OBJS := ["fog", "clinging_fog", "darkness", "poison_cloud", "sleep_cloud", "confusion_cloud", "stink_cloud", "storm_cloud", "healing_mist", "explosive_gas"]
+
+## The lever tile, or (-1, -1) once it has been pulled (or if the level has none).
+func lever_pos() -> Vector2i:
+	for i in range(board.terr.size()):
+		if board.terr[i] == "lever":
+			return Vector2i(i % board.w, i / board.w)
+	return Vector2i(-1, -1)
+
+## Stepping on the lever throws every locked iron door on the board open, for good.
+func pull_lever(p: Vector2i, who: Entity) -> void:
+	set_terrain_ev(p, "lever_down")
+	var n := 0
+	for i in range(board.terr.size()):
+		if board.terr[i] == "door_iron_locked":
+			set_terrain_ev(Vector2i(i % board.w, i / board.w), "door_iron_open")
+			n += 1
+	_wxs("lever")
+	msg("%s pulls the lever.%s" % ["You" if who.team == PLAYER else who.nm, " Iron doors grind open!" if n > 0 else ""])
 
 func _wxs(k: String) -> void:
 	wx_stats[k] = int(wx_stats.get(k, 0)) + 1

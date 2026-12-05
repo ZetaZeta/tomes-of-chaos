@@ -64,6 +64,9 @@ static func take_turn(b: Battle, e: Entity) -> void:
 	if _v(e) >= 3 and e.kind == Entity.CREATURE and e.has_spellbook() and not e.has_ab("stationary") and not e.props.get("carrier", false):
 		wiz2 = true        # casters among the monsters stay back and cast, like a wizard would
 	_try_mount(b, e)
+	if e.team == Battle.PLAYER and _v(e) >= 2 and _breakout(b, e, hostiles):
+		if not e.alive or b.result != "":
+			return
 	if wiz2 and e.moves_left > 0 and not e.has_st("rooted"):
 		_wizard_step(b, e, hostiles)
 		if not e.alive or b.result != "":
@@ -382,6 +385,11 @@ static func _approach(b: Battle, e: Entity, hostiles: Array) -> void:
 	for t in hostiles:
 		goals.append(t.pos)
 	var field := _dist_field(b, e, goals)
+	if not field.has(e.pos) and _v(e) >= 2:
+		# no way through to anyone: a locked iron door between us and them means find the lever
+		var lv := b.lever_pos()
+		if lv.x >= 0:
+			field = _dist_field(b, e, [lv])
 	var prev := {}
 	var reach := b.board.reach(e, e.moves_left, prev, true)
 	var cur_d: int = field.get(e.pos, 999)
@@ -1130,12 +1138,56 @@ static func _tile_hazard(b: Battle, e: Entity, p: Vector2i, threats: Dictionary)
 			h += 0.8
 		elif threats.has("elec"):
 			h += 0.5
+	# a conveyor carries you at the end of the round: judge the tile it drops you on
+	if td.has("belt") and not b.board.tdef(p + Vector2i(td.belt)).has("belt"):
+		var dp: Vector2i = p + Vector2i(td.belt)
+		if b.board.inb(dp) and not b.board.tdef(dp).get("block", false):
+			h += 0.8 * _tile_hazard(b, e, dp, threats)
 	# a gale drives fire: a flammable tile just downwind of a flame is about to burn
 	if b.weather == "gale" and td.get("flam", false):
 		for o in b.board.objects_at(p - b.wind):
 			if o.odef().get("spread", false):
 				h += 1.6
 	return h
+
+## Belt spells: carrying a foe away from us (or into harm) and our own riders toward the fight is good; the reverse is bad.
+static func _belt_value(b: Battle, caster: Entity, f: Dictionary, tiles: Array, target: Vector2i) -> float:
+	var mode := str(f.mode)
+	if mode == "lay":
+		var n := 0
+		for u in b.board.units():
+			if u.alive and u.is_unit() and u.team != caster.team and Board.cheb(u.pos, target) <= 3:
+				n += 1
+		return 0.4 + 0.4 * float(mini(n, 3)) if wx_aware and _v(caster) >= 2 else 0.4
+	var gain := 0.0
+	for t in tiles:
+		var u: Entity = b.board.unit_at(t)
+		var td: Dictionary = b.board.tdef(t)
+		if u == null or not u.alive or not u.is_unit() or not td.has("belt") or u.flies():
+			continue
+		var dv: Vector2i = Vector2i(td.belt)
+		if mode == "flip":
+			dv = -dv
+		elif mode == "jam":
+			dv = Vector2i.ZERO
+		var cur := float(Board.cheb(t, caster.pos))
+		var nxt := float(Board.cheb(t + dv, caster.pos))
+		var foe: bool = u.team != caster.team
+		# what the belt does now (surge: once) versus what it would do afterwards
+		var shift := nxt - cur if mode != "jam" else -(float(Board.cheb(t + Vector2i(td.belt), caster.pos)) - cur)
+		var good := 0.0
+		if mode == "jam":
+			good = 0.8 if foe else -0.8
+			# jamming stops a belt that was carrying a foe toward us; spare a belt carrying them away
+			good += (0.5 if shift > 0 else -0.5) * (1.0 if foe else -1.0)
+		else:
+			good = 0.6 * shift
+			if not foe:
+				good = -good
+			if foe and shift == 0:
+				good = 0.0
+		gain += good
+	return clampf(gain, -2.0, 3.0) if wx_aware and _v(caster) >= 2 else clampf(gain, 0.0, 1.0)
 
 ## ---------------------------------------------------------------- mounts
 ## What a steed is worth to this rider: the stride it adds, wings, and the hit points that soak up blows first.
@@ -1164,6 +1216,83 @@ static func _try_mount(b: Battle, e: Entity) -> bool:
 			bv = v
 			best = u
 	return best != null and b.mount_steed(e, best)
+
+## ---------------------------------------------------------------- locked doors and rockfalls
+const PLUG_IDS := ["rubble_plug", "ice_plug"]
+
+static func _plugs(b: Battle) -> Array:
+	var out: Array = []
+	for o in b.board.ents:
+		if o.alive and o.kind == Entity.OBJECT and PLUG_IDS.has(o.def_id):
+			out.append(o)
+	return out
+
+## The player's side, when no hostile can be reached on foot: walk to the lever, or knock a way through a rockfall or ice block.
+## Returns true if it did something that used up the turn's attention (the caller carries on with spells either way).
+static func _breakout(b: Battle, e: Entity, hostiles: Array) -> bool:
+	var goals: Array = []
+	for t in hostiles:
+		if t.alive and t.is_unit() and not t.dormant:
+			goals.append(t.pos)
+	if goals.is_empty():
+		for t in hostiles:
+			if t.alive and t.is_unit():
+				goals.append(t.pos)
+	var field := _dist_field(b, e, goals)
+	if field.has(e.pos):
+		return false
+	# a goal of the mission (the book) may also be what is out of reach; the same two remedies apply
+	var lv := b.lever_pos()
+	if lv.x >= 0:
+		var lf := _dist_field(b, e, [lv])
+		if lf.has(e.pos):
+			_walk_down(b, e, lf)
+			return true
+	var plugs := _plugs(b)
+	if plugs.is_empty():
+		return false
+	var near: Entity = null
+	var nd := 999
+	for pl in plugs:
+		var d := Board.cheb(e.pos, pl.pos)
+		if d < nd:
+			nd = d
+			near = pl
+	if near == null:
+		return false
+	if nd <= 1:
+		if b.can_attack(e, near):
+			b.attack(e, near)
+		return true
+	var spots: Array = []
+	for dy in range(-1, 2):
+		for dx in range(-1, 2):
+			var q: Vector2i = near.pos + Vector2i(dx, dy)
+			if (dx != 0 or dy != 0) and b.board.inb(q) and b.board.terrain_walkable(e, q) and b.board.unit_at(q) == null:
+				spots.append(q)
+	if spots.is_empty():
+		return false
+	var pf := _dist_field(b, e, spots)
+	if not pf.has(e.pos):
+		return false
+	_walk_down(b, e, pf)
+	if e.alive and Board.cheb(e.pos, near.pos) <= 1 and b.can_attack(e, near):
+		b.attack(e, near)
+	return true
+
+## One walk along a distance field, as far as the unit's movement allows.
+static func _walk_down(b: Battle, e: Entity, field: Dictionary) -> void:
+	var prev := {}
+	var reach := b.board.reach(e, e.moves_left, prev, true)
+	var best := e.pos
+	var bd: int = field.get(e.pos, 999)
+	for p in reach:
+		var d: int = field.get(p, 999)
+		if d < bd:
+			bd = d
+			best = p
+	if best != e.pos:
+		b.walk(e, b.board.path_from(prev, e.pos, best))
 
 static func _unused_spells(b: Battle, caster: Entity) -> int:
 	return caster.spells.size()        # spells leave the list when cast
@@ -1299,6 +1428,8 @@ static func _score_special(b: Battle, caster: Entity, f: Dictionary, hit: Array,
 			return base * float(cnt) * (0.6 + 0.6 * nd) * (1.0 if b.round_no <= 6 else 0.7)
 		"shape":
 			return 1.6 * nd
+		"belt":
+			return _belt_value(b, caster, f, tiles, target)
 		# --- the world: only matters with foes standing in it
 		"terr", "shatter", "breach", "carve", "rot_wood", "quake", "landslip", "ignite", "ignite_poison", "convert", "snuff", "absorb_fire", "rotate", "invert", "balance", "unmask", "reveal", "reave", "siphon", "cull", "burst_burning", "shrapnel":
 			var near := 0

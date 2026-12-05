@@ -29,6 +29,8 @@ static func register() -> void:
 	# ---------------------------------------------------------- solid things
 	o("wall", "Conjured Wall", "9a9aae", "wall", {"hp": 2, "bm": true, "bl": true, "life": 8})
 	o("stone_wall", "Stone Wall", "8a8070", "wall", {"hp": 3, "bm": true, "bl": true})
+	o("rubble_plug", "Rockfall", "7a7468", "boulder", {"hp": 3, "bm": true, "bl": true})
+	o("ice_plug", "Ice Block", "b0e8ff", "ice", {"hp": 3, "bm": true, "bl": false})
 	o("ice_wall", "Wall of Ice", "a0e0ff", "ice", {"hp": 2, "bm": true, "life": 6})
 	o("crystal", "Crystal", "c080ff", "crystal", {"hp": 2, "bm": true, "bl": false})
 	o("force_wall", "Force Barrier", "80a0ff", "force", {"hp": 0, "bm": true, "life": 4})

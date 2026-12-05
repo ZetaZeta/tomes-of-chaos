@@ -49,4 +49,12 @@ static func list() -> Array:
 			[Fx.set_weather("rain", 3), Fx.heal(1, "ally")],
 			[Fx.set_weather("rain", 3), Fx.heal(1, "ally")])],
 		"A dance that calls the rain, and is nourished by it. Under a clear sky it brings three rounds of rain and heals allies nearby 1; if it is already raining, it heals them 3 and they regenerate for three turns.", {"selective": true}))
+	L.append(SB.burst("reverse_belt", "Reverse Belt", "enchantment", 2, 6, 2, [Fx.belt("flip")],
+		"Every conveyor belt in the area runs the other way from now on. Foes riding toward your line are carried back out."))
+	L.append(SB.burst("jam_the_gears", "Jam the Gears", "transmutation", 2, 6, 2, [Fx.belt("jam"), Fx.st("slowed", 1, 1, "foe")],
+		"Conveyor belts in the area seize up and crumble to rubble, and foes there are slowed for a turn."))
+	L.append(SB.sp("lay_belt", "Lay Belt", "conjuration", 2, "free", 5, "single", 0, [Fx.belt("lay")],
+		"The ground becomes a conveyor belt running away from you. At the end of every round it carries whoever stands on it one square."))
+	L.append(SB.burst("belt_surge", "Belt Surge", "storm", 3, 6, 2, [Fx.belt("surge")],
+		"Everyone standing on a conveyor belt in the area is carried one square along it right now, then again at the end of the round."))
 	return L

@@ -7,7 +7,7 @@ const FLOORS := ["floor", "carpet", "scorched", "rubble", "bones", "sand", "gras
 
 static func list() -> Array:
 	var L: Array = []
-	L.append(SB.burst("knock", "Knock", "spatial", 1, 6, 3, [Fx.terr("door_wood_open", ["door_wood", "door_wood_trap"]), Fx.terr("door_bone_open", ["door_bone"]), Fx.terr("door_iron_open", ["door_iron"]), Fx.terr("bramble_open", ["bramble"])],
+	L.append(SB.burst("knock", "Knock", "spatial", 1, 6, 3, [Fx.terr("door_wood_open", ["door_wood", "door_wood_trap"]), Fx.terr("door_bone_open", ["door_bone"]), Fx.terr("door_iron_open", ["door_iron", "door_iron_locked"]), Fx.terr("bramble_open", ["bramble"])],
 		"Every closed door, gate and thicket within three tiles of the target swings open."))
 	L.append(SB.burst("slam_the_doors", "Slam the Doors", "spatial", 1, 6, 3, [Fx.terr("door_wood", ["door_wood_open"]), Fx.terr("door_bone", ["door_bone_open"]), Fx.terr("door_iron", ["door_iron_open"]), Fx.terr("bramble", ["bramble_open"])],
 		"Every open door within three tiles of the target slams shut, and nobody on the other side can see through."))

@@ -952,7 +952,7 @@ static func _apply_one(b: Battle, ctx: Dictionary, f: Dictionary, tiles: Array, 
 				if not b.board.inb(t):
 					continue
 				var cur := b.board.terrain(t)
-				if b.board.tdef(t).get("block", false):
+				if b.board.tdef(t).get("block", false) and not (Board.is_door(cur) and f.from.has(cur)):
 					continue
 				if not f.from.is_empty() and not f.from.has(cur):
 					continue
@@ -1162,6 +1162,30 @@ static func _apply_one(b: Battle, ctx: Dictionary, f: Dictionary, tiles: Array, 
 					b.ev("spawn", {"id": ga.uid, "ent": ga, "pos": ga.pos})
 					b.ev("spawn", {"id": gb.uid, "ent": gb, "pos": gb.pos})
 					b.msg("Two doors are joined: step through one and you leave by the other.")
+		"belt":
+			var flip := {"belt_e": "belt_w", "belt_w": "belt_e", "belt_n": "belt_s", "belt_s": "belt_n"}
+			match str(f.mode):
+				"flip":
+					for t in tiles:
+						var bt: String = b.board.terrain(t)
+						if flip.has(bt):
+							b.set_terrain_ev(t, flip[bt])
+				"jam":
+					for t in tiles:
+						if flip.has(b.board.terrain(t)):
+							b.set_terrain_ev(t, "rubble")
+				"lay":
+					if caster != null:
+						var dv: Vector2i = ctx.target - caster.pos
+						var bn := "belt_e" if dv.x > 0 else "belt_w"
+						if absi(dv.y) > absi(dv.x):
+							bn = "belt_s" if dv.y > 0 else "belt_n"
+						for t in tiles:
+							var tn: String = b.board.terrain(t)
+							if tn in ["floor", "carpet", "scorched", "rubble", "bones", "sand", "grass", "mud", "snow", "ice"] or flip.has(tn):
+								b.set_terrain_ev(t, bn)
+				"surge":
+					b._belts_tick(tiles)
 		"crumble":
 			for t in tiles:
 				var ct: String = b.board.terrain(t)

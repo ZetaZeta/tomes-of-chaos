@@ -911,7 +911,7 @@ static func _masked_tile(kind: String, v: int, mkey: int, pal: Array) -> Image:
 	return out
 
 static func _ground_kind(terrain: String) -> String:
-	if terrain in ["pillar", "statue", "tree", "door_wood", "door_wood_open", "door_wood_trap", "door_iron", "door_iron_open", "belt_e", "belt_w", "belt_n", "belt_s", "door_bone", "door_bone_open", "bramble", "bramble_open"]:
+	if terrain in ["pillar", "statue", "tree", "door_wood", "door_wood_open", "door_wood_trap", "door_iron", "door_iron_open", "door_iron_locked", "lever", "lever_down", "belt_e", "belt_w", "belt_n", "belt_s", "door_bone", "door_bone_open", "bramble", "bramble_open"]:
 		return "?"
 	return terrain
 

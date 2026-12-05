@@ -137,6 +137,13 @@ static func _fx_base(f: Dictionary) -> String:
 			return "Turns ground into %s" % tnm
 		"animate_wall": return "The wall comes to life as a %s on your side, leaving rubble" % DB.monsters[f.m].nm
 		"door_link": return "Joins this door to the door nearest you with gates, open to all"
+		"belt":
+			match str(f.mode):
+				"flip": return "Reverses every conveyor belt in the area"
+				"jam": return "Jams conveyor belts, leaving them as rubble"
+				"lay": return "Turns the ground into a conveyor belt running away from you"
+				"surge": return "Everyone standing on a belt is carried one square along it now"
+			return "Works on conveyor belts"
 		"crumble": return "Smashes doors, collapses thin walls, and deals %d damage to built walls" % int(f.n)
 		"blink": return "You teleport there"
 		"swap": return "Swap places"

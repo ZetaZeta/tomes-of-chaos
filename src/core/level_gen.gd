@@ -253,6 +253,8 @@ static func generate(env_id: String, diff: float, objective: String, p_seed: int
 			bd.terr[i] = env.floor
 			bd.variant[i] = rng.randi() % 4
 		_gap_tiles = {}
+		_iron_gaps = []
+		_plug_gaps = []
 		_place_solids(b, env, start)
 		if attempt < 28:
 			_place_structure(b, env, start)
@@ -322,6 +324,14 @@ static func generate(env_id: String, diff: float, objective: String, p_seed: int
 			for dx in range(-2, 3):
 				taken[pp + Vector2i(dx, dy)] = true
 
+	# ---------------------------------------------------------- locked iron doors with a lever, rockfalls in the tunnels
+	if objective in ["slay_all", "slay_wizard", "retrieve", "assassinate"]:
+		_lock_doors(b, env, start, taken)
+		for pg in _plug_gaps:
+			for q in pg:
+				if not taken.has(q):
+					b.spawn_object(_plug_t, q, -1, -1, true)
+					taken[q] = true
 	# ---------------------------------------------------------- conveyor belts (the foundry's machinery)
 	if env_id == "foundry":
 		var runs := rng.randi_range(1, 3)
@@ -330,7 +340,7 @@ static func generate(env_id: String, diff: float, objective: String, p_seed: int
 			var dir_ix := rng.randi_range(0, 1)
 			var kind: String = (["belt_e", "belt_w"] if horiz else ["belt_s", "belt_n"])[dir_ix]
 			var ln := rng.randi_range(3, 6)
-			for attempt2 in range(8):
+			for attempt2 in range(24):
 				var x0 := rng.randi_range(3, bd.w - 2 - (ln if horiz else 0))
 				var y0 := rng.randi_range(0, bd.h - 1 - (0 if horiz else ln))
 				var tiles: Array = []
@@ -753,6 +763,35 @@ static func _pick(rng: RandomNumberGenerator, free: Array, taken: Dictionary, mi
 			return p
 	return Vector2i(-1, -1)
 
+## Some of the foundry's iron gaps are locked; one lever, somewhere the wizard can reach without passing a locked door, opens them all.
+static func _lock_doors(b: Battle, env: Dictionary, start: Vector2i, taken: Dictionary) -> void:
+	if _iron_gaps.is_empty() or _lock_p <= 0.0:
+		return
+	var bd := b.board
+	var locked: Array = []
+	for g in _iron_gaps:
+		if b.rng.randf() < _lock_p:
+			locked.append(g)
+			for p in g:
+				bd.set_terrain(p, "door_iron_locked")
+	if locked.is_empty():
+		return
+	var d := _dists(bd, start)
+	var cands: Array = []
+	for p in d:
+		if int(d[p]) >= 4 and bd.terrain(p) == env.floor and not _gap_tiles.has(p) and not taken.has(p):
+			cands.append(p)
+	if cands.is_empty():
+		for g in locked:
+			for p in g:
+				bd.set_terrain(p, "door_iron")
+		return
+	cands.sort_custom(func(a, c): return int(d[a]) > int(d[c]))
+	var top: int = maxi(1, cands.size() / 3)
+	var pick: Vector2i = cands[b.rng.randi() % top]
+	bd.set_terrain(pick, "lever")
+	taken[pick] = true
+
 static func _walkable_terrain(bd: Board, p: Vector2i) -> bool:
 	var td := bd.tdef(p)
 	return not (td.get("block", false) or td.get("deep", false) or td.get("fall", false) or td.get("lava", false))
@@ -799,14 +838,14 @@ const STRUCT := {
 	"crypt": {"kind": "hall", "gap": [1, 2], "ragged": 0.0, "door": "door_bone", "door_p": 0.75},
 	"keep": {"kind": "keep", "gap": [1, 2], "ragged": 0.05, "door": "door_wood", "door_p": 0.8},
 	"warren": {"kind": "tunnels", "cuts": [2, 3], "gap": [1, 1], "ragged": 0.0, "door": "door_wood", "door_p": 0.5},
-	"cavern": {"kind": "tunnels", "cuts": [2, 3], "gap": [1, 2], "ragged": 0.0},
-	"foundry": {"kind": "rooms", "cuts": [2, 3], "gap": [1, 2], "ragged": 0.0, "door": "door_iron", "door_p": 0.75},
+	"cavern": {"kind": "tunnels", "cuts": [2, 3], "gap": [1, 2], "ragged": 0.0, "plug": "rubble_plug", "plug_p": 0.4},
+	"foundry": {"kind": "rooms", "cuts": [2, 3], "gap": [1, 2], "ragged": 0.0, "door": "door_iron", "door_p": 0.75, "lock_p": 0.55},
 	"temple": {"kind": "rooms", "cuts": [1, 2], "gap": [2, 3], "ragged": 0.1, "door": "door_wood", "door_p": 0.35},
 	"ruins": {"kind": "rooms", "cuts": [1, 2], "gap": [1, 3], "ragged": 0.35, "door": "door_wood", "door_p": 0.3},
 	"forest": {"kind": "treeline", "cuts": [1, 2], "gap": [2, 4], "ragged": 0.2, "door": "bramble", "door_p": 0.6},
 	"swamp": {"kind": "treeline", "cuts": [1, 1], "gap": [3, 4], "ragged": 0.4, "door": "bramble", "door_p": 0.6},
-	"glacier": {"kind": "treeline", "cuts": [1, 2], "gap": [2, 3], "ragged": 0.25},
-	"peak": {"kind": "treeline", "cuts": [1, 2], "gap": [2, 3], "ragged": 0.2},
+	"glacier": {"kind": "treeline", "cuts": [1, 2], "gap": [2, 3], "ragged": 0.25, "plug": "ice_plug", "plug_p": 0.4},
+	"peak": {"kind": "treeline", "cuts": [1, 2], "gap": [2, 3], "ragged": 0.2, "plug": "rubble_plug", "plug_p": 0.4},
 	"lair": {"kind": "keep", "gap": [2, 3], "ragged": 0.15, "door": "door_bone", "door_p": 0.5},
 	"volcano": {"kind": "open"},
 	"rift": {"kind": "random"},
@@ -815,14 +854,34 @@ const STRUCT := {
 static var _gap_tiles := {}      # every opening cut into a partition this attempt (door or not)
 static var _door_t := ""
 static var _door_p := 0.0
+static var _lock_p := 0.0
+static var _plug_t := ""
+static var _plug_p := 0.0
+static var _iron_gaps: Array = []     # gaps filled with iron doors this attempt (some become locked)
+static var _plug_gaps: Array = []     # gaps that get a rockfall or ice block in them
 
 ## Fill a gap with doors (all of its tiles, or none), by the region's door type and chance.
 static func _doorize(b: Battle, tiles: Array, start: Vector2i) -> void:
-	if _door_t == "" or tiles.is_empty() or b.rng.randf() >= _door_p:
+	if tiles.is_empty():
 		return
+	if _plug_t != "":
+		if b.rng.randf() < _plug_p:
+			var pg: Array = []
+			for p in tiles:
+				if b.board.inb(p) and Board.cheb(p, start) > 2 and not b.board.tdef(p).get("block", false):
+					pg.append(p)
+			if not pg.is_empty():
+				_plug_gaps.append(pg)
+		return
+	if _door_t == "" or b.rng.randf() >= _door_p:
+		return
+	var placed: Array = []
 	for p in tiles:
 		if b.board.inb(p) and Board.cheb(p, start) > 2 and not b.board.tdef(p).get("block", false):
 			b.board.set_terrain(p, _door_t)
+			placed.append(p)
+	if _door_t == "door_iron" and not placed.is_empty():
+		_iron_gaps.append(placed)
 
 static func _wall_tile(env: Dictionary, rng: RandomNumberGenerator, prefer_wall: bool) -> String:
 	var solids: Array = env.solid
@@ -884,6 +943,9 @@ static func _place_structure(b: Battle, env: Dictionary, start: Vector2i) -> voi
 	var gap: Array = prof.get("gap", [1, 2])
 	var ragged: float = prof.get("ragged", 0.0)
 	_door_t = str(prof.get("door", ""))
+	_lock_p = float(prof.get("lock_p", 0.0))
+	_plug_t = str(prof.get("plug", ""))
+	_plug_p = float(prof.get("plug_p", 0.0))
 	_door_p = float(prof.get("door_p", 0.0))
 	if env.id == "rift":
 		_door_t = ["door_wood", "door_bone", "door_iron", "bramble"][rng.randi() % 4]

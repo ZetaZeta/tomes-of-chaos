@@ -382,6 +382,9 @@ func _draw_overlay(o: Node2D) -> void:
 					o.draw_line(dr.position + Vector2(0, dr.size.y * 0.66), dr.position + Vector2(dr.size.x, dr.size.y * 0.66), ic.darkened(0.45), 2.0)
 					o.draw_circle(dr.position + dr.size * Vector2(0.78, 0.5), 3.0, Color("e8d890"))
 					o.draw_rect(dr, Color("3a4048"), false, 2.0)
+					if dt == "door_iron_locked":
+						o.draw_rect(Rect2(dr.position + dr.size * Vector2(0.62, 0.38), dr.size * Vector2(0.26, 0.26)), Color("c43a2a"))
+						o.draw_arc(dr.position + dr.size * Vector2(0.75, 0.38), dr.size.x * 0.09, PI, TAU, 8, Color("c43a2a"), 2.0)
 			elif dt.begins_with("door_bone"):
 				var bc := Color("e4dfc8")
 				if is_open:
@@ -404,6 +407,17 @@ func _draw_overlay(o: Node2D) -> void:
 						var kx := dr.position.x + dr.size.x * fmod(k * 0.37 + 0.1, 1.0)
 						var ky := dr.position.y + dr.size.y * fmod(k * 0.61 + 0.15, 1.0)
 						o.draw_line(Vector2(kx - 5, ky + 3), Vector2(kx + 5, ky - 3), Color("8a5a3a"), 2.0)
+	# levers in the floor
+	for li in range(terr.size()):
+		var lt: String = terr[li]
+		if lt == "lever" or lt == "lever_down":
+			var lr := tile_rect(Vector2i(li % battle.board.w, li / battle.board.w))
+			var lc := lr.get_center()
+			o.draw_rect(Rect2(lc - Vector2(11, 5), Vector2(22, 10)), Color("4a4f58"))
+			var up := lt == "lever"
+			var tip := lc + (Vector2(-9, -15) if up else Vector2(9, -4))
+			o.draw_line(lc, tip, Color("d9c27a"), 3.0)
+			o.draw_circle(tip, 4.0, Color("c43a2a") if up else Color("5a5f68"))
 	# mission markers: the hold circle, the escort exit, the marked champion
 	if battle != null:
 		var otype: String = battle.objective.get("type", "")

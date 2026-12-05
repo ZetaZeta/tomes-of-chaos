@@ -134,7 +134,7 @@ The old sim drew ten random spells (two per level) and counted battles that cont
 
 **Pandemonium Gate, streaming version.** An instant two-creature cast still scored about -17 at level 3, so it became a gate object (`pande_gate`) that releases one rogue tier 4 creature per turn (each strikes foes first). Object cycles can now summon for their team's wizard (`summon_tier` falls back to the wizard on `ctx.team`). 150-pair swaps against a level and role peer: life 4 scored -9 points (112 vs 125 wins), life 5 scored about 0 (114 vs 113). Shipped at level 4, life 5.
 
-**Still to do:** decide what to do with the weak and strong outliers above (balance changes not yet made); more specialisation support (see TODO); teach the bot combos and mounts.
+**Still to do:** decide what to do with the weak and strong outliers above (balance changes not yet made); more specialisation support (see TODO); teach the bot combos (mounts done).
 
 **Summon-count trim (Spirit Legion 4→3, Call the Warhost 7→6).** 150-pair swaps against a level and role peer, after the cut: Spirit Legion 135 vs 108 wins (+18 points), Call the Warhost 145 vs 118 (+18 points). Both are still clearly stronger than their peers, so a further cut (HP or count) is the next lever.
 
@@ -189,3 +189,9 @@ Both sides now play the new rules (skill 2 and up, so the bot and every enemy):
 Measured (n = 500 mixed battles each, wet and grassy regions only; same seeds):
 - Win rate: before the rules 81.0%, with the rules and aware AI 78.6% and 79.0%, with the rules and unaware AI 79.6% and 79.2%. All within noise, so awareness is balance-neutral, as expected when both sides get it.
 - How often the rules fire per battle in those regions: rain dousing flames about 2%, freezing pools about 3%, melting ice about 4%, current arcing through a pool under 0.5%, lightning igniting ground about 0.2%. Over all regions (1,400 battles, 81% clear sky) clouds drifted in about 0.5% and flames were doused by rain in about 0.4%. The rules are spice, not a new tier of difficulty.
+
+## Mounts: the bot and the enemies ride (Dec 2026)
+- A wizard (bot or enemy) with a willing steed beside it (an allied creature that can be ridden, hit points 2 or more) now climbs on at the start of its turn when the steed's stride, wings and hit points are worth more than its own legs, then moves at the steed's pace. A steed called up during the turn (Phantom Steed, Summon Unicorn) is mounted straight away and the wizard repositions with the new stride.
+- Mount spells are valued by what the steed adds (stride beyond the rider's own, flight, hit points) instead of the flat "new body" score; Mount Up counts the best steed within reach; a wizard already riding values another mount at almost nothing. Summoning a steed gets a small bonus for a wizard who will climb on it.
+- Rule fix: spells that give you a mount (Ghostly Charger, Skyborne Steed, Unicorn Ride, War Eagle, Mount Up) now give the steed's stride the same turn, counting what you had already walked. Before, the stride only arrived next turn.
+- Measured: 560 paired battles (80 per spell, same seeds) swapping each mount spell into a loadout in place of a same-role spell. Wins: baseline 424, mount spell with the new AI 441, mount spell with the old AI 434. So mount spells are about 3 points better than the spell they replace, awareness adds about 1 point more, all within noise. None is an outlier; nothing needs tuning.

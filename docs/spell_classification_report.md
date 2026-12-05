@@ -3496,3 +3496,6 @@ New rules (all symmetric, they hit whoever is standing there):
 New spells: Hoarfrost (L2 cryomancy), Wind Shear (L2 storm), Dry Lightning (L3 storm), Rain Dance (L3 nature), Drought (L3 pyromancy), Flash Flood (L4 nature), Eye of the Storm (L4 storm). Each changes with the weather, and the spell text now lists every branch (rain / fog / gale / otherwise) instead of just "depends on the weather".
 
 Addendum 38b: the AI plays these rules too (ground bonus in spell scoring, weather value for weather spells, tile hazards for casters and walkers), and swamps gain standing-water pools. Measured in docs/BALANCE.md.
+
+### Addendum 39: mounts and the AI
+Wizards (bot and enemy) climb onto adjacent steeds and value mount spells by stride, flight and hit points; spells that grant a mount now give its stride the same turn. Mount spells measured at about +3 points of win rate over the spells they replace (see docs/BALANCE.md). Spell count unchanged (1,209).

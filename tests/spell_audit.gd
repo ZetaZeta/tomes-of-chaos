@@ -88,6 +88,7 @@ func _init() -> void:
 	test_weather_ground()
 	test_weather_ai()
 	test_weather_ai_turns()
+	test_mount_ai()
 	test_book_missions()
 	print("\nAUDIT DONE: %d issues, %d warnings" % [issues, warns])
 	quit(1 if issues > 0 else 0)
@@ -5910,3 +5911,53 @@ func test_weather_ai_turns() -> void:
 	EnemyAI._approach(b, m2, [tgt])
 	if m2.pos == Vector2i(8, 5):
 		issue("Walker should not stop in a pool when an equally close dry tile exists")
+
+func test_mount_ai() -> void:
+	var ids := ["ghostly_charger", "mount_up", "phantom_steed", "magic_missile"]
+	# a wizard with a horse beside it climbs on during its own turn, and gets the horse's stride at once
+	var b := _wx(ids)
+	var pl: Entity = b.player
+	pl.pos = Vector2i(2, 5)
+	var far := dummy(b, Vector2i(13, 5), 1, 30)
+	var hz := b.spawn_creature("horse", Vector2i(3, 5), 0, pl.uid, true)
+	pl.moves_left = calc_move_of(b, pl)
+	pl.acted = false
+	EnemyAI.take_turn(b, pl)
+	if pl.mount.is_empty():
+		issue("AI wizard should climb onto an adjacent horse")
+	# turning the feature off leaves the horse alone
+	b = _wx(["magic_missile"])
+	pl = b.player
+	pl.pos = Vector2i(2, 5)
+	dummy(b, Vector2i(13, 5), 1, 30)
+	b.spawn_creature("horse", Vector2i(3, 5), 0, pl.uid, true)
+	pl.moves_left = b.calc_move(pl)
+	EnemyAI.mount_aware = false
+	EnemyAI.take_turn(b, pl)
+	EnemyAI.mount_aware = true
+	if not pl.mount.is_empty():
+		issue("Mount awareness off should not mount")
+	# a conjured steed gives its stride right away, and counts what was already walked
+	b = _wx(ids)
+	pl = b.player
+	pl.pos = Vector2i(2, 5)
+	var base := b.calc_move(pl)
+	pl.moves_left = base - 1
+	b.cast_spell(pl, "ghostly_charger", pl.pos)
+	if pl.mount.is_empty():
+		issue("Ghostly Charger should mount the caster")
+	elif pl.moves_left != b.calc_move(pl) - 1:
+		issue("Conjured steed pace should be available at once (moves_left %d, expected %d)" % [pl.moves_left, b.calc_move(pl) - 1])
+	# spell values: a steed is worth casting when on foot, not when already riding
+	b = _wx(ids)
+	pl = b.player
+	var sp: Dictionary = DB.spells["ghostly_charger"]
+	var on_foot := EnemyAI.score_spell(b, pl, sp, pl.pos)
+	b.cast_spell(pl, "ghostly_charger", pl.pos)
+	pl.casts_left = 9
+	var riding := EnemyAI.score_spell(b, pl, sp, pl.pos)
+	if on_foot < 1.0 or riding > 0.5:
+		issue("Mount spell value should be high on foot and low when riding (%.2f, %.2f)" % [on_foot, riding])
+
+func calc_move_of(b: Battle, e: Entity) -> int:
+	return b.calc_move(e)

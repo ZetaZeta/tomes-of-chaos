@@ -1432,6 +1432,7 @@ func mount_steed(rider: Entity, steed: Entity) -> bool:
 		left = int(steed.status["bound"].t)
 	rider.mount = {"id": steed.def_id, "nm": steed.nm, "hp": steed.hp, "mv": steed.move, "fly": steed.has_ab("fly"), "timed": timed}
 	msg("%s climbs onto the %s." % [rider.nm, steed.nm])
+	_wxs("mounted_free")
 	remove_entity(steed, "mounted")
 	rider.pos = steed.pos
 	ev("move", {"id": rider.uid, "to": rider.pos})

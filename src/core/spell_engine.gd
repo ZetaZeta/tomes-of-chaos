@@ -331,6 +331,15 @@ static func tiles_for(b: Battle, caster: Entity, sp: Dictionary, target: Vector2
 	return out
 
 ## Units (and destructible objects, for damage) standing on the tiles.
+## A steed's pace is yours the moment you are in the saddle (what you have already walked this turn still counts).
+static func _mount_pace(b: Battle, rider: Entity) -> void:
+	b._wxs("mounted_spell")
+	var m: Dictionary = rider.mount
+	rider.mount = {}
+	var spent := maxi(0, b.calc_move(rider) - rider.moves_left)    # measured against the rider's own legs
+	rider.mount = m
+	rider.moves_left = maxi(0, b.calc_move(rider) - spent)
+
 static func ents_on(b: Battle, tiles: Array, include_objects: bool) -> Array:
 	var out: Array = []
 	for t in tiles:
@@ -741,6 +750,7 @@ static func _apply_one(b: Battle, ctx: Dictionary, f: Dictionary, tiles: Array, 
 					caster.pos = e.pos
 					b.ev("move", {"id": caster.uid, "to": caster.pos})
 					b.apply_status(caster, "mounted", left, 1, null)
+					_mount_pace(b, caster)
 					break
 		"conjure_mount":
 			if caster == null or caster.kind != Entity.WIZARD:
@@ -751,6 +761,7 @@ static func _apply_one(b: Battle, ctx: Dictionary, f: Dictionary, tiles: Array, 
 			caster.mount = {"id": f.m, "nm": md.nm, "hp": md.hp, "mv": md.mv, "fly": md.ab.has("fly"), "timed": int(f.timed) > 0}
 			b.apply_status(caster, "mounted", int(f.timed) if int(f.timed) > 0 else 99, 1, null)
 			b.msg("%s conjures a %s and swings into the saddle." % [caster.nm, md.nm])
+			_mount_pace(b, caster)
 		"dismount":
 			if caster != null and not caster.mount.is_empty():
 				b._dismount(caster, true)

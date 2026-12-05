@@ -17,6 +17,7 @@ const STATUS_VALUE := {
 ## The balance bot and the enemy side both use it; tests can set a team to 1 to compare.
 static var skill := {0: 2, 1: 3}
 static var dbg := false
+static var mount_aware := true    # wizards climb onto steeds and value mount spells (tests switch it off to measure what it is worth)
 static var wx_aware := true      # weather and ground awareness (tests switch it off to measure what it is worth)
 
 const MORE_VALUE := {
@@ -62,14 +63,23 @@ static func take_turn(b: Battle, e: Entity) -> void:
 	var wiz2 := _v(e) >= 2 and e.kind == Entity.WIZARD and not e.has_ab("stationary")
 	if _v(e) >= 3 and e.kind == Entity.CREATURE and e.has_spellbook() and not e.has_ab("stationary") and not e.props.get("carrier", false):
 		wiz2 = true        # casters among the monsters stay back and cast, like a wizard would
+	_try_mount(b, e)
 	if wiz2 and e.moves_left > 0 and not e.has_st("rooted"):
 		_wizard_step(b, e, hostiles)
 		if not e.alive or b.result != "":
 			return
 	if e.has_spellbook():
+		var was_mounted := not e.mount.is_empty()
 		while b.can_cast(e) and b.result == "" and e.alive:
 			if not _try_cast(b, e):
 				break
+			if not was_mounted and e.kind == Entity.WIZARD:
+				if e.mount.is_empty():
+					_try_mount(b, e)         # a steed that was just called up
+				if not e.mount.is_empty():
+					was_mounted = true
+					if wiz2 and e.moves_left > 0 and e.alive and b.result == "":
+						_wizard_step(b, e, _hostiles(b, e))     # new legs, new position
 	if wiz2:
 		# a wizard stays where it stood: hit whatever is in reach, never wade in
 		hostiles = _hostiles(b, e)
@@ -869,6 +879,8 @@ static func _score_list(b: Battle, caster: Entity, fxl: Array, tiles: Array, tar
 				var sv: float = cnt * (md.hp * 0.9 + md.dmg * 2.0 + (1.5 if md.has("rg") else 0.0))
 				if v2:
 					sv *= _summon_scale(f) * _rogue_place(b, caster, target, f)
+					if mount_aware and caster.kind == Entity.WIZARD and caster.mount.is_empty() and md.ab.has("mount"):
+						sv += 0.5 * _steed_value(b, caster, int(md.mv), md.ab.has("fly"), int(md.hp))   # a wizard will climb on it
 				total += sv
 			"summon_tier":
 				if v2:
@@ -1125,6 +1137,34 @@ static func _tile_hazard(b: Battle, e: Entity, p: Vector2i, threats: Dictionary)
 				h += 1.6
 	return h
 
+## ---------------------------------------------------------------- mounts
+## What a steed is worth to this rider: the stride it adds, wings, and the hit points that soak up blows first.
+static func _steed_value(b: Battle, e: Entity, mv: int, fly: bool, hp: int) -> float:
+	var v := 0.4 + 0.3 * float(maxi(0, mv - b.calc_move(e))) + 0.2 * float(mini(hp, 5))
+	if fly and not e.flies():
+		v += 0.8
+	return v
+
+## A wizard with a willing steed beside it climbs on before moving (it costs a square), if the steed is worth more than
+## the wizard's own legs.  Returns true if it mounted.
+static func _try_mount(b: Battle, e: Entity) -> bool:
+	if not mount_aware or e.kind != Entity.WIZARD or not e.mount.is_empty() or e.moves_left < 1 or not e.alive:
+		return false
+	if e.has_st("rooted") or e.has_st("prone") or e.has_st("caged") or e.has_st("confused"):
+		return false
+	var best: Entity = null
+	var bv := 1.5
+	for u in b.board.units_of(e.team):
+		if u == e or not u.alive or u.kind != Entity.CREATURE or not u.has_ab("mount") or u.props.get("free", false):
+			continue
+		if Board.cheb(u.pos, e.pos) > 1 or u.hp < 2:
+			continue
+		var v := _steed_value(b, e, u.move, u.has_ab("fly"), u.hp)
+		if v > bv:
+			bv = v
+			best = u
+	return best != null and b.mount_steed(e, best)
+
 static func _unused_spells(b: Battle, caster: Entity) -> int:
 	return caster.spells.size()        # spells leave the list when cast
 
@@ -1221,8 +1261,16 @@ static func _score_special(b: Battle, caster: Entity, f: Dictionary, hit: Array,
 			if k in ["mutate", "borrow", "swap_bodies"]:
 				cv = 1.0 if not (foes.is_empty() and allies.is_empty()) else 0.3
 			return cv
+		"ride":
+			if caster.kind != Entity.WIZARD or not caster.mount.is_empty():
+				return 0.0
+			var rv := 0.0
+			for en in allies:
+				if en != caster and en.has_ab("mount") and not en.props.get("free", false):
+					rv = maxf(rv, _steed_value(b, caster, int(en.move), en.has_ab("fly"), int(en.hp)))
+			return clampf(0.9 * rv, 0.0, 3.2) if mount_aware else 1.0 * rv
 		# --- helping allies
-		"loan", "thp", "pledge", "transfer", "heal_over", "recall", "undo", "ride", "max_hp", "fuse":
+		"loan", "thp", "pledge", "transfer", "heal_over", "recall", "undo", "max_hp", "fuse":
 			var av := 0.0
 			for en in allies:
 				av += (0.6 + 0.9 * _need_scale(b, en)) * (1.0 if en != caster else 0.8)
@@ -1230,7 +1278,16 @@ static func _score_special(b: Battle, caster: Entity, f: Dictionary, hit: Array,
 		# --- making new bodies
 		"animate_wall":
 			return 2.0 * (0.6 + 0.6 * nd) * (1.0 if b.round_no <= 6 else 0.7)
-		"animate", "conjure_mount", "raise_from", "chimera", "copy_creature", "free_soul", "seekers", "leap_fire":
+		"conjure_mount":
+			if caster.kind != Entity.WIZARD:
+				return 0.0
+			if not mount_aware:
+				return 2.0 * (0.6 + 0.6 * nd) * (1.0 if b.round_no <= 6 else 0.7)
+			if not caster.mount.is_empty():
+				return 0.1
+			var cmd: Dictionary = DB.monsters[f.m]
+			return clampf(0.9 * _steed_value(b, caster, int(cmd.mv), cmd.ab.has("fly"), int(cmd.hp)), 0.3, 3.2) * (1.0 if b.round_no <= 8 else 0.6)
+		"animate", "raise_from", "chimera", "copy_creature", "free_soul", "seekers", "leap_fire":
 			var cnt := maxi(1, mini(int(f.get("c", 1)), b.board.free_near(target, 2).size()))
 			var base := 2.6 if k in ["copy_creature", "chimera"] else 2.0
 			if k == "animate":

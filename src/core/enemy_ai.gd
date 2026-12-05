@@ -1120,6 +1120,8 @@ static func _wx_value(b: Battle, caster: Entity, w: String) -> float:
 	return mine - theirs
 
 ## How uncomfortable a tile is to stand on, given what the other side could throw at whoever stands there.
+const REGION_OBJS := ["crumbling_floor", "rising_tide", "lair_vent", "rift_tear"]
+
 static func _tile_hazard(b: Battle, e: Entity, p: Vector2i, threats: Dictionary) -> float:
 	if e.flies() or _v(e) < 2 or not wx_aware:
 		return 0.0
@@ -1138,6 +1140,20 @@ static func _tile_hazard(b: Battle, e: Entity, p: Vector2i, threats: Dictionary)
 			h += 0.8
 		elif threats.has("elec"):
 			h += 0.5
+	# region modifiers: ground about to give way, flood or run with lava, and a rift about to throw whoever stands near it
+	for o in b.board.ents:
+		if not o.alive or o.kind != Entity.OBJECT or not REGION_OBJS.has(o.def_id):
+			continue
+		var od: Dictionary = o.odef()
+		if od.has("flow"):
+			if str(od.flow.to) != "shallow" and Board.cheb(p, o.pos) <= 1 + int(o.props.get("flow_tiles", []).size() > 3):
+				h += 0.7
+			for ft in o.props.get("flow_tiles", []):
+				if str(od.flow.to) != "shallow" and Board.cheb(p, ft.p) <= 1:
+					h += 0.5
+					break
+		elif od.has("cycle") and Board.cheb(p, o.pos) <= int(od.cycle.r):
+			h += 0.6 if o.timer >= int(od.cycle.period) - 2 else 0.25
 	# a conveyor carries you at the end of the round: judge the tile it drops you on
 	if td.has("belt") and not b.board.tdef(p + Vector2i(td.belt)).has("belt"):
 		var dp: Vector2i = p + Vector2i(td.belt)

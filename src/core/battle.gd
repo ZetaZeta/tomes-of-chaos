@@ -3090,6 +3090,8 @@ func _flow_step(o: Entity) -> void:
 	var pool: Array = o.props.get("flow_tiles", [])
 	if pool.is_empty():
 		return
+	if fl.has("cap") and pool.size() >= int(fl.cap):
+		return
 	var age := int(o.props.get("flow_age", 0)) + 1
 	o.props["flow_age"] = age
 	if age % int(fl.get("every", 1)) != 0:

@@ -91,6 +91,7 @@ func _init() -> void:
 	test_mount_ai()
 	test_locks_and_plugs()
 	test_belts()
+	test_regions()
 	test_book_missions()
 	print("\nAUDIT DONE: %d issues, %d warnings" % [issues, warns])
 	quit(1 if issues > 0 else 0)
@@ -6100,3 +6101,53 @@ func test_belts() -> void:
 	EnemyAI.wx_aware = prev
 	if hz <= 0.0:
 		issue("A belt that drops a unit into water should look hazardous against lightning (%f)" % hz)
+
+func test_regions() -> void:
+	var cases := {"ruins": ["crumbling_floor", "chasm"], "temple": ["rising_tide", "shallow"], "lair": ["lair_vent", "lava"], "rift": ["rift_tear", ""]}
+	for env in cases:
+		var oid: String = cases[env][0]
+		var tt: String = cases[env][1]
+		LevelGen.force_growth = 1
+		var b := LevelGen.generate(env, 3.0, "slay_all", 77, {"nm": "T", "hp": 7, "spells": []})
+		LevelGen.force_growth = -1
+		var src := 0
+		for o in b.board.ents:
+			if o.alive and o.kind == Entity.OBJECT and o.def_id == oid:
+				src += 1
+		if src < 1:
+			issue("%s region should carry a %s" % [env, oid])
+			continue
+		var count := func() -> int:
+			var n := 0
+			for y in range(b.board.h):
+				for x in range(b.board.w):
+					if b.board.terrain(Vector2i(x, y)) == tt:
+						n += 1
+			return n
+		var before: int = count.call() if tt != "" else 0
+		var ev0 := 0
+		for k in range(16):
+			b.round_end()
+			b.round_no += 1
+		if tt != "":
+			var after: int = count.call()
+			if after <= before:
+				issue("%s should spread %s (%d -> %d)" % [env, tt, before, after])
+		# the same region without the modifier has none of it
+		var b2 := LevelGen.generate(env, 3.0, "slay_all", 77, {"nm": "T", "hp": 7, "spells": []}) if LevelGen.growth_kind(env, 3.0, 77) == "" else null
+		if b2 != null:
+			for o in b2.board.ents:
+				if o.kind == Entity.OBJECT and o.def_id == oid:
+					issue("%s modifier should not appear unforced" % env)
+	# the AI shies from ground that is about to turn
+	var ba := _wx(["magic_missile"])
+	var so := ba.spawn_object("lair_vent", Vector2i(8, 5), -2, -1, true)
+	ba._flow_start(so)
+	var ru := dummy(ba, Vector2i(3, 5), 1, 10)
+	var prev: bool = EnemyAI.wx_aware
+	EnemyAI.wx_aware = true
+	var hn: float = EnemyAI._tile_hazard(ba, ru, Vector2i(8, 6), {})
+	var hf: float = EnemyAI._tile_hazard(ba, ru, Vector2i(2, 2), {})
+	EnemyAI.wx_aware = prev
+	if hn <= hf:
+		issue("The AI should avoid ground beside a stirring vent (%f vs %f)" % [hn, hf])

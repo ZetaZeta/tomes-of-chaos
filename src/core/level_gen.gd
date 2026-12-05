@@ -63,7 +63,7 @@ static var force_growth := -1     # test hook: 1 forces the region growth on, 0 
 
 ## The creeping growth a forest or marsh level may carry ("" for none): a modifier rolled by difficulty.
 static func growth_kind(env_id: String, diff: float, p_seed: int) -> String:
-	if env_id != "forest" and env_id != "swamp":
+	if not (env_id in ["forest", "swamp", "ruins", "temple", "rift", "lair"]):
 		return ""
 	var on: bool
 	if force_growth >= 0:
@@ -74,7 +74,7 @@ static func growth_kind(env_id: String, diff: float, p_seed: int) -> String:
 		on = diff >= 1.5 and r.randf() < clampf((diff - 1.4) * 0.18, 0.0, 0.35)
 	if not on:
 		return ""
-	return "creeper" if env_id == "forest" else "bog_cap"
+	return {"forest": "creeper", "swamp": "bog_cap", "ruins": "crumbling_floor", "temple": "rising_tide", "rift": "rift_tear", "lair": "lair_vent"}[env_id]
 
 static var force_elites := -1      # test hook: fixed elite count (-1 = by difficulty)
 
@@ -481,12 +481,16 @@ static func generate(env_id: String, diff: float, objective: String, p_seed: int
 	# growth seeds, away from the start
 	if growth != "":
 		var seeds := 2 + int(diff / 2.0)
+		if growth in ["crumbling_floor", "rising_tide", "lair_vent", "rift_tear"]:
+			seeds = 1 + int(diff / 3.5)
 		for i in range(seeds):
 			var gp := _pick(rng, free, taken, 5)
 			if gp == Vector2i(-1, -1):
 				break
 			taken[gp] = true
-			b.spawn_object(growth, gp, -2, -1, true)
+			var go := b.spawn_object(growth, gp, -2, -1, true)
+			if DB.objs[growth].has("flow"):
+				b._flow_start(go)
 	# elites: the toughest regular monsters placed get a modifier
 	if n_elite > 0:
 		var regular: Array = []

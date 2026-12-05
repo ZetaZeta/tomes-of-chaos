@@ -88,6 +88,14 @@ func _card(o: Dictionary) -> Control:
 		hints.append("Overgrowth: vines creep across the clearing.")
 	elif gk == "bog_cap":
 		hints.append("Overgrowth: poisonous mushrooms spread through the marsh.")
+	elif gk == "crumbling_floor":
+		hints.append("Crumbling: the floor gives way into the dark, bit by bit.")
+	elif gk == "rising_tide":
+		hints.append("Rising tide: the water creeps across the floor.")
+	elif gk == "lair_vent":
+		hints.append("Waking lair: lava seeps out of the floor.")
+	elif gk == "rift_tear":
+		hints.append("Unstable rift: a tear in the world flings people about.")
 	var n_el := LevelGen.elite_count(o.diff, o.seed)
 	if n_el == 1:
 		hints.append("An elite guards this place.")

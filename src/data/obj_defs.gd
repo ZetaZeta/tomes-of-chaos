@@ -183,6 +183,15 @@ static func register() -> void:
 	o("bog_cap", "Bog Mushroom", "8a6aa0", "mushroom", {"hp": 2, "bm": true, "life": 99,
 		"spread_obj": {"chance": 0.5, "gen": 9, "cap": 18}, "pulse": {"r": 1, "fx": [Fx.st("poisoned", 2)]},
 		"on_death": {"r": 1, "fx": [Fx.st("poisoned", 3)]}})
+	# level-modifier regions (ruins, temple, rift, lair): the place itself turns on whoever is in it, friend or foe
+	o("crumbling_floor", "Crumbling Floor", "7a6a58", "pit", {"hp": 0, "life": 99,
+		"flow": {"to": "chasm", "from": ["floor", "rubble", "grass", "scorched", "sand", "mud", "bones", "carpet", "snow"], "per": [1, 1], "every": 3, "start": 0, "cap": 9}})
+	o("rising_tide", "Rising Tide", "3a80c0", "pool", {"hp": 0, "life": 99,
+		"flow": {"to": "shallow", "from": ["floor", "rubble", "grass", "scorched", "sand", "mud", "bones", "carpet", "snow"], "per": [1, 2], "every": 1, "start": 1, "cap": 26}})
+	o("lair_vent", "Stirring Vent", "d05010", "boulder", {"hp": 0, "life": 99,
+		"flow": {"to": "lava", "from": ["floor", "rubble", "grass", "scorched", "sand", "mud", "bones", "carpet", "snow"] + ["ice"], "per": [1, 1], "every": 2, "start": 0, "cap": 10}})
+	o("rift_tear", "Unstable Rift", "a060e0", "pit", {"hp": 0, "life": 99,
+		"cycle": {"period": 3, "r": 2, "fx": [Fx.tele(), Fx.dmg(1, "arcane")]}})
 	o("strangling_vines", "Strangling Vines", "3a8a30", "thorns", {"hp": 1, "flam": true, "life": 9, "spread_obj": {"chance": 0.45, "gen": 4, "cap": 14},
 		"on_enter": {"r": 0, "fx": [Fx.st("rooted", 2, 1, "foe")]},
 		"tick": {"r": 0, "fx": [Fx.dmg(1, "phys", "foe")]}})

@@ -32,6 +32,7 @@ var tod: String = "day"        # time of day for this mission: day | night | und
 var tod_base: String = "day"
 var weather: String = "clear"       # clear | rain | fog | gale (set only by spells)
 var weather_timer: int = 0
+var wind: Vector2i = Vector2i(1, 0)   # which way a gale blows (clouds drift and fire races that way)
 var weather_base: String = "clear"   # the mission's own weather; spell-made weather returns to it
 var tod_timer: int = 0         # rounds until a temporary change reverts (0 = none pending)
 var _sym: bool = false
@@ -710,6 +711,8 @@ func deal_damage(src: Entity, tgt: Entity, n: int, dt: String, opts: Dictionary 
 	if tgt == player:
 		stats.damage_taken += d
 	ev("dmg", {"id": tgt.uid, "n": d, "type": dt, "hp": maxi(tgt.hp, 0), "src": src.uid if src != null else -1})
+	if d > 0 and tgt.hp > 0:
+		_ground_reactions(src, tgt, dt, d, opts)
 	if d > 0 and tgt.has_st("concentrating") and not tgt.has_st("centered") and tgt != conc_ctx:
 		remove_status(tgt, "concentrating")
 	if d > 0 and src != null and src != tgt and src.alive and src.team != tgt.team and src.has_st("punished") and not opts.get("echo", false):
@@ -1111,6 +1114,8 @@ func set_tod(t: String, rounds: int = 0) -> void:
 
 func set_weather(w: String, rounds: int = 0) -> void:
 	weather = w
+	if w == "gale":
+		wind = [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)][rng.randi() % 4]
 	if rounds <= 0:
 		weather_base = w
 		weather_timer = 0
@@ -1125,7 +1130,9 @@ func set_weather(w: String, rounds: int = 0) -> void:
 				remove_status(u, "burning")
 
 func weather_name() -> String:
-	return {"rain": "Rain", "fog": "Fog", "gale": "Gale"}.get(weather, "")
+	if weather == "gale":
+		return "Gale " + {Vector2i(1, 0): "→", Vector2i(-1, 0): "←", Vector2i(0, 1): "↓", Vector2i(0, -1): "↑"}.get(wind, "")
+	return {"rain": "Rain", "fog": "Fog"}.get(weather, "")
 
 func _tick_weather() -> void:
 	if weather == "rain":
@@ -2995,7 +3002,7 @@ func round_end() -> void:
 		if d.get("spread", false) and o.alive:
 			for dd in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]:
 				var q: Vector2i = o.pos + dd
-				if board.inb(q) and rng.randf() < 0.35:
+				if board.inb(q) and rng.randf() < _fire_spread_p(dd):
 					var burnable: bool = board.tdef(q).get("flam", false) and not board.tdef(q).get("block", false)
 					for ob in board.objects_at(q):
 						if ob.odef().get("flam", false):
@@ -3003,7 +3010,15 @@ func round_end() -> void:
 					if burnable:
 						ignite_tile(q)
 		if o.alive and o.life > 0:
-			o.life -= 1
+			var dl := 1
+			if d.get("spread", false) and weather == "rain":
+				dl = 2          # rain beats the flames down
+			elif GAS_OBJS.has(o.def_id) and weather == "fog" and round_no % 2 == 1:
+				dl = 0          # fog lets clouds linger
+			elif GAS_OBJS.has(o.def_id) and weather == "gale":
+				dl = 2          # a gale tears them apart ...
+				_drift_cloud(o)  # ... and blows what is left downwind
+			o.life -= dl
 			if o.life <= 0:
 				remove_entity(o, "expired")
 	# summoners
@@ -3200,6 +3215,76 @@ func _roam(o: Entity, rm: Dictionary) -> void:
 					return
 		if not o.alive or result != "":
 			return
+
+## How likely a flame is to jump to a flammable neighbour this round: rain smothers it, fog slows it, a gale drives it downwind.
+func _fire_spread_p(dd: Vector2i) -> float:
+	match weather:
+		"rain":
+			return 0.0
+		"fog":
+			return 0.15
+		"gale":
+			if dd == wind:
+				return 0.75
+			if dd == -wind:
+				return 0.08
+	return 0.35
+
+const GAS_OBJS := ["fog", "clinging_fog", "darkness", "poison_cloud", "sleep_cloud", "confusion_cloud", "stink_cloud", "storm_cloud", "healing_mist", "explosive_gas"]
+
+func _drift_cloud(o: Entity) -> void:
+	if not o.alive or o.odef().has("roam"):
+		return
+	var q: Vector2i = o.pos + wind
+	if not board.inb(q) or board.tdef(q).get("block", false) or board.blocking_object_at(q) != null:
+		return
+	o.pos = q
+	ev("move", {"id": o.uid, "to": q})
+
+const _WATER_DIRS := [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]
+
+## The ground answers certain kinds of damage: lightning runs through standing water and lights dry grass, cold freezes the pool
+## a creature stands in, fire melts ice and snow underfoot (and leaves the creature soaked).
+func _ground_reactions(src: Entity, tgt: Entity, dt: String, d: int, opts: Dictionary) -> void:
+	if opts.get("arc", false) or tgt.flies():
+		return
+	var p: Vector2i = tgt.pos
+	var td := board.tdef(p)
+	var mat: String = str(td.get("mat", ""))
+	if dt == "elec" and mat == "water":
+		var seen := {p: true}
+		var queue: Array = [p]
+		var hit: Array = []
+		var depth := {p: 0}
+		while not queue.is_empty():
+			var c: Vector2i = queue.pop_front()
+			if int(depth[c]) >= 4:
+				continue
+			for dd in _WATER_DIRS:
+				var q: Vector2i = c + dd
+				if seen.has(q) or not board.inb(q) or str(board.tdef(q).get("mat", "")) != "water":
+					continue
+				seen[q] = true
+				depth[q] = int(depth[c]) + 1
+				queue.append(q)
+				var u := board.unit_at(q)
+				if u != null and u.alive and u != tgt and not u.flies():
+					hit.append(u)
+		if not hit.is_empty():
+			msg("The current runs through the water!")
+			for u in hit:
+				deal_damage(src, u, 1, "elec", {"arc": true})
+	elif dt == "cold" and mat == "water" and tgt.alive:
+		set_terrain_ev(p, "ice")
+		apply_status(tgt, "rooted", 1, 1, src)
+		msg("The water freezes around %s!" % tgt.nm)
+	elif dt == "fire" and (mat == "ice" or mat == "snow") and tgt.alive:
+		set_terrain_ev(p, "shallow")
+		apply_status(tgt, "soaked", 2, 1, src)
+		msg("The %s melts under %s!" % ["ice" if mat == "ice" else "snow", tgt.nm])
+	elif dt == "elec" and d >= 2 and td.get("flam", false) and not td.get("block", false) and weather != "rain" and not tgt.has_st("soaked"):
+		msg("The lightning sets the ground alight!")
+		ignite_tile(p)
 
 func _cleanup() -> void:
 	var keep: Array = []

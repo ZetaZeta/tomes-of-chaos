@@ -3480,3 +3480,17 @@ New damage type `radiant` (DB.DTYPES): full damage to everything, +1 against und
 ### Addendum 37: Aura of Vigor vs Aura of Gentle Rain
 
 The two were near-identical (about 1 healing a round to allies within 3) and shared a book. Aura of Gentle Rain stays the healing aura. Aura of Vigor is now a level 4 offensive aura: allies within 2 tiles are empowered (+1 damage) while near you. It lands in a different book (Grand Codex of Greenwood). The Warchief monster, which carries this aura, now empowers its pack too.
+
+
+### Addendum 38: weather and ground interactions (seven new spells, total 1,209)
+
+New rules (all symmetric, they hit whoever is standing there):
+- **Lightning in water:** damage from lightning to a creature standing in water also arcs for 1 to every other walking creature in the connected pool (up to 4 tiles).
+- **Cold in water:** a cold hit freezes the pool around its target into ice and roots it for a turn.
+- **Fire on ice and snow:** a fire hit melts the tile into shallow water and leaves the target soaked (so lightning and cold then bite harder).
+- **Dry lightning:** lightning of 2 or more damage lights flammable ground (grass, carpet, wood doors) unless it is raining or the target is soaked.
+- **Rain:** flames burn out twice as fast and cannot spread.
+- **Fog:** gas and cloud objects last twice as long (they skip every other round's decay); fire spreads at less than half the usual rate.
+- **Gale:** a wind direction is shown on the weather label (e.g. "Gale →"). Gas and clouds are torn apart twice as fast and drift one tile downwind each round; fire spreads downwind at 75%, upwind at 8%.
+
+New spells: Hoarfrost (L2 cryomancy), Wind Shear (L2 storm), Dry Lightning (L3 storm), Rain Dance (L3 nature), Drought (L3 pyromancy), Flash Flood (L4 nature), Eye of the Storm (L4 storm). Each changes with the weather, and the spell text now lists every branch (rain / fog / gale / otherwise) instead of just "depends on the weather".

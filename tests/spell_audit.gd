@@ -85,6 +85,7 @@ func _init() -> void:
 	test_wave55()
 	test_wave56()
 	test_steadied_cycle()
+	test_weather_ground()
 	test_book_missions()
 	print("\nAUDIT DONE: %d issues, %d warnings" % [issues, warns])
 	quit(1 if issues > 0 else 0)
@@ -5689,3 +5690,124 @@ func test_wave55() -> void:
 	b.remove_status(br, "crossed")
 	if br.dmg != 3 or br.move != 2:
 		issue("Crossed wires should restore damage and movement (got dmg %d move %d)" % [br.dmg, br.move])
+
+
+func _wx(ids: Array) -> Battle:
+	var b := arena(ids)
+	b.player.casts_left = 99
+	b.player.max_hp = 40
+	b.player.hp = 40
+	b.set_weather("clear", 0)
+	return b
+
+func test_weather_ground() -> void:
+	var ids := ["lightning_bolt", "frost_bolt", "fire_bolt", "hoarfrost", "wind_shear", "dry_lightning", "flash_flood", "eye_of_the_storm", "drought", "rain_dance"]
+	# lightning runs through connected standing water
+	var b := _wx(ids)
+	var pl: Entity = b.player
+	var fa := dummy(b, Vector2i(7, 5), 1, 30)
+	var fb := dummy(b, Vector2i(7, 6), 1, 30)
+	var fc := dummy(b, Vector2i(9, 8), 1, 30)
+	for q in [Vector2i(7, 5), Vector2i(7, 6), Vector2i(8, 6)]:
+		b.board.set_terrain(q, "shallow")
+	b.cast_spell(pl, "lightning_bolt", fa.pos)
+	if fa.hp != 27 or fb.hp != 29 or fc.hp != 30:
+		issue("Lightning should arc through connected water (hp %d %d %d)" % [fa.hp, fb.hp, fc.hp])
+	# cold freezes the pool the target stands in; fire then melts it and leaves the target soaked
+	b = _wx(ids)
+	pl = b.player
+	fa = dummy(b, Vector2i(7, 5), 1, 30)
+	b.board.set_terrain(fa.pos, "shallow")
+	b.cast_spell(pl, "frost_bolt", fa.pos)
+	if b.board.terrain(fa.pos) != "ice" or not fa.has_st("rooted"):
+		issue("Cold should freeze the water around its target (%s)" % b.board.terrain(fa.pos))
+	b.cast_spell(pl, "fire_bolt", fa.pos)
+	if b.board.terrain(fa.pos) != "shallow" or not fa.has_st("soaked"):
+		issue("Fire should melt ice into shallow water (%s)" % b.board.terrain(fa.pos))
+	# lightning lights dry grass, but not in the rain
+	b = _wx(ids)
+	pl = b.player
+	var fg := dummy(b, Vector2i(6, 8), 1, 30)
+	b.board.set_terrain(fg.pos, "grass")
+	b.cast_spell(pl, "lightning_bolt", fg.pos)
+	if b.board.terrain(fg.pos) != "scorched":
+		issue("Lightning should ignite dry grass (%s)" % b.board.terrain(fg.pos))
+	b = _wx(ids)
+	pl = b.player
+	var fh := dummy(b, Vector2i(6, 2), 1, 30)
+	b.board.set_terrain(fh.pos, "grass")
+	b.set_weather("rain", 5)
+	b.cast_spell(pl, "lightning_bolt", fh.pos)
+	if b.board.terrain(fh.pos) != "grass":
+		issue("Lightning should not ignite grass in the rain")
+	# rain beats fire down faster and stops it spreading
+	var fire := b.spawn_object("fire", Vector2i(12, 2), 3)
+	b.board.set_terrain(Vector2i(13, 2), "grass")
+	b.round_end()
+	if fire.alive and fire.life > 1:
+		issue("Rain should burn flames out twice as fast (life %d)" % fire.life)
+	if b.board.terrain(Vector2i(13, 2)) != "grass":
+		issue("Fire should not spread in the rain")
+	# a gale blows clouds downwind and tears them apart
+	b = _wx(ids)
+	b.set_weather("gale", 4)
+	b.wind = Vector2i(1, 0)
+	var cloud := b.spawn_object("fog", Vector2i(10, 8), 6)
+	b.round_end()
+	if cloud.alive and cloud.pos != Vector2i(11, 8):
+		issue("A gale should blow clouds downwind (at %s)" % str(cloud.pos))
+	if cloud.alive and cloud.life != 4:
+		issue("A gale should tear clouds apart (life %d)" % cloud.life)
+	# the new spells
+	b = _wx(ids)
+	pl = b.player
+	var t := dummy(b, Vector2i(7, 3), 1, 30)
+	b.cast_spell(pl, "hoarfrost", t.pos)
+	if b.board.terrain(t.pos) != "ice" or t.hp != 29:
+		issue("Hoarfrost in clear sky should ice the ground and do 1 (terrain %s hp %d)" % [b.board.terrain(t.pos), t.hp])
+	b = _wx(ids)
+	pl = b.player
+	b.set_weather("gale", 4)
+	t = dummy(b, Vector2i(7, 3), 1, 30)
+	b.cast_spell(pl, "wind_shear", t.pos)
+	if t.hp != 27:
+		issue("Wind Shear should do 3 in a gale (hp %d)" % t.hp)
+	b = _wx(ids)
+	pl = b.player
+	t = dummy(b, Vector2i(5, 8), 1, 30)
+	b.board.set_terrain(t.pos, "grass")
+	b.cast_spell(pl, "dry_lightning", t.pos)
+	var burned := false
+	for o in b.board.objects_at(t.pos):
+		if o.def_id == "fire":
+			burned = true
+	if t.hp > 27 or not burned:
+		issue("Dry Lightning in clear sky should do 3 and start a fire (hp %d, fire %s)" % [t.hp, burned])
+	b = _wx(ids)
+	pl = b.player
+	t = dummy(b, Vector2i(8, 4), 1, 30)
+	b.cast_spell(pl, "flash_flood", t.pos)
+	if b.board.terrain(t.pos) != "shallow" or not t.has_st("soaked"):
+		issue("Flash Flood should flood the ground and soak foes (%s)" % b.board.terrain(t.pos))
+	b = _wx(ids)
+	pl = b.player
+	b.set_weather("rain", 4)
+	pl.hp = 20
+	var al := dummy(b, Vector2i(4, 4), 0, 10)
+	b.cast_spell(pl, "rain_dance", pl.pos)
+	if al.hp != 13 or not al.has_st("regen"):
+		issue("Rain Dance in rain should heal allies 3 and give regeneration (hp %d)" % al.hp)
+	b = _wx(ids)
+	pl = b.player
+	b.set_weather("rain", 4)
+	al = dummy(b, Vector2i(4, 4), 0, 10)
+	b.cast_spell(pl, "eye_of_the_storm", pl.pos)
+	if b.weather != "clear" or not al.has_st("warded"):
+		issue("Eye of the Storm should clear the weather and ward allies (%s)" % b.weather)
+	b = _wx(ids)
+	pl = b.player
+	b.set_weather("rain", 4)
+	t = dummy(b, Vector2i(8, 6), 1, 30)
+	b.cast_spell(pl, "drought", t.pos)
+	if b.weather != "clear" or not t.has_st("parched") or not t.has_st("blind"):
+		issue("Drought in rain should clear it and blind and parch foes (%s)" % b.weather)

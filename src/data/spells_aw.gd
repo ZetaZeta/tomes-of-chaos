@@ -6,11 +6,11 @@ extends RefCounted
 static func list() -> Array:
 	var L: Array = []
 	L.append(SB.buff("call_rain", "Call Rain", "nature", 3, [Fx.set_weather("rain", 6)],
-		"Rain for six rounds: fire spells do 1 less damage, lightning does 1 more, and burning creatures are doused each round."))
+		"Rain for six rounds: fire spells do 1 less damage, lightning does 1 more, burning creatures are doused each round, and flames burn out twice as fast and cannot spread."))
 	L.append(SB.aura("summon_fog", "Summon Fog", "illusion", 3, 3, [Fx.set_weather("fog", 5), Fx.st("overlooked", 2, 1, "ally")],
-		"A thick fog for five rounds: nobody can see more than four tiles. Allies near you slip from notice for two turns.", {"selective": true}))
+		"A thick fog for five rounds: nobody can see more than four tiles, clouds and gas linger twice as long, and fire spreads slowly. Allies near you slip from notice for two turns.", {"selective": true}))
 	L.append(SB.aura("raise_gale", "Raise Gale", "storm", 4, 4, [Fx.set_weather("gale", 5), Fx.push(1, "foe")],
-		"A gale for five rounds: missiles lose 2 range and every push and pull goes one tile farther. Foes near you are blown back.", {"selective": true}))
+		"A gale for five rounds: missiles lose 2 range and every push and pull goes one tile farther. Clouds and gas are torn apart and blown downwind, and fire races the same way. Foes near you are blown back.", {"selective": true}))
 	L.append(SB.buff("clear_skies", "Clear Skies", "divine", 2, [Fx.set_weather("clear", 0), Fx.heal(2, "ally")],
 		"The weather ends at once, whatever it was, and you are healed 2."))
 	L.append(SB.burst("thunderhead", "Thunderhead", "storm", 5, 7, 2, [Fx.by_weather(

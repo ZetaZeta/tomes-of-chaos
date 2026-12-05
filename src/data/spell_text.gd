@@ -254,7 +254,7 @@ static func _fx_base(f: Dictionary) -> String:
 		"hunter": return "A relentless hunter appears beside you and goes after the target for %d turns, seeing through invisibility and illusion, and its touch stuns" % f.t
 		"pay": return "You pay %d HP" % f.n
 		"set_weather": return ("Calls %s for %d rounds (then it clears)" % [f.w, f.rounds]) if (f.w != "clear" and f.rounds > 0) else (("The sky clears" if f.w == "clear" else "Calls %s" % f.w))
-		"by_weather": return "Depends on the weather: rain, fog, gale or clear sky"
+		"by_weather": return _weather_text(f)
 		"thp": return "A pool of %d borrowed HP (max 10) soaks damage before the target's own HP, for up to %d turns" % [f.n, f.t]
 		"hp_gate": return "%s (%d turns) on targets with %d HP or less" % [DB.STATUS[f.s].nm, f.t, f.hp]
 		"fuse": return "Your summoned creatures in the area merge into one: HP pooled, abilities combined, +1 damage for each other creature merged (up to +3)"
@@ -424,6 +424,26 @@ static func effects_only(sp: Dictionary) -> String:
 	for f in sp.fx:
 		parts.append(fx_text(f))
 	return ", ".join(parts)
+
+## "Depends on the weather — rain: ...; gale: ...; otherwise: ..." with branches that read the same folded together.
+static func _weather_text(f: Dictionary) -> String:
+	var groups: Array = []
+	for k in ["rain", "fog", "gale", "default"]:
+		if f[k].is_empty():
+			continue
+		var t := ", ".join(f[k].map(fx_text))
+		var hit := false
+		for g in groups:
+			if g.t == t:
+				g.names.append(k)
+				hit = true
+		if not hit:
+			groups.append({"t": t, "names": [k]})
+	var parts: Array = []
+	for g in groups:
+		var nm: Array = g.names.map(func(n): return {"rain": "rain", "fog": "fog", "gale": "a gale", "default": "otherwise"}[n])
+		parts.append("%s: %s" % [" or ".join(nm), g.t])
+	return "Depends on the weather — " + "; ".join(parts)
 
 static func _tod_text(f: Dictionary) -> String:
 	var parts: Array = []

@@ -24,7 +24,7 @@ Raised on 2026-11-18. Each item is to be discussed with the user before work sta
 - [ ] Run structure: adventures are single-screen today. Elites, shops or events between battles, a boss every few levels, persistent upgrades.
 - [ ] More objective types: escort, survive N turns, hold a point, assassinate a target.
 - [ ] Monster behaviours over monster count: ranged kiting, summoners to kill first, enemy wizards that use spells.
-- [ ] Terrain and weather interacting with spells (fire on grass, lightning in rain).
+- [x] Terrain and weather interacting with spells (done: water arcs, freezing pools, melting ice, dry lightning, rain/fog/gale effects on fire and clouds, seven new weather spells).
 - [ ] Audio: more music per environment, victory and defeat stings, reactive sound.
 
 ## Housekeeping

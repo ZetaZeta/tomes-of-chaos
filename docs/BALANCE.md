@@ -175,3 +175,6 @@ Foundry conveyor belts (2026-12-04): 1-3 runs of 3-6 belt tiles per foundry leve
 
 Overgrowth (forest "Creeping Vines", marsh "Bog Mushroom"): `LevelGen.growth_kind`, rolled by difficulty (about 2%-35%), 2+diff/2 seeds, spread chance 0.5 per round, cap 18, pulse poisons everyone adjacent, burns, cut for 3 HP (marsh caps poison nearby when destroyed); monster budget x0.9. Bot, forest+marsh 500 battles: 0.838 without, 0.828 with (neutral).
 Survive retune (2026-12-04, from playtest feedback that early survive missions were trivial): waves every 2 rounds (was 4 below diff 2.5), land 4-7 squares from the wizard on any side (`reinf.near`), wave budget 2.6+0.9*diff, starting force at least 3 budget. Bot, 300 battles: 0.94 -> 0.63 overall (0.89 at diff 1, 0.79 at 2, about 0.47 at 2.5+).
+
+## Weather and ground interactions (Dec 2026)
+Rain, fog and gale now change fire and clouds; lightning arcs through standing water, cold freezes pools, fire melts ice, and dry lightning lights grass (see classification report, addendum 38). Seven new weather-reading spells. Mixed-battle bot win rate on the same 700 seeded battles: 74.7% before, 72.3% after (within noise; the rules hit both sides, and the bot does not yet exploit them on purpose).

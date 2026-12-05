@@ -233,6 +233,7 @@ static func generate(env_id: String, diff: float, objective: String, p_seed: int
 	b.tod_base = b.tod
 	b.weather = roll_weather(env_id, p_seed)
 	b.weather_base = b.weather
+	b.wind = [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)][int(absi(p_seed * 31 + 7) % 4)]
 	if b.weather == "fog":
 		b.board.sight_limit = 4
 	b.difficulty = diff

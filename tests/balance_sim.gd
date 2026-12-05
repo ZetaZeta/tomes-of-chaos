@@ -20,6 +20,7 @@ func _init() -> void:
 		DB.monsters["warhost_footman"]["hp"] = int(w[1])
 		DB.monsters["warhost_footman"]["dmg"] = int(w[2])
 	LevelGen.force_reinf = str(args.get("reinf", ""))
+	EnemyAI.wx_aware = str(args.get("wxai", "1")) != "0"
 	LevelGen.force_elites = int(args.get("elites", "-1"))
 	LevelGen.force_growth = int(args.get("growth", "-1"))
 	EnemyAI.skill[0] = int(args.get("ai_p", "2"))
@@ -253,7 +254,7 @@ func play(env: String, diff: float, obj: String, bseed: int, load_: Array) -> Di
 			EnemyAI.take_turn(b, u)
 		EnemyAI.dbg = false
 		print("STALL reach=", rc, " move=", b.player.move, " st=", b.player.status.keys(), " allies=", b.board.units_of(Battle.PLAYER).size(), " rd=", b.round_no, " ", obj, " player ", b.player.pos, " hp ", b.player.hp, " spells ", b.player.spells.size(), " foes ", names, " book ", b.book_taken)
-	return {"win": b.result == "win", "hp": float(maxi(b.player.hp, 0)) / float(maxi(b.player.max_hp, 1)), "rounds": b.round_no, "cast": b.used_spells.size(), "res": b.result, "reinf": b.objective.get("reinf", "none")}
+	return {"win": b.result == "win", "hp": float(maxi(b.player.hp, 0)) / float(maxi(b.player.max_hp, 1)), "rounds": b.round_no, "cast": b.used_spells.size(), "res": b.result, "reinf": b.objective.get("reinf", "none"), "wx": b.wx_stats, "wxw": b.weather_base}
 
 func run_paired(force: Array, m: int, seed_: int, per: int) -> void:
 	var rng := RandomNumberGenerator.new()
@@ -439,7 +440,7 @@ func run_mix(n: int, seed_: int, need: Array = []) -> void:
 		if args.has("trace"):
 			print("BATTLE ", i, " ", env, " ", diff, " ", obj, " ", bseed)
 		var r := play(env, diff, obj, bseed, d.load)
-		rows.append({"arch": arch, "win": r.win, "hp": r.hp, "rounds": r.rounds, "cast": r.cast, "res": r.res, "diff": diff, "obj": obj, "reinf": r.get("reinf", "none"), "load": d.load})
+		rows.append({"arch": arch, "win": r.win, "hp": r.hp, "rounds": r.rounds, "cast": r.cast, "res": r.res, "diff": diff, "obj": obj, "reinf": r.get("reinf", "none"), "load": d.load, "wx": r.get("wx", {}), "wxw": r.get("wxw", "")})
 	var f := FileAccess.open("/home/claude/work/out/balance_mix_%s_%d.json" % [args.get("tag", "x"), seed_], FileAccess.WRITE)
 	f.store_string(JSON.stringify(rows))
 	print("MIXED ", rows.size())

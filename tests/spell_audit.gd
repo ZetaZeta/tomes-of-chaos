@@ -86,6 +86,8 @@ func _init() -> void:
 	test_wave56()
 	test_steadied_cycle()
 	test_weather_ground()
+	test_weather_ai()
+	test_weather_ai_turns()
 	test_book_missions()
 	print("\nAUDIT DONE: %d issues, %d warnings" % [issues, warns])
 	quit(1 if issues > 0 else 0)
@@ -5811,3 +5813,100 @@ func test_weather_ground() -> void:
 	b.cast_spell(pl, "drought", t.pos)
 	if b.weather != "clear" or not t.has_st("parched") or not t.has_st("blind"):
 		issue("Drought in rain should clear it and blind and parch foes (%s)" % b.weather)
+
+func test_weather_ai() -> void:
+	var ids := ["lightning_bolt", "frost_bolt", "fire_bolt", "call_rain", "raise_gale"]
+	var sp: Dictionary = DB.spells["lightning_bolt"]
+	# lightning is worth more against a foe standing in a pool with another foe, less with an ally in the pool
+	var b := _wx(ids)
+	var pl: Entity = b.player
+	var f1 := dummy(b, Vector2i(7, 5), 1, 30)
+	var dry := EnemyAI.score_spell(b, pl, sp, f1.pos)
+	var f2 := dummy(b, Vector2i(7, 6), 1, 30)
+	for q in [Vector2i(7, 5), Vector2i(7, 6)]:
+		b.board.set_terrain(q, "shallow")
+	var wet := EnemyAI.score_spell(b, pl, sp, f1.pos)
+	if wet <= dry + 0.5:
+		issue("AI should value lightning more against foes sharing a pool (%.2f vs %.2f)" % [wet, dry])
+	f2.team = 0
+	var friendly := EnemyAI.score_spell(b, pl, sp, f1.pos)
+	if friendly >= wet - 0.5:
+		issue("AI should value lightning less with an ally in the pool (%.2f vs %.2f)" % [friendly, wet])
+	# cold against a foe in water is worth more than on dry ground
+	var fr: Dictionary = DB.spells["frost_bolt"]
+	var f3 := dummy(b, Vector2i(9, 3), 1, 30)
+	var cold_dry := EnemyAI.score_spell(b, pl, fr, f3.pos)
+	b.board.set_terrain(f3.pos, "shallow")
+	if EnemyAI.score_spell(b, pl, fr, f3.pos) <= cold_dry + 0.5:
+		issue("AI should value cold against a foe standing in water")
+	# tile hazards: an enemy that can throw lightning makes water a bad place to stand; grass in the dry is bad against fire
+	b = _wx(ids)
+	pl = b.player
+	var mage := dummy(b, Vector2i(9, 5), 1, 30)
+	mage.spells = ["lightning_bolt", "fire_bolt"]
+	var th := EnemyAI._threat_types([mage])
+	b.board.set_terrain(Vector2i(4, 5), "shallow")
+	b.board.set_terrain(Vector2i(4, 6), "grass")
+	if EnemyAI._tile_hazard(b, pl, Vector2i(4, 5), th) < 0.9:
+		issue("Water should be hazardous with lightning about")
+	if EnemyAI._tile_hazard(b, pl, Vector2i(4, 6), th) < 0.5:
+		issue("Dry grass should be hazardous with fire about")
+	b.set_weather("rain", 4)
+	if EnemyAI._tile_hazard(b, pl, Vector2i(4, 6), th) > 0.0:
+		issue("Grass is not a fire hazard in the rain")
+	# a gale about to drive a fire onto a flammable tile
+	b.set_weather("gale", 4)
+	b.wind = Vector2i(1, 0)
+	b.spawn_object("fire", Vector2i(5, 6), 3)
+	b.board.set_terrain(Vector2i(6, 6), "grass")
+	if EnemyAI._tile_hazard(b, pl, Vector2i(6, 6), th) <= EnemyAI._tile_hazard(b, pl, Vector2i(4, 6), th) + 1.0:
+		issue("Downwind tiles should be flagged, upwind ones not")
+	# weather spells: a gale is worth more against a team of archers
+	b = _wx(ids)
+	pl = b.player
+	var archer := dummy(b, Vector2i(10, 5), 1, 30)
+	archer.ranged = [6, 2, 1]
+	if EnemyAI._wx_value(b, pl, "gale") <= 0.3:
+		issue("A gale should be valued against enemy shooters (%.2f)" % EnemyAI._wx_value(b, pl, "gale"))
+
+func test_weather_ai_turns() -> void:
+	# a real enemy turn: with lightning in hand it picks the pair standing in a pool over a lone dry target
+	var b := _wx(["lightning_bolt"])
+	b.player.pos = Vector2i(1, 1)
+	var mage := dummy(b, Vector2i(10, 5), 1, 30)
+	mage.spells = ["lightning_bolt"]
+	mage.casts_left = 1
+	mage.props["innate"] = true
+	var a := dummy(b, Vector2i(5, 3), 0, 20)
+	var c := dummy(b, Vector2i(5, 8), 0, 20)
+	var d := dummy(b, Vector2i(6, 3), 0, 20)
+	a.nm = "A"
+	for q in [a.pos, d.pos]:
+		b.board.set_terrain(q, "shallow")
+	var seen_hits := 0
+	var seed_ok := 0
+	for trial in 1:
+		mage.attacks_left = 1
+		mage.moves_left = 0
+		EnemyAI.take_turn(b, mage)
+	if c.hp < 20 and a.hp == 20 and d.hp == 20:
+		issue("Enemy mage should aim at the pooled pair, not the lone dry target (a %d d %d c %d)" % [a.hp, d.hp, c.hp])
+	if a.hp == 20 and d.hp == 20 and c.hp == 20:
+		issue("Enemy mage did not cast (a %d d %d c %d)" % [a.hp, d.hp, c.hp])
+	# a creature stepping toward a foe prefers the dry route when two tiles are equally close
+	b = _wx(["lightning_bolt"])
+	b.player.pos = Vector2i(1, 1)
+	var m2 := dummy(b, Vector2i(10, 5), 1, 30)
+	m2.spells = ["lightning_bolt"]
+	var tgt := dummy(b, Vector2i(5, 5), 0, 20)
+	var foe_mage := dummy(b, Vector2i(2, 9), 0, 20)
+	foe_mage.spells = ["lightning_bolt"]
+	m2.moves_left = 2
+	m2.move = 2
+	b.board.set_terrain(Vector2i(8, 5), "shallow")
+	var th := EnemyAI._threat_types([foe_mage, tgt])
+	if EnemyAI._tile_hazard(b, m2, Vector2i(8, 5), th) < 0.9:
+		issue("Setup: water should be hazardous to the walker")
+	EnemyAI._approach(b, m2, [tgt])
+	if m2.pos == Vector2i(8, 5):
+		issue("Walker should not stop in a pool when an equally close dry tile exists")

@@ -178,3 +178,14 @@ Survive retune (2026-12-04, from playtest feedback that early survive missions w
 
 ## Weather and ground interactions (Dec 2026)
 Rain, fog and gale now change fire and clouds; lightning arcs through standing water, cold freezes pools, fire melts ice, and dry lightning lights grass (see classification report, addendum 38). Seven new weather-reading spells. Mixed-battle bot win rate on the same 700 seeded battles: 74.7% before, 72.3% after (within noise; the rules hit both sides, and the bot does not yet exploit them on purpose).
+
+### Weather and ground: AI awareness and measurement (Dec 2026)
+Both sides now play the new rules (skill 2 and up, so the bot and every enemy):
+- Spell scoring adds the ground bonus: lightning against a foe in a pool counts the arc to everyone in it (and penalises arcing onto its own side), cold against a foe in water counts the freeze and root, fire against ice or snow counts the melt, lightning on dry flammable ground counts the ignition.
+- Weather-setting spells are valued by what the weather does to each side (shooters dislike fog and gale, fire casters dislike rain, lightning casters like it), instead of a flat 0.7. Weather-conditional spells already scored the branch for the current weather.
+- Movement: wizards (and any caster) and ordinary walkers treat water as hazardous when a foe still holds an unused lightning or cold spell, ice and snow when it holds fire, flammable ground when it holds fire (or lightning, in dry weather), and a flammable tile just downwind of a flame in a gale. Walkers use it as a tie-break between equally close tiles; wizards weigh it in tile choice.
+- Swamps now have pools of standing water as well as bog.
+
+Measured (n = 500 mixed battles each, wet and grassy regions only; same seeds):
+- Win rate: before the rules 81.0%, with the rules and aware AI 78.6% and 79.0%, with the rules and unaware AI 79.6% and 79.2%. All within noise, so awareness is balance-neutral, as expected when both sides get it.
+- How often the rules fire per battle in those regions: rain dousing flames about 2%, freezing pools about 3%, melting ice about 4%, current arcing through a pool under 0.5%, lightning igniting ground about 0.2%. Over all regions (1,400 battles, 81% clear sky) clouds drifted in about 0.5% and flames were doused by rain in about 0.4%. The rules are spice, not a new tier of difficulty.

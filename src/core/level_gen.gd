@@ -974,3 +974,11 @@ static func _place_fluid(b: Battle, env: Dictionary, start: Vector2i) -> void:
 						if bd.inb(q) and bd.terrain(q) == env.floor and rng.randf() < 0.5:
 							bd.set_terrain(q, "shallow")
 			p += Vector2i(rng.randi_range(-1, 1), rng.randi_range(-1, 1))
+	# a marsh has standing water between the bog: open pools that conduct lightning and freeze
+	if env.id == "swamp":
+		for i in range(rng.randi_range(1, 2)):
+			var q := Vector2i(rng.randi_range(4, bd.w - 4), rng.randi_range(1, bd.h - 2))
+			for j in range(rng.randi_range(3, 6)):
+				if bd.inb(q) and Board.cheb(q, start) > 3 and not bd.tdef(q).get("block", false):
+					bd.set_terrain(q, "shallow")
+				q += Vector2i(rng.randi_range(-1, 1), rng.randi_range(-1, 1))

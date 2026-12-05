@@ -17,6 +17,7 @@ const STATUS_VALUE := {
 ## The balance bot and the enemy side both use it; tests can set a team to 1 to compare.
 static var skill := {0: 2, 1: 3}
 static var dbg := false
+static var wx_aware := true      # weather and ground awareness (tests switch it off to measure what it is worth)
 
 const MORE_VALUE := {
 	"hesitant": 2.0, "aversion": 1.5, "forgetful": 2.0, "jostled": 1.0, "prone": 1.5, "gummed": 0.8, "conductive": 1.0,
@@ -376,12 +377,16 @@ static func _approach(b: Battle, e: Entity, hostiles: Array) -> void:
 	var cur_d: int = field.get(e.pos, 999)
 	var best := e.pos
 	var bd := cur_d
+	var threats := _threat_types(hostiles)
+	var bh := _tile_hazard(b, e, e.pos, threats)
 	for p in reach:
 		var d: int = field.get(p, 999)
+		var hz := _tile_hazard(b, e, p, threats) if d <= bd else 0.0
 		# never step onto a hostile; keep one tile away unless adjacent attack
-		if d < bd or (d == bd and p != e.pos and b.rng.randf() < 0.3):
+		if d < bd or (d == bd and p != e.pos and (hz < bh or (hz == bh and b.rng.randf() < 0.3))):
 			bd = d
 			best = p
+			bh = hz
 	if best != e.pos and bd < cur_d:
 		b.walk(e, b.board.path_from(prev, e.pos, best))
 
@@ -658,6 +663,7 @@ static func _wizard_step(b: Battle, e: Entity, hostiles: Array) -> void:
 		if h.alive and h.is_unit() and Board.cheb(h.pos, e.pos) <= 12:
 			near.append(h)
 			fields[h.uid] = _dist_field(b, h, [h.pos])
+	var threats := _threat_types(near)
 	var everyone: Array = []
 	for h in hostiles:
 		if h.alive and h.is_unit():
@@ -705,7 +711,7 @@ static func _wizard_step(b: Battle, e: Entity, hostiles: Array) -> void:
 		var nd := 99
 		for h in everyone:
 			nd = mini(nd, Board.cheb(p, h.pos))
-		var sc := -danger * 2.2 - absf(float(nd) - 4.0) * 0.35
+		var sc := -danger * 2.2 - absf(float(nd) - 4.0) * 0.35 - _tile_hazard(b, e, p, threats)
 		if aggr:
 			# out of spells, or the fight has stalled: go and finish it
 			sc = -danger * 0.3 - float(nd) * 0.8
@@ -809,6 +815,8 @@ static func _score_list(b: Battle, caster: Entity, fxl: Array, tiles: Array, tar
 						v = maxf(0.0, v - 1.0)
 					elif v2 and en.has_ab("vul:" + f.t):
 						v += 1.0
+					if v2 and wx_aware and v > 0.0:
+						v += _ground_bonus(b, caster, en, f)
 					if en.team == caster.team:
 						total -= v * 1.4
 					else:
@@ -1011,6 +1019,112 @@ static func _threat_at(b: Battle, caster: Entity, p: Vector2i) -> float:
 				th += _foe_power(u) * (1.0 if d <= 1 else (0.7 if d <= 3 else 0.3))
 	return th
 
+## ---------------------------------------------------------------- weather and ground
+static var _sp_types := {}
+
+## The damage types a spell can deal (looking inside weather and ground branches).
+static func _fx_types(fxl: Array, out: Dictionary) -> void:
+	for f in fxl:
+		if f.k == "dmg" or f.k == "drain":
+			out[str(f.t)] = true
+		elif f.k == "by_weather":
+			for k in ["rain", "fog", "gale", "default"]:
+				_fx_types(f.get(k, []), out)
+
+static func _spell_types(sid: String) -> Dictionary:
+	if not _sp_types.has(sid):
+		var out := {}
+		_fx_types(DB.spells[sid].get("fx", []), out)
+		_sp_types[sid] = out
+	return _sp_types[sid]
+
+## What damage types the creatures hostile to `e` may still throw at it (unused spells only).
+static func _threat_types(hostiles: Array) -> Dictionary:
+	var out := {}
+	for h in hostiles:
+		if not h.alive or not h.is_unit() or h.dormant or h.has_st("silenced"):
+			continue
+		for sid in h.spells:
+			if DB.spells.has(sid):
+				for t in _spell_types(sid):
+					out[t] = true
+	return out
+
+## Extra value (positive = good for the caster when it lands on a foe) of a damage effect because of the ground the target stands on:
+## lightning arcing through a pool, cold freezing it, fire melting ice, lightning lighting dry ground.
+static func _ground_bonus(b: Battle, caster: Entity, en: Entity, f: Dictionary) -> float:
+	if not en.is_unit() or en.flies():
+		return 0.0
+	var td := b.board.tdef(en.pos)
+	var mat := str(td.get("mat", ""))
+	var t := str(f.t)
+	var bonus := 0.0
+	if t == "elec" and mat == "water":
+		for u in b.water_pool_units(en.pos, en):
+			bonus += 0.8 if u.team != caster.team else -1.2
+	elif t == "cold" and mat == "water":
+		bonus += 1.6
+	elif t == "fire" and (mat == "ice" or mat == "snow"):
+		bonus += 0.6
+	elif t == "elec" and int(f.n) >= 2 and td.get("flam", false) and not td.get("block", false) and b.weather != "rain" and not en.has_st("soaked"):
+		bonus += 1.4
+	return bonus
+
+## How good a weather is for the caster's side (clear = 0): shooters hate fog and gale, fire hates rain, lightning loves it.
+static func _wx_value(b: Battle, caster: Entity, w: String) -> float:
+	var mine := 0.0
+	var theirs := 0.0
+	for u in b.board.units():
+		if not u.alive or not u.is_unit() or u.dormant:
+			continue
+		var shoot := 1.0 if (u.ranged.size() >= 3 and int(u.ranged[0]) >= 3) else 0.0
+		var fire := 0.0
+		var elec := 0.0
+		for sid in u.spells:
+			if DB.spells.has(sid):
+				var ty := _spell_types(sid)
+				fire += 1.0 if ty.has("fire") else 0.0
+				elec += 1.0 if ty.has("elec") else 0.0
+		var v := 0.0
+		match w:
+			"fog":
+				v = -0.6 * shoot - 0.2 * minf(fire, 2.0)
+			"gale":
+				v = -0.7 * shoot
+			"rain":
+				v = 0.45 * minf(elec, 2.0) - 0.5 * minf(fire, 2.0)
+		if u.team == caster.team:
+			mine += v
+		else:
+			theirs += v
+	return mine - theirs
+
+## How uncomfortable a tile is to stand on, given what the other side could throw at whoever stands there.
+static func _tile_hazard(b: Battle, e: Entity, p: Vector2i, threats: Dictionary) -> float:
+	if e.flies() or _v(e) < 2 or not wx_aware:
+		return 0.0
+	var td := b.board.tdef(p)
+	var mat := str(td.get("mat", ""))
+	var h := 0.0
+	if mat == "water":
+		if threats.has("elec"):
+			h += 1.0
+		if threats.has("cold"):
+			h += 0.6
+	if (mat == "ice" or mat == "snow") and threats.has("fire"):
+		h += 0.6
+	if td.get("flam", false) and not td.get("block", false) and b.weather != "rain":
+		if threats.has("fire"):
+			h += 0.8
+		elif threats.has("elec"):
+			h += 0.5
+	# a gale drives fire: a flammable tile just downwind of a flame is about to burn
+	if b.weather == "gale" and td.get("flam", false):
+		for o in b.board.objects_at(p - b.wind):
+			if o.odef().get("spread", false):
+				h += 1.6
+	return h
+
 static func _unused_spells(b: Battle, caster: Entity) -> int:
 	return caster.spells.size()        # spells leave the list when cast
 
@@ -1147,7 +1261,9 @@ static func _score_special(b: Battle, caster: Entity, f: Dictionary, hit: Array,
 				wl = f.default
 			return _score_list(b, caster, wl, tiles, target, sp) if not wl.is_empty() else 0.0
 		"set_weather":
-			return 0.7
+			if _v(caster) < 2 or not wx_aware:
+				return 0.7
+			return clampf(0.3 + _wx_value(b, caster, str(f.get("w", "clear"))) - _wx_value(b, caster, b.weather), -2.0, 3.5)
 		"contingent", "mimic":
 			return 1.4 * nd + (0.5 if b.round_no <= 4 else 0.0)
 		"cleanse", "strip":

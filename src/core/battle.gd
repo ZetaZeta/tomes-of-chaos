@@ -32,6 +32,7 @@ var tod: String = "day"        # time of day for this mission: day | night | und
 var tod_base: String = "day"
 var weather: String = "clear"       # clear | rain | fog | gale (set only by spells)
 var weather_timer: int = 0
+var wx_stats: Dictionary = {}   # how often the ground and weather rules fired (for balance measurement)
 var wind: Vector2i = Vector2i(1, 0)   # which way a gale blows (clouds drift and fire races that way)
 var weather_base: String = "clear"   # the mission's own weather; spell-made weather returns to it
 var tod_timer: int = 0         # rounds until a temporary change reverts (0 = none pending)
@@ -3013,6 +3014,7 @@ func round_end() -> void:
 			var dl := 1
 			if d.get("spread", false) and weather == "rain":
 				dl = 2          # rain beats the flames down
+				_wxs("rain_douse")
 			elif GAS_OBJS.has(o.def_id) and weather == "fog" and round_no % 2 == 1:
 				dl = 0          # fog lets clouds linger
 			elif GAS_OBJS.has(o.def_id) and weather == "gale":
@@ -3232,6 +3234,9 @@ func _fire_spread_p(dd: Vector2i) -> float:
 
 const GAS_OBJS := ["fog", "clinging_fog", "darkness", "poison_cloud", "sleep_cloud", "confusion_cloud", "stink_cloud", "storm_cloud", "healing_mist", "explosive_gas"]
 
+func _wxs(k: String) -> void:
+	wx_stats[k] = int(wx_stats.get(k, 0)) + 1
+
 func _drift_cloud(o: Entity) -> void:
 	if not o.alive or o.odef().has("roam"):
 		return
@@ -3239,9 +3244,34 @@ func _drift_cloud(o: Entity) -> void:
 	if not board.inb(q) or board.tdef(q).get("block", false) or board.blocking_object_at(q) != null:
 		return
 	o.pos = q
+	_wxs("drift")
 	ev("move", {"id": o.uid, "to": q})
 
 const _WATER_DIRS := [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]
+
+## Every other walking creature standing in the same pool as p (water tiles joined edge to edge, up to 4 steps away).
+func water_pool_units(p: Vector2i, skip: Entity = null) -> Array:
+	var hit: Array = []
+	if str(board.tdef(p).get("mat", "")) != "water":
+		return hit
+	var seen := {p: true}
+	var queue: Array = [p]
+	var depth := {p: 0}
+	while not queue.is_empty():
+		var c: Vector2i = queue.pop_front()
+		if int(depth[c]) >= 4:
+			continue
+		for dd in _WATER_DIRS:
+			var q: Vector2i = c + dd
+			if seen.has(q) or not board.inb(q) or str(board.tdef(q).get("mat", "")) != "water":
+				continue
+			seen[q] = true
+			depth[q] = int(depth[c]) + 1
+			queue.append(q)
+			var u := board.unit_at(q)
+			if u != null and u.alive and u != skip and not u.flies():
+				hit.append(u)
+	return hit
 
 ## The ground answers certain kinds of damage: lightning runs through standing water and lights dry grass, cold freezes the pool
 ## a creature stands in, fire melts ice and snow underfoot (and leaves the creature soaked).
@@ -3252,38 +3282,25 @@ func _ground_reactions(src: Entity, tgt: Entity, dt: String, d: int, opts: Dicti
 	var td := board.tdef(p)
 	var mat: String = str(td.get("mat", ""))
 	if dt == "elec" and mat == "water":
-		var seen := {p: true}
-		var queue: Array = [p]
-		var hit: Array = []
-		var depth := {p: 0}
-		while not queue.is_empty():
-			var c: Vector2i = queue.pop_front()
-			if int(depth[c]) >= 4:
-				continue
-			for dd in _WATER_DIRS:
-				var q: Vector2i = c + dd
-				if seen.has(q) or not board.inb(q) or str(board.tdef(q).get("mat", "")) != "water":
-					continue
-				seen[q] = true
-				depth[q] = int(depth[c]) + 1
-				queue.append(q)
-				var u := board.unit_at(q)
-				if u != null and u.alive and u != tgt and not u.flies():
-					hit.append(u)
+		var hit := water_pool_units(p, tgt)
 		if not hit.is_empty():
 			msg("The current runs through the water!")
+			_wxs("arc")
 			for u in hit:
 				deal_damage(src, u, 1, "elec", {"arc": true})
 	elif dt == "cold" and mat == "water" and tgt.alive:
 		set_terrain_ev(p, "ice")
 		apply_status(tgt, "rooted", 1, 1, src)
 		msg("The water freezes around %s!" % tgt.nm)
+		_wxs("freeze")
 	elif dt == "fire" and (mat == "ice" or mat == "snow") and tgt.alive:
 		set_terrain_ev(p, "shallow")
 		apply_status(tgt, "soaked", 2, 1, src)
 		msg("The %s melts under %s!" % ["ice" if mat == "ice" else "snow", tgt.nm])
+		_wxs("melt")
 	elif dt == "elec" and d >= 2 and td.get("flam", false) and not td.get("block", false) and weather != "rain" and not tgt.has_st("soaked"):
 		msg("The lightning sets the ground alight!")
+		_wxs("ignite")
 		ignite_tile(p)
 
 func _cleanup() -> void:

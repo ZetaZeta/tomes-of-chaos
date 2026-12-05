@@ -3494,3 +3494,5 @@ New rules (all symmetric, they hit whoever is standing there):
 - **Gale:** a wind direction is shown on the weather label (e.g. "Gale →"). Gas and clouds are torn apart twice as fast and drift one tile downwind each round; fire spreads downwind at 75%, upwind at 8%.
 
 New spells: Hoarfrost (L2 cryomancy), Wind Shear (L2 storm), Dry Lightning (L3 storm), Rain Dance (L3 nature), Drought (L3 pyromancy), Flash Flood (L4 nature), Eye of the Storm (L4 storm). Each changes with the weather, and the spell text now lists every branch (rain / fog / gale / otherwise) instead of just "depends on the weather".
+
+Addendum 38b: the AI plays these rules too (ground bonus in spell scoring, weather value for weather spells, tile hazards for casters and walkers), and swamps gain standing-water pools. Measured in docs/BALANCE.md.

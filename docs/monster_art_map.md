@@ -55,7 +55,7 @@ Generated from `tools/crawl_map.py`. "Note" marks the matches I am least happy w
 | scorpion | Giant Scorpion | scorpion |  |
 | fire_beetle | Fire Beetle | bombardier_beetle |  |
 | stirge | Stirge | vampire_mosquito |  |
-| bandit | Bandit | kobold_brigand |  |
+| bandit | Bandit | human2 |  |
 | bog_lurker | Bog Lurker | bog_body |  |
 | mud_golem | Mud Golem | flesh_golem |  |
 | gelatinous_blob | Gooey Blob | acid_blob |  |
@@ -270,7 +270,7 @@ Generated from `tools/crawl_map.py`. "Note" marks the matches I am least happy w
 | pox_ghoul | Pox Ghoul | ghoul |  |
 | mana_leech | Mana Leech | tyrant_leech |  |
 | spell_wraith | Spell Wraith | shadow_wraith |  |
-| restless_zombie | Restless Zombie | zombie_goblin |  |
+| restless_zombie | Restless Zombie | zombie_elf |  |
 | hungering_ghoul | Hungering Ghoul | necrophage |  |
 | bloated_corpse | Bloated Corpse | bloated_husk |  |
 | bombardier_beetle | Bombardier Beetle | bombardier_beetle |  |

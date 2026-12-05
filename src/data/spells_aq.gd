@@ -7,8 +7,8 @@ static func list() -> Array:
 	var L: Array = []
 	L.append(SB.buff("aura_sanctity", "Aura of Sanctity", "divine", 4, [Fx.self_st("aura_sanctity", 8, 1)],
 		"Allies within 3 tiles are blessed (immune to mind-affecting magic) and warded (elemental damage -1) for as long as they stay near you. Lasts eight turns."))
-	L.append(SB.buff("aura_vigor", "Aura of Vigor", "nature", 3, [Fx.self_st("aura_vigor", 8, 1)],
-		"Allies within 3 tiles regenerate while they stay near you. Lasts eight turns."))
+	L.append(SB.buff("aura_vigor", "Aura of Vigor", "nature", 4, [Fx.self_st("aura_vigor", 8, 1)],
+		"Allies within 2 tiles are empowered (their attacks do +1 damage) while they stay near you. Lasts eight turns."))
 	L.append(SB.buff("aura_dread", "Aura of Dread", "necromancy", 4, [Fx.self_st("aura_dread", 8, 1)],
 		"Foes within 3 tiles are weakened (their attacks do 1 less) while they stay near you. Lasts eight turns."))
 	L.append(SB.buff("aura_lethargy", "Aura of Lethargy", "transmutation", 4, [Fx.self_st("aura_lethargy", 8, 1)],

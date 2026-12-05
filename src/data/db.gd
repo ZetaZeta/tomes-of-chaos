@@ -198,7 +198,7 @@ static var STATUS := {
 	"sympathy":  {"nm": "Sympathetic Mending", "col": Color("90e0b0"), "d": "Whenever an ally within 4 tiles is healed, it is healed for half as much too."},
 	"curse_mirror": {"nm": "Curse Mirror", "col": Color("e0e0ff"), "d": "Each charge: a harmful effect from a foe is thrown back at its source."},
 	"aura_sanctity": {"nm": "Aura of Sanctity", "col": Color("d0c080"), "aura": {"r": 3, "ally": [["blessed", 1], ["warded", 1]]}, "d": "Allies within 3 tiles are blessed (immune to mind-affecting magic) and warded (elemental damage -1) for as long as they stay near you."},
-	"aura_vigor": {"nm": "Aura of Vigor", "col": Color("d0c080"), "aura": {"r": 3, "ally": [["regen", 1]]}, "d": "Allies within 3 tiles regenerate while they stay near you."},
+	"aura_vigor": {"nm": "Aura of Vigor", "col": Color("d0c080"), "aura": {"r": 2, "ally": [["empowered", 1]]}, "d": "Allies within 2 tiles do +1 damage while they stay near you."},
 	"aura_dread": {"nm": "Aura of Dread", "col": Color("d0c080"), "aura": {"r": 3, "foe": [["weakened", 1]]}, "d": "Foes within 3 tiles are weakened (their attacks do 1 less) while they stay near you."},
 	"aura_lethargy": {"nm": "Aura of Lethargy", "col": Color("d0c080"), "aura": {"r": 2, "foe": [["slowed", 1]]}, "d": "Foes within 2 tiles are slowed while they stay near you."},
 	"aura_clarity": {"nm": "Aura of Clarity", "col": Color("d0c080"), "aura": {"r": 4, "ally": [["sighted", 1], ["truesight", 1]]}, "d": "Allies within 4 tiles cannot be blinded and can target invisible creatures while they stay near you."},

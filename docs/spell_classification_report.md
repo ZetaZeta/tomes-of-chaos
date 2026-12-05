@@ -3475,3 +3475,8 @@ Pandemonium Gate is now an object-based spell: `Fx.obj("pande_gate", 5)` creates
 ### Addendum 35: radiant damage (wave 57)
 
 New damage type `radiant` (DB.DTYPES): full damage to everything, +1 against undead and fiends; celestials are immune. Converted Angel, Archon, Celestial Hound, Avatar of War and Gold Dragon breath from holy, plus Smite Evil, Divine Justice, Sunburst, Dawn's Call and Sunlit Strikes. Holy is kept for spells that are meant to be niche.
+
+
+### Addendum 37: Aura of Vigor vs Aura of Gentle Rain
+
+The two were near-identical (about 1 healing a round to allies within 3) and shared a book. Aura of Gentle Rain stays the healing aura. Aura of Vigor is now a level 4 offensive aura: allies within 2 tiles are empowered (+1 damage) while near you. It lands in a different book (Grand Codex of Greenwood). The Warchief monster, which carries this aura, now empowers its pack too.

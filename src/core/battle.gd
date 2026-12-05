@@ -2884,10 +2884,17 @@ func _reinforce_tick() -> void:
 		if ids.is_empty():
 			return
 		var cand: Array = []
+		var near: bool = reinf.get("near", false)
 		for y in range(board.h):
 			for x in range(board.w):
 				var p := Vector2i(x, y)
-				if x >= board.w - 5 and board.is_free(p) and board.unit_at(p) == null and Board.cheb(p, player.pos) >= 5:
+				if not board.is_free(p) or board.unit_at(p) != null:
+					continue
+				var pd := Board.cheb(p, player.pos)
+				if near:
+					if pd >= 4 and pd <= 7:
+						cand.append(p)     # a siege closes in from any side
+				elif x >= board.w - 5 and pd >= 5:
 					cand.append(p)
 		cand.shuffle()
 		if cand.size() < ids.size():

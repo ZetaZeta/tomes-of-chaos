@@ -21,6 +21,7 @@ func _init() -> void:
 		DB.monsters["warhost_footman"]["dmg"] = int(w[2])
 	LevelGen.force_reinf = str(args.get("reinf", ""))
 	LevelGen.force_elites = int(args.get("elites", "-1"))
+	LevelGen.force_growth = int(args.get("growth", "-1"))
 	EnemyAI.skill[0] = int(args.get("ai_p", "2"))
 	EnemyAI.skill[1] = int(args.get("ai_e", "3"))
 	var mode: String = args.get("mode", "probe")
@@ -399,7 +400,7 @@ func run_mix(n: int, seed_: int, need: Array = []) -> void:
 	rng.seed = seed_
 	var pools := _role_pools()
 	var bags := {}
-	var envs: Array = DB.envs.keys()
+	var envs: Array = DB.envs.keys() if str(args.get("envs", "")) == "" else str(args.get("envs")).split(",")
 	var objs: Array = str(args.get("objs", "slay_all,slay_wizard,retrieve,survive,hold,assassinate,escort")).split(",")
 	var archs: Array = ["summoner", "balanced", "blaster", "controller", "light_summons"]
 	var rows: Array = []

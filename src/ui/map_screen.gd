@@ -83,6 +83,11 @@ func _card(o: Dictionary) -> Control:
 	for m in mods:
 		if LevelGen.MOD_INFO.get(m, "") != "":
 			hints.append(LevelGen.MOD_INFO[m])
+	var gk := LevelGen.growth_kind(o.env, o.diff, o.seed)
+	if gk == "creeper":
+		hints.append("Overgrowth: vines creep across the clearing.")
+	elif gk == "bog_cap":
+		hints.append("Overgrowth: poisonous mushrooms spread through the marsh.")
 	var n_el := LevelGen.elite_count(o.diff, o.seed)
 	if n_el == 1:
 		hints.append("An elite guards this place.")

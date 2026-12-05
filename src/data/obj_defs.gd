@@ -175,6 +175,12 @@ static func register() -> void:
 	o("creeping_ooze", "Creeping Ooze", "60c050", "pool", {"hp": 2, "life": 8, "spread_obj": {"chance": 0.5, "gen": 4, "cap": 14},
 		"on_enter": {"r": 0, "fx": [Fx.st("rooted", 2), Fx.dmg(1, "acid")]},
 		"tick": {"r": 0, "fx": [Fx.dmg(1, "acid"), Fx.st("rooted", 1)]}})
+	# level-modifier growths (forest and marsh): slow, steady pressure that hurts whoever lingers beside them
+	o("creeper", "Creeping Vines", "3f8a2a", "thorns", {"hp": 3, "bm": true, "flam": true, "life": 99,
+		"spread_obj": {"chance": 0.5, "gen": 9, "cap": 18}, "pulse": {"r": 1, "fx": [Fx.st("poisoned", 2)]}})
+	o("bog_cap", "Bog Mushroom", "8a6aa0", "mushroom", {"hp": 2, "bm": true, "life": 99,
+		"spread_obj": {"chance": 0.5, "gen": 9, "cap": 18}, "pulse": {"r": 1, "fx": [Fx.st("poisoned", 2)]},
+		"on_death": {"r": 1, "fx": [Fx.st("poisoned", 3)]}})
 	o("strangling_vines", "Strangling Vines", "3a8a30", "thorns", {"hp": 1, "flam": true, "life": 9, "spread_obj": {"chance": 0.45, "gen": 4, "cap": 14},
 		"on_enter": {"r": 0, "fx": [Fx.st("rooted", 2, 1, "foe")]},
 		"tick": {"r": 0, "fx": [Fx.dmg(1, "phys", "foe")]}})

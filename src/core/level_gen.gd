@@ -59,6 +59,23 @@ static func reinf_mode(objective: String, diff: float, p_seed: int) -> String:
 		return "endless"
 	return "none"
 
+static var force_growth := -1     # test hook: 1 forces the region growth on, 0 off
+
+## The creeping growth a forest or marsh level may carry ("" for none): a modifier rolled by difficulty.
+static func growth_kind(env_id: String, diff: float, p_seed: int) -> String:
+	if env_id != "forest" and env_id != "swamp":
+		return ""
+	var on: bool
+	if force_growth >= 0:
+		on = force_growth == 1
+	else:
+		var r := RandomNumberGenerator.new()
+		r.seed = p_seed ^ 0x61077
+		on = diff >= 1.5 and r.randf() < clampf((diff - 1.4) * 0.18, 0.0, 0.35)
+	if not on:
+		return ""
+	return "creeper" if env_id == "forest" else "bog_cap"
+
 static var force_elites := -1      # test hook: fixed elite count (-1 = by difficulty)
 
 ## How many elite monsters a mission holds: uncommon, more likely as difficulty rises. Deterministic from the offer so
@@ -390,7 +407,7 @@ static func generate(env_id: String, diff: float, objective: String, p_seed: int
 	if objective == "slay_wizard":
 		budget *= 0.7
 	if objective == "survive":
-		budget *= 0.55
+		budget = maxf(budget * 0.9, 3.0)
 	elif objective in ["hold", "assassinate", "escort"]:
 		budget *= 0.8
 	# waves and elites are paid for out of the level's budget, so they do not simply stack on top of it
@@ -398,6 +415,9 @@ static func generate(env_id: String, diff: float, objective: String, p_seed: int
 		budget *= 0.85
 	elif rmode == "endless":
 		budget *= 0.75
+	var growth := growth_kind(env_id, diff, p_seed)
+	if growth != "":
+		budget *= 0.9
 	var n_elite := elite_count(diff, p_seed)
 	budget = maxf(1.0, budget - 1.2 * float(n_elite))
 	if rmode != "none":
@@ -405,7 +425,11 @@ static func generate(env_id: String, diff: float, objective: String, p_seed: int
 		b.reinf = {"mode": rmode, "period": 4 if diff < 2.5 else 3, "arrive": 3, "waves_left": clampi(waves, 1, 3),
 			"budget": 0.8 + diff * 0.55, "pool": pool.duplicate(), "spots": [], "ids": []}
 		if objective == "survive":
+			# a siege: frequent, sizeable waves that land close enough to reach you before time runs out
 			b.reinf["arrive"] = 2
+			b.reinf["period"] = 2
+			b.reinf["budget"] = 2.6 + diff * 0.9
+			b.reinf["near"] = true
 	var guard_count := 0
 	var safety := 0
 	var pack_room := -1
@@ -443,6 +467,15 @@ static func generate(env_id: String, diff: float, objective: String, p_seed: int
 			e.aggro = pack_aggro
 		budget -= cost
 		guard_count += 1
+	# growth seeds, away from the start
+	if growth != "":
+		var seeds := 2 + int(diff / 2.0)
+		for i in range(seeds):
+			var gp := _pick(rng, free, taken, 5)
+			if gp == Vector2i(-1, -1):
+				break
+			taken[gp] = true
+			b.spawn_object(growth, gp, -2, -1, true)
 	# elites: the toughest regular monsters placed get a modifier
 	if n_elite > 0:
 		var regular: Array = []

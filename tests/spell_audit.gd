@@ -5609,6 +5609,25 @@ func test_wave56() -> void:
 				belts += 1
 	if belts == 0:
 		issue("Foundry levels should have conveyor belts")
+	# Overgrowth spreads and its spores poison whoever stands beside it
+	LevelGen.force_growth = 1
+	var b21 := LevelGen.generate("forest", 2.5, "slay_all", 33, {"nm": "T", "hp": 7, "spells": []})
+	LevelGen.force_growth = -1
+	var patches0 := 0
+	for ge2 in b21.board.ents:
+		if ge2.alive and ge2.kind == Entity.OBJECT and ge2.def_id == "creeper":
+			patches0 += 1
+	if patches0 < 2:
+		issue("Overgrowth should seed patches (%d)" % patches0)
+	for k in range(14):
+		b21.round_end()
+		b21.round_no += 1
+	var patches1 := 0
+	for ge3 in b21.board.ents:
+		if ge3.alive and ge3.kind == Entity.OBJECT and ge3.def_id == "creeper":
+			patches1 += 1
+	if patches1 <= patches0:
+		issue("Overgrowth should spread (%d -> %d)" % [patches0, patches1])
 	print("wave56 tests done")
 
 func test_wave55() -> void:

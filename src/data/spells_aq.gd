@@ -20,7 +20,7 @@ static func list() -> Array:
 	L.append(SB.buff("aura_withering", "Aura of Withering", "necromancy", 5, [Fx.self_st("aura_withering", 8, 1)],
 		"Foes within 2 tiles take 1 necrotic damage each round and cannot be healed. Lasts eight turns."))
 	L.append(SB.buff("aura_gentle_rain", "Aura of Gentle Rain", "nature", 3, [Fx.self_st("aura_gentle_rain", 8, 1)],
-		"At the end of every round you and every ally within 3 tiles are healed 1. Lasts eight turns."))
+		"The moment you cast it, and again at the end of every round, you and every ally within 3 tiles are healed 1. Lasts eight turns."))
 	L.append(SB.buff("aura_silence", "Aura of Silence", "abjuration", 5, [Fx.self_st("aura_silence", 8, 1)],
 		"Foes within 3 tiles cannot cast while they stay near you. Lasts eight turns."))
 	L.append(SB.buff("aura_haste", "Aura of Haste", "transmutation", 6, [Fx.self_st("aura_haste", 8, 1)],

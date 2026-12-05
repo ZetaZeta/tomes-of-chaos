@@ -3711,9 +3711,15 @@ func test_wave40() -> void:
 	if foe.has_st("slowed"):
 		issue("Slow should end when the foe leaves")
 	b.remove_status(pl, "aura_lethargy")
-	b.cast_spell(pl, "aura_gentle_rain", pl.pos)
 	ally.hp = 10
 	ally.pos = Vector2i(4, 4)
+	b.cast_spell(pl, "aura_gentle_rain", pl.pos)
+	if ally.hp != 11:
+		issue("Gentle rain should heal allies the moment it is cast (hp %d)" % ally.hp)
+	b.round_end()
+	if ally.hp != 12:
+		issue("Gentle rain round-end heal (hp %d)" % ally.hp)
+	ally.hp = 10
 	b.round_end()
 	if ally.hp != 11:
 		issue("Gentle rain heal (hp %d)" % ally.hp)

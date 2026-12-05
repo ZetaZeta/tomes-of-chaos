@@ -1320,6 +1320,11 @@ func apply_status(tgt: Entity, s: String, t: int, n: int = 1, src: Entity = null
 		return true
 	if DB.STATUS[s].has("aura") and not _aura_busy:
 		refresh_auras()
+	if DB.STATUS[s].has("aura") and int(DB.STATUS[s].aura.get("heal", 0)) > 0 and cur.t == 0:
+		# a healing aura pulses once the moment it is cast, then at the end of every round
+		for u in board.units().duplicate():
+			if u.alive and u.team == tgt.team and Board.cheb(u.pos, tgt.pos) <= int(DB.STATUS[s].aura.r):
+				heal(u, int(DB.STATUS[s].aura.heal))
 	if s == "charmed" and src != null and tgt.orig_team == -1:
 		tgt.orig_team = tgt.team
 		tgt.team = src.team

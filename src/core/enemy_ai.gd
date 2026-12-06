@@ -415,7 +415,7 @@ static func _approach(b: Battle, e: Entity, hostiles: Array) -> void:
 	if best != e.pos and bd < cur_d:
 		b.walk(e, b.board.path_from(prev, e.pos, best))
 
-static func _dist_field(b: Battle, e: Entity, goals: Array, risk: bool = false) -> Dictionary:
+static func _dist_field(b: Battle, e: Entity, goals: Array, risk: bool = false, solid: bool = false) -> Dictionary:
 	var dist := {}
 	var q: Array = []
 	for g in goals:
@@ -434,6 +434,10 @@ static func _dist_field(b: Battle, e: Entity, goals: Array, risk: bool = false) 
 					continue
 				if not b.board.terrain_walkable(e, n) or (not risk and b.board.is_dangerous(e, n)):
 					continue
+				if solid:
+					var occ: Entity = b.board.unit_at(n)
+					if occ != null and occ.alive and occ.team != e.team and not e.flies() and not e.phases():
+						continue    # a body in the way: they have to fight through it
 				dist[n] = dist[cur] + 1
 				q.append(n)
 	return dist
@@ -687,7 +691,7 @@ static func _wizard_step(b: Battle, e: Entity, hostiles: Array) -> void:
 	for h in hostiles:
 		if h.alive and h.is_unit() and Board.cheb(h.pos, e.pos) <= 12:
 			near.append(h)
-			fields[h.uid] = _dist_field(b, h, [h.pos])
+			fields[h.uid] = _dist_field(b, h, [h.pos], false, screen_aware)
 	var threats := _threat_types(near)
 	var everyone: Array = []
 	for h in hostiles:
@@ -1204,6 +1208,7 @@ static func _wx_value(b: Battle, caster: Entity, w: String) -> float:
 const REGION_OBJS := ["crumbling_floor", "rising_tide", "lair_vent", "rift_tear"]
 
 static var reinf_aware := true
+static var screen_aware := true    # the wizard counts its own summons and allies as a wall when judging how soon foes can reach it
 
 ## Marked reinforcement squares land a wave at the end of next round: the player's side keeps out of reach of the arrival point.
 static func _reinf_danger(b: Battle, e: Entity, p: Vector2i) -> float:

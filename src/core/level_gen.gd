@@ -672,8 +672,43 @@ static func generate(env_id: String, diff: float, objective: String, p_seed: int
 		for m in mods:
 			if MOD_INFO.get(m, "") != "" and m != "carrier":
 				b.msg(MOD_INFO[m])
+	if objective == "escort":
+		_clear_escort_route(b)
 	b.begin_player_phase()
 	return b
+
+## The pilgrim must be able to walk to the exit: objects dropped after the exit was chosen can seal it off, so clear the ones on the shortest terrain route.
+static func _clear_escort_route(b: Battle) -> void:
+	var v: Entity = b.vip_ent()
+	if v == null or b.exit_pos.x < 0:
+		return
+	if EnemyAI._dist_field(b, v, [b.exit_pos], true).has(v.pos):
+		return
+	# breadth-first over terrain alone, then remove the blocking objects along the way
+	var prev := {v.pos: v.pos}
+	var q: Array = [v.pos]
+	var head := 0
+	while head < q.size() and not prev.has(b.exit_pos):
+		var cur: Vector2i = q[head]
+		head += 1
+		for dy in range(-1, 2):
+			for dx in range(-1, 2):
+				var n := cur + Vector2i(dx, dy)
+				if (dx == 0 and dy == 0) or prev.has(n) or not b.board.inb(n):
+					continue
+				var td := b.board.tdef(n)
+				if td.get("block", false) or td.get("fall", false) or (td.get("deep", false) and not v.swims()):
+					continue
+				prev[n] = cur
+				q.append(n)
+	if not prev.has(b.exit_pos):
+		return
+	var p: Vector2i = b.exit_pos
+	while p != v.pos:
+		for o in b.board.objects_at(p).duplicate():
+			if o.alive and DB.objs[o.def_id].get("bm", false):
+				b.remove_entity(o, "cleared")
+		p = prev[p]
 
 static func _make_enemy_wizard(b: Battle, env: Dictionary, p: Vector2i, diff: float) -> void:
 	var rng := b.rng

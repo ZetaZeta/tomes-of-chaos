@@ -92,6 +92,7 @@ func _init() -> void:
 	test_locks_and_plugs()
 	test_belts()
 	test_regions()
+	test_escort_route()
 	test_book_missions()
 	print("\nAUDIT DONE: %d issues, %d warnings" % [issues, warns])
 	quit(1 if issues > 0 else 0)
@@ -6151,3 +6152,25 @@ func test_regions() -> void:
 	EnemyAI.wx_aware = prev
 	if hn <= hf:
 		issue("The AI should avoid ground beside a stirring vent (%f vs %f)" % [hn, hf])
+
+func test_escort_route() -> void:
+	var cut := 0
+	for env in DB.envs.keys():
+		for sd in range(1, 9):
+			var b := LevelGen.generate(env, 2.5, "escort", sd * 7 + 3, {"nm": "T", "hp": 7, "spells": []})
+			var v := b.vip_ent()
+			if v != null and not EnemyAI._dist_field(b, v, [b.exit_pos], true).has(v.pos):
+				cut += 1
+	if cut > 0:
+		issue("The pilgrim should always have a route to the exit (%d levels cut off)" % cut)
+	# arriving on the exit ends the mission at once
+	var b2 := arena(["magic_missile"])
+	b2.objective = {"type": "escort"}
+	var vv := b2.spawn_creature("escort_pilgrim", Vector2i(5, 5), Battle.PLAYER, -1, true)
+	b2.vip_uid = vv.uid
+	b2.exit_pos = Vector2i(6, 5)
+	b2.enter_tile(vv, Vector2i(6, 5))
+	vv.pos = Vector2i(6, 5)
+	b2.enter_tile(vv, Vector2i(6, 5))
+	if b2.result != "win":
+		issue("The pilgrim reaching the exit should win the mission (result '%s')" % b2.result)

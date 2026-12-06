@@ -1722,6 +1722,9 @@ func enter_tile(e: Entity, p: Vector2i, from_spawn: bool = false) -> bool:
 		return true
 	if e == player and book_taken and has_mod("escape"):
 		_check_goal()
+	if e.uid == vip_uid and objective.get("type") == "escort" and p == exit_pos and result == "":
+		msg("The pilgrim reaches the exit!")
+		win()
 	for o in board.objects_at(p):
 		if not o.alive:
 			continue

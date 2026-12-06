@@ -272,6 +272,8 @@ static func _vip_step(b: Battle, e: Entity) -> void:
 	if Board.cheb(e.pos, b.player.pos) > 5:
 		return
 	var field := _dist_field(b, e, [b.exit_pos])
+	if not field.has(e.pos):
+		field = _dist_field(b, e, [b.exit_pos], true)    # no safe road: take the risky one rather than stand still
 	var prev := {}
 	var reach := b.board.reach(e, e.moves_left, prev, true)
 	var foes := _hostiles(b, e)
@@ -808,7 +810,7 @@ static func score_spell(b: Battle, caster: Entity, sp: Dictionary, target: Vecto
 			total += _mission_bonus(b, caster, sp, tiles)
 	return total
 
-static var mission_aware := true  # the player's side values stalling, guarding and holding by mission (tests switch it off)
+static var mission_aware := false # the player's side values stalling, guarding and holding by mission (tests switch it off)
 const STALL_ST := ["slowed", "rooted", "stunned", "frozen", "petrified", "asleep", "feared", "confused", "charmed", "blind", "deferred", "lured", "entangled", "held"]
 const GUARD_ST := ["shielded", "mirror", "stoneskin", "warded", "regen", "blessed", "deathward", "fireshield", "invisible", "hasted"]
 

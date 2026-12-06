@@ -255,8 +255,12 @@ func play(env: String, diff: float, obj: String, bseed: int, load_: Array) -> Di
 		for u in b.board.units_of(Battle.PLAYER):
 			EnemyAI.take_turn(b, u)
 		EnemyAI.dbg = false
-		print("STALL reach=", rc, " move=", b.player.move, " st=", b.player.status.keys(), " allies=", b.board.units_of(Battle.PLAYER).size(), " rd=", b.round_no, " ", obj, " player ", b.player.pos, " hp ", b.player.hp, " spells ", b.player.spells.size(), " foes ", names, " book ", b.book_taken)
-	return {"win": b.result == "win", "hp": float(maxi(b.player.hp, 0)) / float(maxi(b.player.max_hp, 1)), "rounds": b.round_no, "cast": b.used_spells.size(), "res": b.result, "reinf": b.objective.get("reinf", "none"), "wx": b.wx_stats, "wxw": b.weather_base}
+		var rowt := ""
+		for xx in range(b.board.w):
+			rowt += b.board.terrain(Vector2i(xx, 5)).substr(0, 4) + ","
+		print("ROW ", env, " ", rowt)
+		print("STALL env=", env, " vfield=", (EnemyAI._dist_field(b, b.vip_ent(), [b.exit_pos]).get(b.vip_ent().pos, -1) if b.vip_ent() != null else -2), " vip=", (b.vip_ent().pos if b.vip_ent() != null else Vector2i(-9,-9)), " exit=", b.exit_pos, " reach=", rc, " move=", b.player.move, " st=", b.player.status.keys(), " allies=", b.board.units_of(Battle.PLAYER).size(), " rd=", b.round_no, " ", obj, " player ", b.player.pos, " hp ", b.player.hp, " spells ", b.player.spells.size(), " foes ", names, " book ", b.book_taken)
+	return {"win": b.result == "win", "hp": float(maxi(b.player.hp, 0)) / float(maxi(b.player.max_hp, 1)), "rounds": b.round_no, "cast": b.used_spells.size(), "res": b.result, "reinf": b.objective.get("reinf", "none"), "wx": b.wx_stats, "wxw": b.weather_base, "vip": (b.vip_ent() != null and b.vip_ent().alive), "pla": b.player.alive, "vd": (Board.cheb(b.vip_ent().pos, b.exit_pos) if b.vip_ent() != null else -1)}
 
 func run_paired(force: Array, m: int, seed_: int, per: int) -> void:
 	var rng := RandomNumberGenerator.new()
@@ -442,7 +446,7 @@ func run_mix(n: int, seed_: int, need: Array = []) -> void:
 		if args.has("trace"):
 			print("BATTLE ", i, " ", env, " ", diff, " ", obj, " ", bseed)
 		var r := play(env, diff, obj, bseed, d.load)
-		rows.append({"arch": arch, "win": r.win, "hp": r.hp, "rounds": r.rounds, "cast": r.cast, "res": r.res, "diff": diff, "obj": obj, "reinf": r.get("reinf", "none"), "load": d.load, "wx": r.get("wx", {}), "wxw": r.get("wxw", "")})
+		rows.append({"arch": arch, "win": r.win, "hp": r.hp, "rounds": r.rounds, "cast": r.cast, "res": r.res, "diff": diff, "obj": obj, "reinf": r.get("reinf", "none"), "load": d.load, "vip": r.get("vip"), "pla": r.get("pla"), "vd": r.get("vd"), "wx": r.get("wx", {}), "wxw": r.get("wxw", "")})
 	var f := FileAccess.open("/home/claude/work/out/balance_mix_%s_%d.json" % [args.get("tag", "x"), seed_], FileAccess.WRITE)
 	f.store_string(JSON.stringify(rows))
 	print("MIXED ", rows.size())

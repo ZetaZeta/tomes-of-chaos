@@ -288,6 +288,11 @@ static func _vip_step(b: Battle, e: Entity) -> void:
 					sc -= 4.0
 				elif d <= 2:
 					sc -= 1.5
+				# a sleeping guard wakes when the pilgrim wanders into its watch: let the wizard deal with it first
+				if h.dormant and d <= int(h.aggro) + 1:
+					sc -= 3.0
+				elif not h.dormant and d <= 4:
+					sc -= 0.8
 		if p == e.pos:
 			sc += 0.2
 		if sc > best_s:

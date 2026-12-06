@@ -717,6 +717,8 @@ static func _wizard_step(b: Battle, e: Entity, hostiles: Array) -> void:
 						if t2.alive and t2.uid == b.target_uid:
 							goal = t2.pos
 	var aggr: bool = e.spells.is_empty() or b.round_no >= 6
+	if e == b.player and b.objective.get("type") == "survive" and survive_kite:
+		aggr = false    # the clock is the win condition: never charge in, keep away and keep casting
 	var gfield := {}
 	if goal.x >= 0:
 		gfield = _dist_field(b, e, [goal], b.round_no >= 12)
@@ -815,6 +817,7 @@ static func score_spell(b: Battle, caster: Entity, sp: Dictionary, target: Vecto
 			total += _mission_bonus(b, caster, sp, tiles)
 	return total
 
+static var survive_kite := true
 static var mission_aware := false # the player's side values stalling, guarding and holding by mission (tests switch it off)
 const STALL_ST := ["slowed", "rooted", "stunned", "frozen", "petrified", "asleep", "feared", "confused", "charmed", "blind", "deferred", "lured", "entangled", "held"]
 const GUARD_ST := ["shielded", "mirror", "stoneskin", "warded", "regen", "blessed", "deathward", "fireshield", "invisible", "hasted"]

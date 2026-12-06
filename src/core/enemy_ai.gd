@@ -1203,7 +1203,24 @@ static func _wx_value(b: Battle, caster: Entity, w: String) -> float:
 ## How uncomfortable a tile is to stand on, given what the other side could throw at whoever stands there.
 const REGION_OBJS := ["crumbling_floor", "rising_tide", "lair_vent", "rift_tear"]
 
+static var reinf_aware := true
+
+## Marked reinforcement squares land a wave at the end of next round: the player's side keeps out of reach of the arrival point.
+static func _reinf_danger(b: Battle, e: Entity, p: Vector2i) -> float:
+	if not reinf_aware or e.team != b.player.team or _v(e) < 2 or b.reinf.is_empty() or b.reinf.spots.is_empty():
+		return 0.0
+	var d := 99
+	for sp in b.reinf.spots:
+		d = mini(d, Board.cheb(p, sp))
+	return 1.6 if d <= 2 else (0.8 if d <= 4 else 0.0)
+
 static func _tile_hazard(b: Battle, e: Entity, p: Vector2i, threats: Dictionary) -> float:
+	var rd := _reinf_danger(b, e, p)
+	if rd > 0.0:
+		return rd + _tile_hazard_core(b, e, p, threats)
+	return _tile_hazard_core(b, e, p, threats)
+
+static func _tile_hazard_core(b: Battle, e: Entity, p: Vector2i, threats: Dictionary) -> float:
 	if e.flies() or _v(e) < 2 or not wx_aware:
 		return 0.0
 	var td := b.board.tdef(p)

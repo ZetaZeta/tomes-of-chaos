@@ -22,6 +22,7 @@ func _init() -> void:
 	LevelGen.force_reinf = str(args.get("reinf", ""))
 	EnemyAI.wx_aware = str(args.get("wxai", "1")) != "0"
 	EnemyAI.mount_aware = str(args.get("mountai", "1")) != "0"
+	EnemyAI.reinf_aware = str(args.get("reinfai", "1")) != "0"
 	EnemyAI.survive_kite = str(args.get("kite", "1")) != "0"
 	EnemyAI.mission_aware = str(args.get("missionai", "1")) != "0"
 	LevelGen.force_elites = int(args.get("elites", "-1"))

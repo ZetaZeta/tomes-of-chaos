@@ -40,6 +40,9 @@ func _init() -> void:
 		if args.get("need", "") != "":
 			need = JSON.parse_string(FileAccess.get_file_as_string(args.need))
 		run_mix(int(args.get("n", "500")), int(args.get("seed", "1")), need)
+	elif mode == "one":
+		var r1 := play(String(args.env), float(args.diff), String(args.obj), int(args.bseed), JSON.parse_string(String(args.load)))
+		print("ONE ", r1)
 	elif mode == "mixpaired":
 		run_mix_paired(String(args.get("force", "")).split(","), int(args.get("m", "40")), int(args.get("seed", "1")))
 	elif mode == "paired":
@@ -447,7 +450,7 @@ func run_mix(n: int, seed_: int, need: Array = []) -> void:
 		var obj: String = objs[rng.randi() % objs.size()]
 		var bseed := rng.randi()
 		if args.has("trace"):
-			print("BATTLE ", i, " ", env, " ", diff, " ", obj, " ", bseed)
+			print("BATTLE ", i, " ", env, " ", diff, " ", obj, " ", bseed, " ", JSON.stringify(d.load))
 		var r := play(env, diff, obj, bseed, d.load)
 		rows.append({"arch": arch, "win": r.win, "hp": r.hp, "rounds": r.rounds, "cast": r.cast, "res": r.res, "diff": diff, "obj": obj, "reinf": r.get("reinf", "none"), "load": d.load, "vip": r.get("vip"), "pla": r.get("pla"), "vd": r.get("vd"), "wx": r.get("wx", {}), "wxw": r.get("wxw", "")})
 	var f := FileAccess.open("/home/claude/work/out/balance_mix_%s_%d.json" % [args.get("tag", "x"), seed_], FileAccess.WRITE)

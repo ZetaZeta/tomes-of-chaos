@@ -73,7 +73,9 @@ static func take_turn(b: Battle, e: Entity) -> void:
 			return
 	if e.has_spellbook():
 		var was_mounted := not e.mount.is_empty()
-		while b.can_cast(e) and b.result == "" and e.alive:
+		var casts_now := 0
+		while b.can_cast(e) and b.result == "" and e.alive and casts_now < 12:
+			casts_now += 1
 			if not _try_cast(b, e):
 				break
 			if not was_mounted and e.kind == Entity.WIZARD:

@@ -1208,7 +1208,7 @@ static func _wx_value(b: Battle, caster: Entity, w: String) -> float:
 const REGION_OBJS := ["crumbling_floor", "rising_tide", "lair_vent", "rift_tear"]
 
 static var reinf_aware := true
-static var screen_aware := true    # the wizard counts its own summons and allies as a wall when judging how soon foes can reach it
+static var screen_aware := false   # the wizard counts its own summons and allies as a wall when judging how soon foes can reach it
 
 ## Marked reinforcement squares land a wave at the end of next round: the player's side keeps out of reach of the arrival point.
 static func _reinf_danger(b: Battle, e: Entity, p: Vector2i) -> float:

@@ -211,3 +211,6 @@ Measured (n = 500 mixed battles each, wet and grassy regions only; same seeds):
 - **Pilgrim caution:** keeps clear of sleeping guards (until round 12) and awake foes within 4. Escort, 260 battles, same seed: 73.5% before, 80.0% after the bug fixes, 82.7% with caution (pilgrim deaths 48, 44, then 27).
 - Not yet done: survive (62 to 67%, the wizard dies) and why hold is nearly unlosable (90 to 96%).
 - **Survive pass (260 battles, same seed):** 70.4% baseline; 71.2% with the wizard no longer charging in after round 6 (`kite=0` turns it off); 75.8% with the player's side also keeping clear of the marked reinforcement squares (`reinfai=0` turns it off). Median loss is still round 8, so the wizard still dies early in about a quarter of survive missions.
+
+## Full spell retest (Dec 2026)
+31,500 mixed-loadout battles, every level 1-5 spell in 80+ of them. Full table in `docs/spell_retest_2026-12.md`. Strongest: Vile Menagerie, Sentinel Stance, Unleash the Avalanche Giant, Wyrmling Brood, Clenched Fist (+13 to +15). Weakest: Shrapnel Blast, Growing Clay Servant, Phantasmal Archers, Unbind the Fiend, Plane Shift, Cloudburst (-13 to -15). Level-5 summons that were negative in the old run (Summon Archon, Gate, Summon Angel) are now positive. No per-mission niches are statistically clear. Not retuned; outlier tuning is next, on the user's cue.

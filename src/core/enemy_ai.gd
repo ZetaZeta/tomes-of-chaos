@@ -804,7 +804,78 @@ static func score_spell(b: Battle, caster: Entity, sp: Dictionary, target: Vecto
 	var total := _score_list(b, caster, sp.fx, tiles, target, sp)
 	if _v(caster) >= 2 and sp.get("lvl", 1) >= 1:
 		total += _timing_bonus(b, caster, sp)
+		if mission_aware and caster.team == b.player.team:
+			total += _mission_bonus(b, caster, sp, tiles)
 	return total
+
+static var mission_aware := true  # the player's side values stalling, guarding and holding by mission (tests switch it off)
+const STALL_ST := ["slowed", "rooted", "stunned", "frozen", "petrified", "asleep", "feared", "confused", "charmed", "blind", "deferred", "lured", "entangled", "held"]
+const GUARD_ST := ["shielded", "mirror", "stoneskin", "warded", "regen", "blessed", "deathward", "fireshield", "invisible", "hasted"]
+
+## What a spell is worth to the mission on top of its fight value.  Survive: stall the foes that are near the wizard and keep it healthy.
+## Escort: guard the pilgrim and stall or kill whoever is closing on it.  Hold: keep foes away from the circle.
+static func _mission_bonus(b: Battle, caster: Entity, sp: Dictionary, tiles: Array) -> float:
+	var ot: String = str(b.objective.get("type", ""))
+	if ot != "survive" and ot != "escort" and ot != "hold":
+		return 0.0
+	var goal: Vector2i = caster.pos
+	var vip: Entity = null
+	if ot == "escort":
+		vip = b.vip_ent()
+		if vip == null or not vip.alive:
+			return 0.0
+		goal = vip.pos
+	elif ot == "hold":
+		if b.hold_pos.x < 0:
+			return 0.0
+		goal = b.hold_pos
+	if ot == "survive" and b.round_no >= int(b.objective.get("turns", 99)) - 1:
+		return 0.0
+	var foes: Array = []
+	var guard: Array = []
+	for en in SpellEngine.ents_on(b, tiles, false):
+		if not en.alive or not en.is_unit():
+			continue
+		if en.team != caster.team:
+			foes.append(en)
+		elif en == vip or (ot == "survive" and en == caster):
+			guard.append(en)
+	var bonus := 0.0
+	var fxl: Array = sp.fx
+	for f in fxl:
+		match f.k:
+			"st":
+				var bad: bool = DB.STATUS[f.s].get("bad", false)
+				if bad and f.s in STALL_ST:
+					for en in foes:
+						if not en.has_st(f.s):
+							bonus += 0.7 * _near_goal(en, goal) * _control_scale(en)
+				elif not bad and f.s in GUARD_ST:
+					for en in guard:
+						if not en.has_st(f.s):
+							bonus += 1.0 * (1.5 if en == vip else 1.0)
+			"push", "tele", "yank":
+				for en in foes:
+					bonus += 0.6 * _near_goal(en, goal)
+			"heal":
+				for en in guard:
+					bonus += 0.4 * float(mini(int(f.n), en.max_hp - en.hp)) * (1.3 if en == vip else 1.0)
+			"dmg", "kill":
+				for en in foes:
+					bonus += 0.25 * _near_goal(en, goal) * (2.0 if (vip != null and Board.cheb(en.pos, goal) <= 2) else 1.0)
+			"obj", "terr", "shape":
+				# walls, doors and blockers: worth something when foes are bearing down on what we protect
+				var close := 0
+				for u in b.board.units():
+					if u.alive and u.is_unit() and u.team != caster.team and Board.cheb(u.pos, goal) <= 5:
+						close += 1
+				if close > 0 and Board.cheb(goal, tiles[0] if not tiles.is_empty() else goal) <= 6:
+					bonus += 0.4 * float(mini(close, 3))
+	return clampf(bonus, 0.0, 3.5)
+
+static func _near_goal(en: Entity, goal: Vector2i) -> float:
+	var d := Board.cheb(en.pos, goal)
+	return 1.0 if d <= 3 else (0.6 if d <= 6 else 0.2)
 
 static func _score_list(b: Battle, caster: Entity, fxl: Array, tiles: Array, target: Vector2i, sp: Dictionary) -> float:
 	var v2 := _v(caster) >= 2

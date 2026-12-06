@@ -203,3 +203,10 @@ Measured (n = 500 mixed battles each, wet and grassy regions only; same seeds):
 - **Region modifiers:** crumbling ruins (chasm), rising-tide temple (shallow water), unstable rift (periodic teleport and 1 damage), waking lair (lava). Rolled like overgrowth, 10% budget cost, symmetric. Sim on those four environments, 300 battles each: 75.0% wins without, 75.3% with.
 - **Lever and plug sim** (foundry, cavern, glacier, peak): 76% wins, longest battle 41 rounds, no hangs.
 - **Difficulty curve (900 mixed battles, all environments, seed 8301):** win rate by difficulty quartile is 90% / 81% / 70% / 62%, 76% overall. The earlier 64% / 43% / 32% bands came from a weaker bot, so the game is now easier at every band. Not retuned; deciding on enemy scaling is yours.
+
+## Mission AI check (Dec 2026)
+- Per-mission win rates before this pass (900 mixed battles): hold 96%, escort 76%, survive 71%, slay-all 75%, retrieve 60%, assassinate 67%.
+- **Mission-aware spell scoring** (bonus for stalling, guarding the pilgrim, holding the circle) made survive 5 points worse and escort/hold no better, so `EnemyAI.mission_aware` stays off (`missionai=1` in the sim turns it on).
+- **Escort bugs found and fixed:** the pilgrim reaching the exit never ended the mission unless something died afterwards; about 8% of escort levels had the exit sealed off by barrels, boulders or mushrooms (generation now clears the route); the pilgrim stood still when the only road crossed a hazard.
+- **Pilgrim caution:** keeps clear of sleeping guards (until round 12) and awake foes within 4. Escort, 260 battles, same seed: 73.5% before, 80.0% after the bug fixes, 82.7% with caution (pilgrim deaths 48, 44, then 27).
+- Not yet done: survive (62 to 67%, the wizard dies) and why hold is nearly unlosable (90 to 96%).

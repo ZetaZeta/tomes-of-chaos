@@ -214,3 +214,6 @@ Measured (n = 500 mixed battles each, wet and grassy regions only; same seeds):
 
 ## Full spell retest (Dec 2026)
 31,500 mixed-loadout battles, every level 1-5 spell in 80+ of them. Full table in `docs/spell_retest_2026-12.md`. Strongest: Vile Menagerie, Sentinel Stance, Unleash the Avalanche Giant, Wyrmling Brood, Clenched Fist (+13 to +15). Weakest: Shrapnel Blast, Growing Clay Servant, Phantasmal Archers, Unbind the Fiend, Plane Shift, Cloudburst (-13 to -15). Level-5 summons that were negative in the old run (Summon Archon, Gate, Summon Angel) are now positive. No per-mission niches are statistically clear. Not retuned; outlier tuning is next, on the user's cue.
+
+## Niche screening (Dec 2026)
+See `docs/spell_retest_2026-12.md`. Survive has real niches (durable summons and blockers up, pure damage down). Escort: area fire and Sacrifice hurt the pilgrim; the AI now penalizes harming the pilgrim fourfold and Sacrifice skips it (Sacrifice pilgrim deaths 37% to 16%; Firestorm unchanged at 21%). Hold (92% wins) is too easy to measure anything. Structure and storm niches show no spell-level signal.

@@ -1266,3 +1266,14 @@ Risen: Summon Archon (-9 to +10), Gate (-1 to +12), Summon Angel (-9 to +5), Con
 | Phantasmal Archers | 2 | 265 | -13.7 | 2.3 |
 | Growing Clay Servant | 4 | 330 | -14.2 | 2.2 |
 | Shrapnel Blast | 3 | 86 | -15.3 | 4.6 |
+
+## Niche screening (Dec 2026)
+Five extra passes of about 30,000 battles each (every level 1-5 spell in roughly 100 battles per niche), each spell's niche score compared with its overall score. Counts are spells more than 3 standard errors from their overall score (chance alone gives about 3).
+
+| Niche | Win rate | Spells beyond 3 sigma | Reading |
+|---|---|---|---|
+| Survive | 68.4% | 20 | Real. Durable summons, blockers and refuges do better (Shamblers, Phantom Brigade, Stance of the Patient Tree, Stone Golem, Iron Body, Magnificent Mansion, Stone Guardian, Force Cage, Banishment); pure damage and tempo do worse (Chromatic Blade, Woodland Prowler, Spectral Hound, Force Lash). |
+| Escort | 81.6% | 9 | Weak. Area fire and cloud spells are worse (Firestorm, Immolate, Cloudkill, Glyph of Fire): they kill the pilgrim. Agonizing Sacrifice used to sacrifice the pilgrim; fixed (pilgrim deaths 37% to 16%). Firestorm still kills it about 21% of the time. |
+| Hold | 92.4% | 22 | No information: the mission is nearly unlosable, so every score is pulled toward zero. Needs a difficulty fix before it can be used. |
+| Structure maps (foundry, cavern, glacier, peak) | 70.1% | 2 | Nothing. Knock, Breach, door and belt spells score near zero there; only some maps have locked doors or belts, so the signal is diluted. |
+| Storm (forced rain, fog or gale) | 77.5% | 5 | Nothing clear. Weather spells score about the same in a storm as overall (Call Rain +5 to -2, Raise Gale +5 to +2), so the weather mechanics do not yet change which spells are good. |

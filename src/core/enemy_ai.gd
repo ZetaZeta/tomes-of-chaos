@@ -923,7 +923,7 @@ static func _score_list(b: Battle, caster: Entity, fxl: Array, tiles: Array, tar
 					if v2 and wx_aware and v > 0.0:
 						v += _ground_bonus(b, caster, en, f)
 					if en.team == caster.team:
-						total -= v * 1.4
+						total -= v * (4.0 if en.props.get("vip", false) else 1.4)    # the pilgrim must not be hurt: losing it loses the mission
 					else:
 						total += v
 			"kill":
@@ -931,7 +931,7 @@ static func _score_list(b: Battle, caster: Entity, fxl: Array, tiles: Array, tar
 					if not en.is_unit() or en.has_ab("boss"):
 						continue
 					if en.team == caster.team:
-						total -= 8.0
+						total -= 30.0 if en.props.get("vip", false) else 8.0
 					else:
 						total += 5.0 + en.hp
 			"st":

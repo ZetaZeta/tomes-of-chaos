@@ -1409,7 +1409,7 @@ static func _apply_one(b: Battle, ctx: Dictionary, f: Dictionary, tiles: Array, 
 				var victim: Entity = null
 				var vd := 99
 				for u in b.board.units():
-					if u.alive and u.kind == Entity.CREATURE and u.team == caster.team and u != caster and not u.has_ab("construct"):
+					if u.alive and u.kind == Entity.CREATURE and u.team == caster.team and u != caster and not u.has_ab("construct") and not u.props.get("vip", false):
 						var dd2 := Board.cheb(u.pos, caster.pos)
 						if dd2 < vd:
 							victim = u

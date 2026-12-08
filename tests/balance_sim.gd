@@ -241,6 +241,14 @@ func run_sim(n: int, per: int, seed_: int) -> void:
 ## paired, so far steadier than the all-comers run).
 func play(env: String, diff: float, obj: String, bseed: int, load_: Array) -> Dictionary:
 	var b := LevelGen.generate(env, diff, obj, bseed, {"nm": "Bot", "hp": 7, "spells": load_.duplicate()})
+	if str(args.get("storm", "")) == "1":
+		# storm niche: the weather is always rain, fog or a gale (by seed), whatever the region would have rolled
+		var sw: String = ["rain", "fog", "gale"][absi(bseed) % 3]
+		b.weather = sw
+		b.weather_base = sw
+		b.board.sight_limit = 4 if sw == "fog" else b.board.sight_limit
+		if sw == "gale" and b.wind == Vector2i.ZERO:
+			b.wind = Vector2i(1, 0)
 	var guard := 0
 	while b.result == "" and guard < 40:
 		guard += 1
@@ -452,7 +460,7 @@ func run_mix(n: int, seed_: int, need: Array = []) -> void:
 		if args.has("trace"):
 			print("BATTLE ", i, " ", env, " ", diff, " ", obj, " ", bseed, " ", JSON.stringify(d.load))
 		var r := play(env, diff, obj, bseed, d.load)
-		rows.append({"arch": arch, "win": r.win, "hp": r.hp, "rounds": r.rounds, "cast": r.cast, "res": r.res, "diff": diff, "obj": obj, "reinf": r.get("reinf", "none"), "load": d.load, "vip": r.get("vip"), "pla": r.get("pla"), "vd": r.get("vd"), "wx": r.get("wx", {}), "wxw": r.get("wxw", "")})
+		rows.append({"arch": arch, "win": r.win, "hp": r.hp, "rounds": r.rounds, "cast": r.cast, "res": r.res, "diff": diff, "obj": obj, "env": env, "reinf": r.get("reinf", "none"), "load": d.load, "vip": r.get("vip"), "pla": r.get("pla"), "vd": r.get("vd"), "wx": r.get("wx", {}), "wxw": r.get("wxw", "")})
 	var f := FileAccess.open("/home/claude/work/out/balance_mix_%s_%d.json" % [args.get("tag", "x"), seed_], FileAccess.WRITE)
 	f.store_string(JSON.stringify(rows))
 	print("MIXED ", rows.size())

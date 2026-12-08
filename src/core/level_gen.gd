@@ -28,6 +28,11 @@ static func reinf_mode(objective: String, diff: float, p_seed: int) -> String:
 		return "endless"
 	if force_reinf != "" and not (force_reinf == "endless" and objective == "slay_all"):
 		return force_reinf
+	if objective == "hold" and force_reinf == "":
+		# a circle that nobody contests is no test: every hold mission gets waves, and the harder ones never stop coming
+		var rh := RandomNumberGenerator.new()
+		rh.seed = p_seed ^ 0x7e1af
+		return "endless" if rh.randf() < clampf((diff - 1.6) * 0.25, 0.0, 0.5) else "limited"
 	if diff < 1.8:
 		return "none"
 	var r := RandomNumberGenerator.new()

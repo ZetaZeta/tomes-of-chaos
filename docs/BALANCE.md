@@ -217,3 +217,6 @@ Measured (n = 500 mixed battles each, wet and grassy regions only; same seeds):
 
 ## Niche screening (Dec 2026)
 See `docs/spell_retest_2026-12.md`. Survive has real niches (durable summons and blockers up, pure damage down). Escort: area fire and Sacrifice hurt the pilgrim; the AI now penalizes harming the pilgrim fourfold and Sacrifice skips it (Sacrifice pilgrim deaths 37% to 16%; Firestorm unchanged at 21%). Hold (92% wins) is too easy to measure anything. Structure and storm niches show no spell-level signal.
+
+## Hold made harder (Dec 2026)
+With no reinforcements the bot won hold 95% of the time, and 84% of hold missions had none. Every hold mission now brings waves: limited by default, endless with chance (difficulty - 1.6) x 0.25, capped at 0.5. 700 battles: 92.4% to 85.6% (by difficulty 97%, 83%, 70%; limited 90%, endless 66%). The easy end is still near-certain; raising the endless chance at low difficulty would harden it further.

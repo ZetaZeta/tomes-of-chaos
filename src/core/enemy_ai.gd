@@ -826,6 +826,8 @@ static func _try_cast(b: Battle, e: Entity) -> bool:
 static func score_spell(b: Battle, caster: Entity, sp: Dictionary, target: Vector2i) -> float:
 	var tiles := SpellEngine.tiles_for(b, caster, sp, target)
 	var total := _score_list(b, caster, sp.fx, tiles, target, sp)
+	if caster.team == b.player.team and b.objective.get("type") == "escort":
+		total -= _pilgrim_peril(b, sp, tiles)
 	if _v(caster) >= 2 and sp.get("lvl", 1) >= 1:
 		total += _timing_bonus(b, caster, sp)
 		if mission_aware and caster.team == b.player.team:
@@ -834,6 +836,29 @@ static func score_spell(b: Battle, caster: Entity, sp: Dictionary, target: Vecto
 
 static var survive_stall := true    # survive missions: summons and blockers score extra
 static var survive_kite := true
+## Escort: a spell that burns or damages the square the pilgrim stands in is a disaster, and lingering flames next to it follow it round.
+static func _pilgrim_peril(b: Battle, sp: Dictionary, tiles: Array) -> float:
+	var vip: Entity = b.vip_ent()
+	if vip == null or not vip.alive:
+		return 0.0
+	var harm := false
+	var lingers := false
+	for f in sp.fx:
+		if f.k in ["dmg", "burn"] or (f.k == "st" and f.get("s", "") in ["burning", "poisoned", "bleeding"]):
+			harm = true
+		if f.k == "obj" and f.get("o", "") in ["fire", "flames", "lava", "acid", "poison_cloud", "gas", "stink", "bonfire"]:
+			harm = true
+			lingers = true
+	if not harm:
+		return 0.0
+	if vip.pos in tiles:
+		return 12.0
+	if lingers:
+		for t in tiles:
+			if Board.cheb(t, vip.pos) <= 2:
+				return 5.0
+	return 0.0
+
 static var mission_aware := false # the player's side values stalling, guarding and holding by mission (tests switch it off)
 const STALL_ST := ["slowed", "rooted", "stunned", "frozen", "petrified", "asleep", "feared", "confused", "charmed", "blind", "deferred", "lured", "entangled", "held"]
 const GUARD_ST := ["shielded", "mirror", "stoneskin", "warded", "regen", "blessed", "deathward", "fireshield", "invisible", "hasted"]

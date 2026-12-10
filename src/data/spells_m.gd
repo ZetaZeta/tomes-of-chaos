@@ -16,7 +16,7 @@ static func list() -> Array:
 	L.append(SB.buff("stormstep", "Stormstep", "storm", 4, [Fx.st("stormstep", 5)], "Each lightning spell you cast carries you to its target."))
 	L.append(SB.buff("ember_seal", "Ember Seal", "pyromancy", 4, [Fx.st("emberseal", 6)], "Stores every point of fire damage dealt, then releases half of it on all foes in sight."))
 	L.append(SB.burst("tempest_burst", "Tempest Burst", "storm", 4, 5, 2, [Fx.random([[Fx.dmg(2, "cold"), Fx.st("frozen", 2)], [Fx.dmg(2, "elec"), Fx.st("stunned", 2)]])], "Each creature in the area is struck by either frost or lightning, at random."))
-	L.append(SB.buff("sentinel_stance", "Sentinel Stance", "storm", 4, [Fx.st("sentinel", 5), Fx.self_st("rooted", 5), Fx.st("stoneskin", 5)], "Root yourself as a living turret: a lightning bolt strikes a foe each turn."))
+	L.append(SB.buff("sentinel_stance", "Sentinel Stance", "storm", 4, [Fx.st("sentinel", 4), Fx.self_st("rooted", 4), Fx.st("stoneskin", 4)], "Root yourself as a living turret: a lightning bolt strikes a foe each turn."))
 	L.append(SB.sp("wheel_of_fate", "Wheel of Fate", "necromancy", 6, "self", 8, "los", 8, [Fx.pick(Fx.kill("", 0, 2, "foe"), 1)], "Fate chooses one foe in sight, at random, and it dies.", {"los": true}))
 	L.append(SB.buff("nightmare_aura", "Nightmare Aura", "enchantment", 5, [Fx.st("nightmares", 5)], "Each turn every foe near you suffers 1 psychic damage that nothing resists."))
 	L.append(SB.sp("word_of_bones", "Word of Bones", "necromancy", 7, "self", 0, "all", 0, [Fx.word_undeath()], "Every undead creature doubles in strength; every other creature but you is halved."))

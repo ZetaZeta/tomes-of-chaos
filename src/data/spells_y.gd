@@ -18,7 +18,7 @@ static func list() -> Array:
 	L.append(SB.sp("phantom_of_doom", "Phantom of Doom", "illusion", 4, "free", 4, "single", 0,
 		[Fx.conc(6, true), Fx.obj("doom_phantom", 99)], "A phantom that exists only as dread hunts the nearest foe: one touch kills a living creature of 5 HP or less, and does 5 to the rest. It dissolves if you are hurt or disabled."))
 	L.append(SB.sp("phantasmal_archers", "Phantasmal Archers", "illusion", 2, "free", 4, "single", 0,
-		[Fx.conc(6), Fx.summon("phantom_archer", 2)], "Two bowmen of pure suggestion. They vanish the moment your attention does."))
+		[Fx.summon_x("phantom_archer", 2, false, 4)], "Two bowmen of pure suggestion. They fade after four turns."))
 	L.append(SB.buff("finding_the_center", "Finding the Center", "abjuration", 4, [Fx.st("centered", 8, 1)],
 		"Your unconscious mind holds on for you: for eight turns your concentration cannot be broken by damage or by casting other spells."))
 	# ---- backlash, reaving, absorption
@@ -37,6 +37,6 @@ static func list() -> Array:
 		"A curtain of shadow that blocks sight and that enemy creatures of 4 max HP or less cannot bring themselves to cross."))
 	L.append(SB.burst("the_slow_hour", "The Slow Hour", "transmutation", 3, 5, 2, [Fx.st("hasted", 4, 1, "ally"), Fx.max_hp(-2)],
 		"Allies in the area are hasted for four turns, but the sped-up years cost each of them 2 maximum HP."))
-	L.append(SB.sp("vile_menagerie", "Vile Menagerie", "conjuration", 3, "free", 5, "single", 0, [Fx.chimera(2, 8)],
-		"Give form to two nameless things. Each is built from chance: a random shape, speed, size, attack and one or two quirks. They last eight turns."))
+	L.append(SB.sp("vile_menagerie", "Vile Menagerie", "conjuration", 3, "free", 5, "single", 0, [Fx.chimera(2, 6)],
+		"Give form to two nameless things. Each is built from chance: a random shape, speed, size, attack and one or two quirks. They last six turns."))
 	return L

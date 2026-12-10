@@ -298,7 +298,7 @@ static func _fx_base(f: Dictionary) -> String:
 		"calcify": return "Your living allies in the area die and rise as skeletons with the same HP"
 		"tax": return "Deals a third of its current HP as holy damage, then a third of what is left as necrotic damage; you heal the total"
 		"devour": return "Eats an adjacent living ally, healing you for its HP"
-		"shrapnel": return "Detonates a wall: fire for neighbours, then %d shards of 1 damage at foes nearby" % f.n
+		"shrapnel": return "Detonates a wall: fire for neighbours, then %d shards of %d damage at foes nearby" % [f.n, int(f.get("d", 1))]
 		"unlife": return "Living creatures count as undead (holy hurts them), lose a quarter of their max HP and cannot heal"
 		"ally_strike": return "Each of your allies strikes a random foe %s%s%s" % [("in melee for its damage +1" if f.melee else "within %d squares for %d %s damage" % [f.rng, f.n, f.t]), (", stunning it for %d" % f.stun) if f.stun > 0 else "", ", healing by the damage dealt" if f.heal else ""]
 		"breach": return "Destroys walls and solid objects in the area"

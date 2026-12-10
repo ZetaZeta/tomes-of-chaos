@@ -2245,12 +2245,15 @@ func test_wave22() -> void:
 	if arch != 2:
 		issue("Archers: %d" % arch)
 	b.deal_damage(foe, pl, 1, "force", {"raw": true})
+	arch = 0
 	for u in b.board.units():
 		if u.def_id == "phantom_archer" and u.alive:
-			issue("Archer outlived the concentration")
+			arch += 1
+	if arch != 2:
+		issue("Archers should no longer need concentration (%d left)" % arch)
 	# --- Finding the Center
 	b.cast_spell(pl, "finding_the_center", pl.pos)
-	b.cast_spell(pl, "phantasmal_archers", Vector2i(4, 4))
+	b.cast_spell(pl, "blade_of_disjection", Vector2i(2, 7))
 	b.deal_damage(foe, pl, 1, "force", {"raw": true})
 	if not pl.has_st("concentrating"):
 		issue("Centred mind should hold through damage")

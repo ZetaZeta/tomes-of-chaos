@@ -56,7 +56,7 @@ static func list() -> Array:
 		"An undead, fiend, elemental, spirit or construct is flung to a random spot on the field."))
 	L.append(SB.bolt("grind_to_a_halt", "Grind to a Halt", "earth", 2, 5, [Fx.only(Fx.st("stunned", 2), "construct"), Fx.only(Fx.st("rooted", 3), "construct")],
 		"The joints and gears of a construct seize for two turns."))
-	L.append(SB.bolt("carcinization", "Carcinization", "transmutation", 3, 5, [Fx.shape("giant_crab", 5)],
+	L.append(SB.bolt("carcinization", "Carcinization", "transmutation", 3, 5, [Fx.shape("crab_form", 5)],
 		"The target becomes a giant crab for five turns."))
 	L.append(SB.ally("ant_form", "Ant Form", "transmutation", 3, 5, [Fx.shape("giant_ant", 6)],
 		"An ally becomes a giant ant for six turns."))

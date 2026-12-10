@@ -683,8 +683,71 @@ static func generate(env_id: String, diff: float, objective: String, p_seed: int
 				b.msg(MOD_INFO[m])
 	if objective == "escort":
 		_clear_escort_route(b)
+	_ensure_paths(b, env)
 	b.begin_player_phase()
 	return b
+
+## Everything the wizard has to reach must be reachable: the lever without crossing a locked door, every foe once the doors are open.
+## Blocking objects (pylons, rubble, walls of ice) on the route are cleared, and a chasm that cuts the level in two gets a bridge.
+static func _ensure_paths(b: Battle, env: Dictionary) -> void:
+	var start: Vector2i = b.player.pos
+	var lv: Vector2i = b.lever_pos()
+	var goals: Array = []
+	if lv.x >= 0:
+		goals.append([lv, false])
+	for e in b.board.units_of(Battle.ENEMY):
+		if e.alive and not e.has_ab("fly"):
+			goals.append([e.pos, true])
+	for g in goals:
+		var tgt: Vector2i = g[0]
+		var doors: bool = g[1]
+		if _route(b, start, tgt, doors, false, false).has(tgt):
+			continue
+		var prev := _route(b, start, tgt, doors, false, true)
+		if not prev.has(tgt):
+			prev = _route(b, start, tgt, doors, true, true)
+		if not prev.has(tgt):
+			continue
+		var p: Vector2i = tgt
+		while p != start:
+			for o in b.board.objects_at(p).duplicate():
+				if o.alive and DB.objs[o.def_id].get("bm", false):
+					b.remove_entity(o, "cleared")
+			if b.board.tdef(p).get("fall", false):
+				b.board.set_terrain(p, env.floor)
+			p = prev[p]
+
+## Breadth-first walk from `start`. Returns tile -> previous tile. Blocking objects stop the walk unless `ignore_objs`; chasms are crossed only if `bridge`.
+static func _route(b: Battle, start: Vector2i, goal: Vector2i, open_doors: bool, bridge: bool, ignore_objs: bool) -> Dictionary:
+	var prev := {start: start}
+	var q: Array = [start]
+	var head := 0
+	while head < q.size() and not prev.has(goal):
+		var cur: Vector2i = q[head]
+		head += 1
+		for dy in range(-1, 2):
+			for dx in range(-1, 2):
+				var n := cur + Vector2i(dx, dy)
+				if (dx == 0 and dy == 0) or prev.has(n) or not b.board.inb(n):
+					continue
+				var td := b.board.tdef(n)
+				var locked: bool = b.board.terrain(n) == "door_iron_locked"
+				if td.get("block", false) and not (locked and open_doors):
+					continue
+				if td.get("deep", false) or td.get("lava", false):
+					continue
+				if td.get("fall", false) and not bridge:
+					continue
+				if not ignore_objs:
+					var hit := false
+					for o in b.board.objects_at(n):
+						if o.alive and DB.objs[o.def_id].get("bm", false):
+							hit = true
+					if hit:
+						continue
+				prev[n] = cur
+				q.append(n)
+	return prev
 
 ## The pilgrim must be able to walk to the exit: objects dropped after the exit was chosen can seal it off, so clear the ones on the shortest terrain route.
 static func _clear_escort_route(b: Battle) -> void:
@@ -839,6 +902,7 @@ static func _lock_doors(b: Battle, env: Dictionary, start: Vector2i, taken: Dict
 	var pick: Vector2i = cands[b.rng.randi() % top]
 	bd.set_terrain(pick, "lever")
 	taken[pick] = true
+	b.msg("Iron doors here are locked. Step on the lever on your side of them and every one grinds open.")
 
 static func _walkable_terrain(bd: Board, p: Vector2i) -> bool:
 	var td := bd.tdef(p)

@@ -2791,11 +2791,11 @@ func end_player_phase() -> void:
 	# creatures that slipped their leash act on their own
 	for r in board.units_of(PLAYER):
 		if r.alive and r.kind == Entity.CREATURE and r.has_st("rampage"):
-			var grace: bool = r.props.get("fresh_rogue", false)
+			var grace: bool = int(r.props.get("fresh_rogue", 0)) > 0
 			var held: Dictionary = {}
 			if grace:
-				# a freshly loosed creature spends its first action on the wizard's foes, then turns on everyone
-				r.props.erase("fresh_rogue")
+				# a freshly loosed creature spends its first action(s) on the wizard's foes, then turns on everyone
+				r.props["fresh_rogue"] = int(r.props["fresh_rogue"]) - 1
 				held = r.status["rampage"]
 				r.status.erase("rampage")
 			start_turn(r)

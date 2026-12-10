@@ -19,5 +19,5 @@ static func list() -> Array:
 	L.append(SB.bolt("holy_scourge", "Holy Scourge", "divine", 2, 5, [Fx.dmg(1, "force"), Fx.st("stunned", 2), Fx.st("scourged", 3)], "A blinding lash stuns the target, and it burns everything beside it each turn."))
 	L.append(SB.bolt("death_chill", "Death Chill", "necromancy", 3, 5, [Fx.st("deathchill", 4)], "A creeping cold: if it kills, the corpse bursts in a frost that freezes its friends."))
 	L.append(SB.buff("scatter_field", "Scatter Field", "abjuration", 4, [Fx.st("scatter", 6)], "Each turn two foes near you are flung to random places on the board."))
-	L.append(SB.burst("shrapnel_blast", "Shrapnel Blast", "earth", 3, 7, 0, [Fx.shrapnel(4)], "Detonate a wall: neighbours burn and four shards fly at foes nearby.", {"los": false}))
+	L.append(SB.burst("shrapnel_blast", "Shrapnel Blast", "earth", 3, 7, 0, [Fx.shrapnel(4, 2)], "Detonate a wall: neighbours burn and four shards fly at foes nearby.", {"los": false}))
 	return L

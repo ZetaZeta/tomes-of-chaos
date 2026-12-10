@@ -31,7 +31,7 @@ static func list() -> Array:
 	L.append(SB.sp("interposing_hand", "Interposing Hand", "evocation", 4, "free", 5, "single", 0, [Fx.obj("interposing_hand")], "A huge hand of force blocks the way, shoving away foes beside it."))
 	L.append(SB.sp("forceful_hand", "Forceful Hand", "evocation", 4, "free", 5, "single", 0, [Fx.obj("forceful_hand")], "A hand of force seeks the nearest foe and shoves it three tiles, stunning it if it hits something."))
 	L.append(SB.sp("hunting_grasp", "Hunting Grasp", "evocation", 4, "free", 5, "single", 0, [Fx.obj("grasping_hand")], "A hand of force seizes the nearest foe, rooting it."))
-	L.append(SB.sp("clenched_fist", "Clenched Fist", "evocation", 5, "free", 5, "single", 0, [Fx.obj("clenched_fist")], "A fist of force that races at the nearest foe for 4 damage each time it hits."))
+	L.append(SB.sp("clenched_fist", "Clenched Fist", "evocation", 5, "free", 5, "single", 0, [Fx.obj("clenched_fist")], "A fist of force that races at the nearest foe for 3 damage each time it hits."))
 	L.append(SB.sp("relentless_hand", "Relentless Hand", "evocation", 5, "free", 5, "single", 0, [Fx.obj("crushing_hand")], "A hand of force crushes the nearest foe: 3 damage, stunned and rooted."))
 	# ---- refuges, time and control
 	L.append(SB.sp("rope_trick", "Rope Trick", "conjuration", 3, "self", 0, "burst", 1, [Fx.st("cocoon", 2, 1, "ally")], "You and the allies beside you vanish into a hidden space for two turns: untouchable, but unable to act."))

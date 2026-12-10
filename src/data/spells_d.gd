@@ -75,7 +75,7 @@ static func list() -> Array:
 	L.append(SB.sp("blink", "Blink", "spatial", 1, "free", 4, "single", 0, [Fx.blink()], "Teleport a short distance.", {"starter": true}))
 	L.append(SB.sp("dimension_door", "Dimension Door", "spatial", 3, "free", 9, "single", 0, [Fx.blink()], "Step to nearly any empty square."))
 	L.append(SB.bolt("teleport_other", "Teleport Other", "spatial", 3, 6, [Fx.tele()], "Send a creature to a random place."))
-	L.append(SB.bolt("plane_shift", "Plane Shift", "spatial", 4, 6, [Fx.tele(), Fx.st("stunned", 1)], "Sent away and disoriented."))
+	L.append(SB.bolt("plane_shift", "Plane Shift", "spatial", 4, 6, [Fx.tele(), Fx.st("stunned", 2)], "Sent away and disoriented."))
 	L.append(SB.sp("position_swap", "Position Swap", "spatial", 1, "unit", 7, "single", 0, [Fx.swap()], "Trade places with anyone you can see."))
 	L.append(SB.burst("gravity_well", "Gravity Well", "spatial", 3, 6, 3, [Fx.push(-2, "", true)], "Everything is drawn to a point."))
 	L.append(SB.aura("gravity_surge", "Gravity Surge", "spatial", 3, 3, [Fx.push(2)], "Fling everything away."))

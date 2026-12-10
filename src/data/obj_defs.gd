@@ -196,7 +196,7 @@ static func register() -> void:
 		"on_enter": {"r": 0, "fx": [Fx.st("rooted", 2, 1, "foe")]},
 		"tick": {"r": 0, "fx": [Fx.dmg(1, "phys", "foe")]}})
 	o("spreading_briars", "Spreading Briars", "5a7a30", "thorn", {"hp": 2, "bm": true, "flam": true, "life": 10, "spread_obj": {"chance": 0.35, "gen": 3, "cap": 12}})
-	o("rolling_blaze", "Rolling Blaze", "ff7020", "fire", {"hp": 0, "life": 5, "spread_obj": {"chance": 0.55, "gen": 3, "cap": 14},
+	o("rolling_blaze", "Rolling Blaze", "ff7020", "fire", {"hp": 0, "life": 5, "spread_obj": {"chance": 0.75, "gen": 3, "cap": 18},
 		"on_enter": {"r": 0, "fx": [Fx.st("burning", 2)]},
 		"tick": {"r": 0, "fx": [Fx.dmg(1, "fire"), Fx.st("burning", 2)]}})
 	o("spreading_rime", "Spreading Rime", "a0e0ff", "ice", {"hp": 0, "life": 8, "spread_obj": {"chance": 0.5, "gen": 4, "cap": 14},
@@ -240,7 +240,7 @@ static func register() -> void:
 	o("grasping_hand", "Grasping Hand", "e0d0ff", "force", {"hp": 0, "life": 6, "roam": {"mv": 2, "mode": "seek"},
 		"on_enter": {"r": 0, "fx": [Fx.dmg(1, "force", "foe"), Fx.st("rooted", 2, 1, "foe")]}})
 	o("clenched_fist", "Clenched Fist", "e0d0ff", "force", {"hp": 0, "life": 5, "roam": {"mv": 3, "mode": "seek"},
-		"on_enter": {"r": 0, "fx": [Fx.dmg(4, "force", "foe")]}})
+		"on_enter": {"r": 0, "fx": [Fx.dmg(3, "force", "foe")]}})
 	o("crushing_hand", "Crushing Hand", "e0d0ff", "force", {"hp": 0, "life": 6, "roam": {"mv": 2, "mode": "seek"},
 		"on_enter": {"r": 0, "fx": [Fx.dmg(3, "force", "foe"), Fx.st("stunned", 1, 1, "foe"), Fx.st("rooted", 2, 1, "foe")]}})
 	o("flame_ward", "Flame Ward", "ff7030", "fire", {"hp": 0, "life": 6, "amp": {"t": "fire", "n": 1, "r": 2},

@@ -464,7 +464,7 @@ static func _roll_chimera(b: Battle, m: Entity) -> void:
 static func _mark_summon(b: Battle, f: Dictionary, m: Entity) -> void:
 	if f.get("rogue", false):
 		b.apply_status(m, "rampage", 99, 1, null)
-		m.props["fresh_rogue"] = true      # its first action is against the wizard's foes only
+		m.props["fresh_rogue"] = int(f.get("grace", 1))      # its first actions are against the wizard's foes only
 		b.msg("%s is loose! It will strike your foes first, then answer to no one." % m.nm)
 	if f.get("timed", 0) > 0:
 		b.apply_status(m, "bound", f.timed, 1, null)
@@ -1298,7 +1298,7 @@ static func _apply_one(b: Battle, ctx: Dictionary, f: Dictionary, tiles: Array, 
 					if cands.is_empty():
 						break
 					var v: Entity = cands[b.rng.randi() % cands.size()]
-					b.deal_damage(caster, v, 1, "phys", {"spell": true})
+					b.deal_damage(caster, v, int(f.get("d", 1)), "phys", {"spell": true})
 					cands = cands.filter(func(x): return x.alive)
 		"unlife":
 			for e in targets:

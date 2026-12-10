@@ -93,6 +93,7 @@ static func register() -> void:
 	m("fungal_shambler", "Shambler", "plant", "9a8a60", 3, 1, 1, 2, ["res:fire"], {"on_hit": ["poisoned", 2]})
 	m("cobra", "King Cobra", "snake", "80b040", 2, 3, 1, 2, [], {"on_hit": ["poisoned", 3]})
 	m("giant_crab", "Giant Crab", "crab", "d06040", 3, 2, 1, 2, ["swim"])
+	m("crab_form", "Giant Crab", "crab", "d06040", 5, 2, 2, 2, ["swim"])
 	m("rust_monster", "Rust Monster", "beast", "b07050", 3, 2, 1, 2)
 	m("thug", "Cave Thug", "brute", "a08060", 4, 2, 1, 2)
 	# ============================================================ TIER 3
@@ -206,7 +207,7 @@ static func register() -> void:
 	m("vampire_bat", "Vampire Bat", "bat", "803050", 2, 5, 1, 2, ["fly", "undead"], {"summon": true, "on_hit": ["bleeding", 2]})
 	m("flesh_golem", "Flesh Golem", "golem", "a07080", 6, 2, 2, 3, ["construct", "heavy"], {"summon": true})
 	m("blood_golem", "Blood Golem", "golem", "902030", 5, 2, 2, 3, ["construct", "heavy"], {"summon": true, "on_hit": ["bleeding", 2]})
-	m("clay_servant", "Clay Servant", "golem", "b08c5c", 3, 3, 1, 1, ["construct"], {"summon": true})
+	m("clay_servant", "Clay Servant", "golem", "b08c5c", 6, 3, 2, 1, ["construct"], {"summon": true})
 	m("relay_double", "Relay Double", "ghost", "b0e0ff", 2, 0, 0, 0, ["phantom"], {"summon": true})
 	m("haunting_shade", "Haunting Shade", "ghost", "8090a0", 2, 2, 2, 2, ["fly", "undead", "res:phys"], {"summon": true})
 	m("unerring_hunter", "Unerring Hunter", "ghost", "403048", 6, 4, 2, 3, ["fly", "res:phys"], {"summon": true, "on_hit": ["stunned", 1]})
@@ -301,7 +302,7 @@ static func register() -> void:
 	m("dancing_blade", "Dancing Blade", "golem", "c0d0e0", 2, 4, 2, 2, ["fly", "construct", "free", "imm:poison"], {"summon": true})
 	m("wyrmling", "Wyrmling", "dragon", "e08040", 4, 3, 1, 3, ["fly", "free", "imm:fire"], {"summon": true, "rg": [3, 2, "fire"]})
 	m("warhost_footman", "Warhost Footman", "humanoid", "c0a060", 3, 3, 1, 3, ["free"], {"summon": true})
-	m("avalanche_giant", "Avalanche Giant", "brute", "a0a8b0", 12, 2, 3, 5, ["free", "heavy", "reach", "res:phys"], {"summon": true})
+	m("avalanche_giant", "Avalanche Giant", "brute", "a0a8b0", 10, 2, 3, 5, ["free", "heavy", "reach", "res:phys"], {"summon": true})
 	# ---- pestilence carriers: their bites start spreading sicknesses
 	m("plague_rat", "Plague Rat", "beast", "8a9a50", 1, 3, 1, 1, ["immst:asleep"], {"on_hit": ["wasting", 3]})
 	m("fever_toad", "Fever Toad", "blob", "70a070", 2, 2, 1, 2, ["swim"], {"on_hit": ["swampfever", 3]})

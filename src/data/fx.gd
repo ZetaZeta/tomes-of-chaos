@@ -285,8 +285,8 @@ static func devour() -> Dictionary:
 	return {"k": "devour"}
 
 ## Blow up a wall at the target: neighbours take fire, shards fly at nearby foes.
-static func shrapnel(shards: int = 4) -> Dictionary:
-	return {"k": "shrapnel", "n": shards}
+static func shrapnel(shards: int = 4, dmg: int = 1) -> Dictionary:
+	return {"k": "shrapnel", "n": shards, "d": dmg}
 
 ## Curse living creatures with unlife: they count as undead (holy hurts them), lose a quarter of their maximum HP and cannot heal.
 static func unlife() -> Dictionary:
@@ -335,8 +335,8 @@ static func wield(nm: String, slot: String, dmg: int, dt: String = "phys", rng_:
 	return {"k": "wield", "nm": nm, "slot": slot, "dmg": dmg, "dt": dt, "rng": rng_, "on_hit": on_hit, "reach": reach, "rs": rstatus}
 
 ## Like summon, but the creature answers to no one: it attacks whatever is nearest, friend or foe.
-static func summon_rogue(m: String, c: int = 1) -> Dictionary:
-	return {"k": "summon", "m": m, "c": c, "rogue": true}
+static func summon_rogue(m: String, c: int = 1, grace: int = 1) -> Dictionary:
+	return {"k": "summon", "m": m, "c": c, "rogue": true, "grace": grace}
 
 static func summon_tier_rogue(tier: int, c: int = 1) -> Dictionary:
 	return {"k": "summon_tier", "tier": tier, "c": c, "rogue": true}

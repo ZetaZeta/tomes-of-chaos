@@ -538,6 +538,17 @@ func _play_fx(ev: Dictionary) -> void:
 				_flash(tt, col, d * 0.03)
 			await _wait(0.12 + maxd * 0.03)
 
+## The mission text and the round counter share one row: shrink both until they no longer overlap.
+func _fit_top_bar() -> void:
+	var avail := float(DB.W * T)
+	for fs in [18, 16, 14, 12]:
+		top_label.add_theme_font_size_override("font_size", fs)
+		round_label.add_theme_font_size_override("font_size", fs)
+		if top_label.get_minimum_size().x + round_label.get_minimum_size().x + 36.0 <= avail:
+			break
+	round_label.position.x = 8.0 + avail - round_label.get_minimum_size().x
+	top_label.position.x = 12.0
+
 # ================================================================== state refresh
 func _refresh() -> void:
 	if b == null:
@@ -547,6 +558,8 @@ func _refresh() -> void:
 	top_label.text += "  ·  " + b.tod_name()
 	if b.weather_name() != "":
 		top_label.text += "  ·  " + b.weather_name()
+	if b.lever_pos() != Vector2i(-1, -1):
+		top_label.text += "  ·  Locked doors: step on the floor lever"
 	bv.queue_redraw()
 	var foes := b.board.units_of(Battle.ENEMY).size()
 	round_label.text = "Round %d   ·   Foes left: %d" % [b.round_no, foes]
@@ -556,7 +569,7 @@ func _refresh() -> void:
 		round_label.text += "   ·   Held %d/%d" % [b.hold_n, b.hold_need]
 	if b.reinf_eta() > 0:
 		round_label.text += "   ·   Reinforcements: end of round"
-	round_label.position.x = 976 - round_label.get_minimum_size().x - 30
+	_fit_top_bar()
 	# wizard card
 	var sts: Array = []
 	for s in pl.status:

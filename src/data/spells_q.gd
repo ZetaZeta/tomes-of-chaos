@@ -18,7 +18,7 @@ static func list() -> Array:
 	L.append(SB.sp("release_the_beast", "Release the Beast", "nature", 3, "free", 5, "single", 0, [Fx.summon_rogue("tiger", 1)], "A ravenous tiger, aimed in the general direction of dinner."))
 	L.append(SB.sp("chaos_seed", "Chaos Seed", "chaos", 3, "free", 5, "single", 0, [Fx.summon_rogue("chaos_spawn", 1)], "A spawn that splits when hurt. Everyone's problem."))
 	L.append(SB.sp("pandemonium_gate", "Pandemonium Gate", "chaos", 4, "free", 5, "single", 0, [Fx.obj("pande_gate", 5)], "A door to somewhere much worse. For five turns it spits out one hungry, unbound big creature a turn. Each strikes your foes first, then anything nearest."))
-	L.append(SB.sp("unbound_fiend", "Unbind the Fiend", "necromancy", 4, "free", 5, "single", 0, [Fx.summon_rogue("pit_fiend", 1)], "A pit fiend with its leash cut. It will burn the nearest thing, whoever that is."))
+	L.append(SB.sp("unbound_fiend", "Unbind the Fiend", "necromancy", 4, "free", 5, "single", 0, [Fx.summon_rogue("pit_fiend", 1, 3)], "A pit fiend with its leash cut. It burns your foes for three turns, then the nearest thing, whoever that is."))
 	# ---- transformations of others
 	L.append(SB.ally("lycanthropy", "Lycanthropy", "nature", 3, 4, [Fx.transform("werewolf", 8)], "An ally takes the form of a werewolf for a time."))
 	L.append(SB.ally("draconic_blood", "Draconic Blood", "transmutation", 3, 4, [Fx.transform("dragon_whelp", 6)], "Scales, wings and a mouthful of flame, for a little while."))

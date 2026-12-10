@@ -64,6 +64,8 @@ static func reinf_mode(objective: String, diff: float, p_seed: int) -> String:
 		return "endless"
 	return "none"
 
+static var force_lock := false    # test hook: every locked-door-capable gap is locked
+static var force_belts := false   # test hook: foundry levels always get three belt runs
 static var force_growth := -1     # test hook: 1 forces the region growth on, 0 off
 
 ## The creeping growth a forest or marsh level may carry ("" for none): a modifier rolled by difficulty.
@@ -340,6 +342,8 @@ static func generate(env_id: String, diff: float, objective: String, p_seed: int
 	# ---------------------------------------------------------- conveyor belts (the foundry's machinery)
 	if env_id == "foundry":
 		var runs := rng.randi_range(1, 3)
+		if force_belts:
+			runs = 3
 		for i in range(runs):
 			var horiz := rng.randf() < 0.6
 			var dir_ix := rng.randi_range(0, 1)
@@ -988,6 +992,8 @@ static func _place_structure(b: Battle, env: Dictionary, start: Vector2i) -> voi
 	var ragged: float = prof.get("ragged", 0.0)
 	_door_t = str(prof.get("door", ""))
 	_lock_p = float(prof.get("lock_p", 0.0))
+	if force_lock and _lock_p > 0.0:
+		_lock_p = 1.0
 	_plug_t = str(prof.get("plug", ""))
 	_plug_p = float(prof.get("plug_p", 0.0))
 	_door_p = float(prof.get("door_p", 0.0))

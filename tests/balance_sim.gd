@@ -24,6 +24,7 @@ func _init() -> void:
 	EnemyAI.mount_aware = str(args.get("mountai", "1")) != "0"
 	EnemyAI.screen_aware = str(args.get("screenai", "0")) != "0"
 	EnemyAI.reinf_aware = str(args.get("reinfai", "1")) != "0"
+	EnemyAI.survive_stall = str(args.get("stall", "1")) != "0"
 	EnemyAI.survive_kite = str(args.get("kite", "1")) != "0"
 	EnemyAI.mission_aware = str(args.get("missionai", "1")) != "0"
 	LevelGen.force_elites = int(args.get("elites", "-1"))
@@ -473,6 +474,12 @@ func run_mix_paired(force: Array, m: int, seed_: int) -> void:
 	var pools := _role_pools()
 	var envs: Array = DB.envs.keys()
 	var objs := ["slay_all", "slay_wizard", "retrieve", "survive", "hold", "assassinate", "escort"]
+	if str(args.get("envs", "")) != "":
+		envs = str(args.envs).split(",")
+	if str(args.get("objs", "")) != "":
+		objs = str(args.objs).split(",")
+	LevelGen.force_lock = str(args.get("locks", "")) == "1"
+	LevelGen.force_belts = str(args.get("belts", "")) == "1"
 	var archs: Array = ARCHETYPES.keys()
 	var rows: Array = []
 	for id in force:

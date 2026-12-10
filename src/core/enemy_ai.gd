@@ -788,6 +788,15 @@ static func _timing_bonus(b: Battle, caster: Entity, sp: Dictionary) -> float:
 		if f.k in ["summon", "summon_tier"] and early and not f.get("rogue", false):
 			bonus += 1.5
 			break
+	# survive: the clock is the win, so bodies and walls between the wizard and the foes are worth more than damage, and worth most early
+	if survive_stall and caster == b.player and b.objective.get("type") == "survive":
+		for f in sp.fx:
+			if f.k in ["summon", "summon_tier"] and not f.get("rogue", false):
+				bonus += 1.5 if b.round_no <= 5 else 0.7
+				break
+			if f.k == "obj" and DB.objs.has(str(f.get("o", ""))) and DB.objs[str(f.o)].get("bm", false):
+				bonus += 1.0
+				break
 	return bonus
 
 # ================================================================== casting
@@ -823,6 +832,7 @@ static func score_spell(b: Battle, caster: Entity, sp: Dictionary, target: Vecto
 			total += _mission_bonus(b, caster, sp, tiles)
 	return total
 
+static var survive_stall := true    # survive missions: summons and blockers score extra
 static var survive_kite := true
 static var mission_aware := false # the player's side values stalling, guarding and holding by mission (tests switch it off)
 const STALL_ST := ["slowed", "rooted", "stunned", "frozen", "petrified", "asleep", "feared", "confused", "charmed", "blind", "deferred", "lured", "entangled", "held"]

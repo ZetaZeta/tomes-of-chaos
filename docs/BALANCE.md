@@ -227,3 +227,25 @@ With no reinforcements the bot won hold 95% of the time, and 84% of hold mission
 - **Escort pilgrim peril**: spells that damage or burn the pilgrim's square cost 12 points; lingering fire/gas within 2 squares of it cost 5. Escort 260 battles, seed 8501: 82.7% before, 83.8% after. Within noise; kept because it cannot hurt and removes the obvious Firestorm self-kill.
 - **Hold floor**: endless reinforcements now 25% at the lowest difficulty, rising to 55%. 600 battles: 85.2% overall (limited 89.8%, endless 76.2%); difficulty 0-2 still wins 95%. The change barely moved the easy end; easy hold stays easy. Left as is rather than making the easy levels punishing.
 - **Forced door/belt test** (foundry, 200 battles per run, forced vs control): Knock, Conjure Door, Door to Door and Lay Belt were 3-5 points better with locks and belts forced; Phase Door 8.5 points worse; the rest and the Magic Missile control were within noise (about +/-3.5). Inconclusive; no tuning done.
+
+## Outlier spell tuning (2026-12-10)
+
+Thirteen spells from the full retest were changed (approved one by one). Rechecked in 2,600 mixed battles (scores are residual win points, rough because the sample over-represents these spells):
+
+| Spell | Change | Before | After |
+|---|---|---|---|
+| Shrapnel Blast | shards 1 -> 2 damage | -15.3 | +0.6 |
+| Growing Clay Servant | 6 HP, attack 2, rampages after 5 turns (was 3) | -14.2 | -4.4 |
+| Phantasmal Archers | no concentration, last 4 turns | -13.7 | -0.4 |
+| Unbind the Fiend | fights for you 3 turns before going rogue | -13.4 | +0.3 |
+| Plane Shift | stun 2 turns | -13.0 | +1.4 |
+| Cloudburst | +1 damage to foes | -12.9 | +1.3 |
+| Rolling Blaze | spreads more (0.75, cap 18) | -10.4 | -3.0 |
+| Carcinization | own crab: 5 HP, attack 2 | -10.0 | -0.9 |
+| Vile Menagerie | 6 turns (was 8) | +14.8 | +4.3 |
+| Unleash the Avalanche Giant | 10 HP (was 12) | +13.8 | +3.4 |
+| Wyrmling Brood | 2 wyrmlings (was 3) | +13.6 | +8.3 |
+| Sentinel Stance | 4 turns (was 5) | +13.8 | -0.1 |
+| Clenched Fist | 3 damage (was 4) | +13.3 | +2.4 |
+
+Wyrmling Brood is still high and may want a further small cut. Also this round: guaranteed walking routes to the lever and to ground foes (reach probe: 177 -> 1 cut-off levels of 1,120), undo button (replay from seed; `tests/undo_test.gd`), Arc Pylon icon, top-bar overlap fix.

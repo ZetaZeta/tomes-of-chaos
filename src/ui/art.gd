@@ -413,6 +413,22 @@ static func object_image(sym: String, col: Color) -> Image:
 			_ellipse(img, 8, 9, 4, 2.8, col)
 			for x in [5, 8, 11]:
 				_rect(img, x, 7, x, 11, Color("30303a"))
+		"pylon":
+			# a squat stone plinth, a dark coil tower wrapped in bright rings, a crackling orb on top
+			var stone := Color("4a4a58")
+			var coil := Color("2c2c3c")
+			_rect(img, 3, 12, 12, 14, stone)
+			_rect(img, 5, 10, 10, 12, stone.lightened(0.1))
+			_rect(img, 6, 5, 9, 10, coil)
+			for y in [6, 8]:
+				_rect(img, 5, y, 10, y, col)
+			_ellipse(img, 8, 3, 2.6, 2.6, col.lightened(0.45))
+			_px(img, 8, 3, Color.WHITE)
+			# sparks
+			_px(img, 4, 2, col)
+			_px(img, 12, 3, col)
+			_px(img, 11, 1, col.lightened(0.3))
+			_px(img, 5, 4, col.lightened(0.3))
 		"eye":
 			_ellipse(img, 8, 8, 6.5, 4.5, Color.WHITE)
 			_ellipse(img, 8, 8, 3, 3, col)

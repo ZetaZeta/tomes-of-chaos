@@ -387,7 +387,7 @@ static func register() -> void:
 	o("fire_vent", "Fire Vent", "e05020", "vent", {"cycle": {"period": 3, "r": 1, "fx": [Fx.dmg(1, "fire"), Fx.st("burning", 2)]}})
 	o("gas_vent", "Gas Vent", "70b030", "vent", {"cycle": {"period": 3, "r": 1, "fx": [Fx.st("poisoned", 3)]}})
 	o("frost_vent", "Frost Vent", "70c8f0", "vent", {"cycle": {"period": 3, "r": 1, "fx": [Fx.dmg(1, "cold"), Fx.st("slowed", 2)]}})
-	o("arc_pylon", "Arc Pylon", "a0a0ff", "vent", {"bm": true, "cycle": {"period": 3, "r": 2, "fx": [Fx.dmg(1, "elec")]}})
+	o("arc_pylon", "Arc Pylon", "a0a0ff", "pylon", {"bm": true, "cycle": {"period": 3, "r": 2, "fx": [Fx.dmg(1, "elec")]}})
 	o("spore_vent", "Spore Vent", "b050b0", "vent", {"cycle": {"period": 4, "r": 2, "fx": [Fx.st("confused", 2)]}})
 	o("geyser", "Geyser", "a0c0ff", "vent", {"cycle": {"period": 3, "r": 1, "fx": [Fx.dmg(1, "fire"), Fx.push(1)]}})
 	o("rockfall", "Unstable Ceiling", "7a6a5a", "vent", {"cycle": {"period": 4, "r": 1, "fx": [Fx.dmg(2, "phys")]}})

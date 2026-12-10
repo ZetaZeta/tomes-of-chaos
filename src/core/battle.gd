@@ -2321,6 +2321,7 @@ func cast_spell(caster: Entity, spell_id: String, target: Vector2i, picks: Array
 # ================================================================== turn flow
 func begin_player_phase() -> void:
 	phase = "player"
+	turn_mark = action_log.size()
 	deaths_round = 0
 	ev("phase", {"team": PLAYER, "round": round_no})
 	_cleanup()
@@ -2915,7 +2916,7 @@ func _reinforce_tick() -> void:
 						cand.append(p)     # a siege closes in from any side
 				elif x >= board.w - 5 and pd >= 5:
 					cand.append(p)
-		cand.shuffle()
+		Battle.rshuffle(cand, rng)
 		if cand.size() < ids.size():
 			return
 		# an arrival point: the foes land in a tight cluster around one square
@@ -3153,7 +3154,7 @@ func _spread_obj(o: Entity, sp: Dictionary) -> void:
 		return
 	var d: Dictionary = o.odef()
 	var dirs := FLOW_DIRS.duplicate()
-	dirs.shuffle()
+	Battle.rshuffle(dirs, rng)
 	for dd in dirs:
 		var q: Vector2i = o.pos + dd
 		if not board.inb(q):
@@ -3382,7 +3383,7 @@ func _spring_trap() -> void:
 	msg("It was a trap! The book's guardians burst out around you!")
 	var n := clampi(2 + int(difficulty / 2.0), 2, 5)
 	var spots := board.free_near_n(player.pos, n * 2, 3)
-	spots.shuffle()
+	Battle.rshuffle(spots, rng)
 	for i in range(mini(n, spots.size())):
 		if glyph_pool.is_empty():
 			break
@@ -3461,6 +3462,56 @@ func lose() -> void:
 	result = "lose"
 	phase = "over"
 	ev("end", {"result": "lose"})
+
+# ------------------------------------------------------------------ undo: every player action is logged and a battle is replayed from its seed
+var action_log: Array = []
+var turn_mark := 0
+
+func ent_by_uid(uid: int) -> Entity:
+	for e in board.ents:
+		if e.uid == uid:
+			return e
+	return null
+
+## True while there is something to take back in this player phase.
+func can_undo() -> bool:
+	return phase == "player" and result == "" and action_log.size() > turn_mark
+
+func log_action(a: Dictionary) -> void:
+	action_log.append(a)
+
+## Carry out one logged action (the screen and the replay both go through here).
+func apply_action(a: Dictionary) -> void:
+	match a.k:
+		"walk":
+			walk(ent_by_uid(a.u), a.path)
+		"mount":
+			mount_steed(ent_by_uid(a.u), ent_by_uid(a.s))
+		"dismount":
+			dismount_free(player)
+		"attack":
+			attack(ent_by_uid(a.u), ent_by_uid(a.t))
+		"cast":
+			cast_spell(ent_by_uid(a.u), a.id, a.p, a.placed)
+		"end":
+			end_player_phase()
+
+## Play a list of logged actions silently on a freshly generated battle.
+func replay(actions: Array) -> void:
+	for a in actions:
+		if result != "":
+			break
+		action_log.append(a)
+		apply_action(a)
+		events.clear()
+
+## Fisher-Yates with the battle's own generator, so a replay from the same seed plays out identically.
+static func rshuffle(a: Array, r: RandomNumberGenerator) -> void:
+	for i in range(a.size() - 1, 0, -1):
+		var j: int = r.randi_range(0, i)
+		var t = a[i]
+		a[i] = a[j]
+		a[j] = t
 
 func drain_events() -> Array:
 	var out := events

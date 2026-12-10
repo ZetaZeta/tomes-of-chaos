@@ -87,9 +87,10 @@ func show_map() -> void:
 func show_codex() -> void:
 	_swap(CodexScreen.new())
 
-func start_battle(offer: Dictionary) -> void:
+func start_battle(offer: Dictionary, replay_log: Array = []) -> void:
 	var s := BattleScreen.new()
 	s.offer = offer
+	s.replay_log = replay_log
 	_swap(s)
 
 ## Used by tests: boot through the screens without user input.

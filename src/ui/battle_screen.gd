@@ -3,6 +3,8 @@ extends Screen
 ## The one-screen battle: board, HUD, input and event playback.
 
 var offer: Dictionary
+var replay_log: Array = []         # undo: actions to replay silently before the player takes control
+var undo_btn: Button
 var b: Battle
 var bv: BoardView
 var holder: Control
@@ -37,6 +39,11 @@ const T := DB.TILE
 func setup(m: Control) -> void:
 	super.setup(m)
 	b = Game.start_battle(offer)
+	if not replay_log.is_empty():
+		b.replay(replay_log)
+		b.events.clear()
+		for e in b.board.ents:
+			b.ev("spawn", {"id": e.uid, "ent": e, "pos": e.pos, "initial": true})
 	_build_ui()
 	bv.init_board(b)
 	selected = b.player
@@ -124,6 +131,10 @@ func _build_ui() -> void:
 	end_btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	end_btn.clip_text = true       # never let a long label widen the side panel
 	bh.add_child(end_btn)
+	undo_btn = UIKit.button("Undo", func(): _undo(), Vector2(0, 40))
+	undo_btn.tooltip_text = "Take back your last action this turn  [Z]"
+	undo_btn.disabled = true
+	bh.add_child(undo_btn)
 	cancel_btn = UIKit.button("Cancel", func(): _cancel(), Vector2(0, 40))
 	cancel_btn.visible = false
 	bh.add_child(cancel_btn)
@@ -595,6 +606,7 @@ func _refresh() -> void:
 		cast_btn.text = "Cast %d/%d" % [picks.size(), DB.spells[spell_sel].r]
 		cast_btn.disabled = picks.is_empty()
 	end_btn.disabled = busy or b.phase != "player" or b.result != ""
+	undo_btn.disabled = busy or finished or not b.can_undo()
 	_update_highlights()
 	_update_info(bv.hover_tile)
 
@@ -970,6 +982,8 @@ func _unhandled_key_input(ev: InputEvent) -> void:
 		_cast_picks()
 	elif k == KEY_SPACE or k == KEY_ENTER:
 		_end_turn()
+	elif k == KEY_Z:
+		_undo()
 	elif k == KEY_TAB:
 		_cycle_unit()
 	elif k >= KEY_1 and k <= KEY_9:
@@ -1123,6 +1137,7 @@ func _do_move(e: Entity, p: Vector2i) -> void:
 	if path.is_empty():
 		return
 	busy = true
+	b.log_action({"k": "walk", "u": e.uid, "path": path})
 	b.walk(e, path)
 	await _flush()
 
@@ -1144,10 +1159,12 @@ func _do_mount(steed: Entity) -> void:
 			busy = false
 			_log("The %s is too far to reach this turn." % steed.nm, "#e86060")
 			return
+		b.log_action({"k": "walk", "u": w.uid, "path": best_path})
 		b.walk(w, best_path)
 		await _flush()
 		busy = true
 	if w.alive and steed.alive:
+		b.log_action({"k": "mount", "u": w.uid, "s": steed.uid})
 		b.mount_steed(w, steed)
 	await _flush()
 	selected = b.player
@@ -1156,6 +1173,7 @@ func _do_dismount() -> void:
 	if busy or finished or b.phase != "player" or b.player.mount.is_empty():
 		return
 	busy = true
+	b.log_action({"k": "dismount"})
 	b.dismount_free(b.player)
 	await _flush()
 	selected = b.player
@@ -1166,6 +1184,7 @@ func _do_attack(att: Entity, tgt: Entity) -> void:
 		return
 	if b.can_attack(att, tgt):
 		busy = true
+		b.log_action({"k": "attack", "u": att.uid, "t": tgt.uid})
 		b.attack(att, tgt)
 		await _flush()
 		return
@@ -1183,8 +1202,11 @@ func _do_attack(att: Entity, tgt: Entity) -> void:
 				best = p
 		if best.x >= 0:
 			busy = true
-			b.walk(att, b.board.path_from(prev, att.pos, best))
+			var wpath: Array = b.board.path_from(prev, att.pos, best)
+			b.log_action({"k": "walk", "u": att.uid, "path": wpath})
+			b.walk(att, wpath)
 			if att.alive and tgt.alive and b.can_attack(att, tgt):
+				b.log_action({"k": "attack", "u": att.uid, "t": tgt.uid})
 				b.attack(att, tgt)
 			await _flush()
 			return
@@ -1197,8 +1219,17 @@ func _do_cast(id: String, p: Vector2i, placed: Array = []) -> void:
 	picks = []
 	bv.aoe_tiles = []
 	cast_btn.visible = false
+	b.log_action({"k": "cast", "u": _cs().uid, "id": id, "p": p, "placed": placed.duplicate(true)})
 	b.cast_spell(_cs(), id, p, placed)
 	await _flush()
+
+## Take back the last action of this player phase: the battle is rebuilt from its seed with the earlier actions replayed.
+func _undo() -> void:
+	if busy or finished or not b.can_undo():
+		return
+	busy = true
+	var keep: Array = b.action_log.slice(0, b.action_log.size() - 1)
+	main.start_battle(offer, keep)
 
 func _end_turn() -> void:
 	if busy or finished or b.phase != "player" or b.result != "":
@@ -1207,6 +1238,7 @@ func _end_turn() -> void:
 	busy = true
 	end_btn.disabled = true
 	bv.clear_highlights()
+	b.log_action({"k": "end"})
 	b.end_player_phase()
 	await _flush()
 	if b.player.alive:

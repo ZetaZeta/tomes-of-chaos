@@ -194,7 +194,7 @@ static func _carve_chamber(b: Battle, env: Dictionary, pp: Vector2i, start: Vect
 		var d: Vector2i = q - pp
 		if absi(d.x) != 2 or absi(d.y) != 2:
 			doors.append(q)
-	doors.shuffle()
+	Battle.rshuffle(doors, b.rng)
 	var n_doors := 1 if diff >= 3.5 else 2
 	for q in ring:
 		bd.set_terrain(q, "wall")

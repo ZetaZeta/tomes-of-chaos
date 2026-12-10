@@ -220,3 +220,10 @@ See `docs/spell_retest_2026-12.md`. Survive has real niches (durable summons and
 
 ## Hold made harder (Dec 2026)
 With no reinforcements the bot won hold 95% of the time, and 84% of hold missions had none. Every hold mission now brings waves: limited by default, endless with chance (difficulty - 1.6) x 0.25, capped at 0.5. 700 battles: 92.4% to 85.6% (by difficulty 97%, 83%, 70%; limited 90%, endless 66%). The easy end is still near-certain; raising the endless chance at low difficulty would harden it further.
+
+## Survive stall, escort pilgrim peril, hold floor, door/belt test (2026-12-09)
+
+- **Survive stall bonus** (summons +1.5 in rounds 1-5, blockers +1.0): 400 battles, same seed, 70.3% without, 73.0% with. Weak positive (about 1 SE); kept on by default (`survive_stall`).
+- **Escort pilgrim peril**: spells that damage or burn the pilgrim's square cost 12 points; lingering fire/gas within 2 squares of it cost 5. Escort 260 battles, seed 8501: 82.7% before, 83.8% after. Within noise; kept because it cannot hurt and removes the obvious Firestorm self-kill.
+- **Hold floor**: endless reinforcements now 25% at the lowest difficulty, rising to 55%. 600 battles: 85.2% overall (limited 89.8%, endless 76.2%); difficulty 0-2 still wins 95%. The change barely moved the easy end; easy hold stays easy. Left as is rather than making the easy levels punishing.
+- **Forced door/belt test** (foundry, 200 battles per run, forced vs control): Knock, Conjure Door, Door to Door and Lay Belt were 3-5 points better with locks and belts forced; Phase Door 8.5 points worse; the rest and the Magic Missile control were within noise (about +/-3.5). Inconclusive; no tuning done.

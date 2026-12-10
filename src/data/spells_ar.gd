@@ -17,8 +17,8 @@ static func list() -> Array:
 	# ---- unravelling and growth
 	L.append(SB.cone("ribbons_of_vanishing", "Ribbons of Vanishing", "spatial", 4, 3, [Fx.dmg(1, "force", "foe"), Fx.st("strand", 6, 1, "foe")],
 		"Hanging threads of nothing. Foes in the cone take 1 damage and a strand; at three strands a creature is snatched away for three rounds and returns prone."))
-	L.append(SB.sp("growing_clay_servant", "Growing Clay Servant", "earth", 4, "free", 4, "single", 0, [Fx.summon_st("clay_servant", "growing", 3)],
-		"A small clay servant that gains 1 HP and 1 damage every turn. Three turns later it outgrows your hold and rampages."))
+	L.append(SB.sp("growing_clay_servant", "Growing Clay Servant", "earth", 4, "free", 4, "single", 0, [Fx.summon_st("clay_servant", "growing", 5)],
+		"A small clay servant that gains 1 HP and 1 damage every turn. Five turns later it outgrows your hold and rampages."))
 	L.append(SB.sp("dream_door", "Dream Door", "conjuration", 3, "free", 5, "single", 0, [Fx.obj("dream_door")],
 		"A door that opens onto sleep. The first creature to step on it vanishes for two rounds and returns asleep."))
 	L.append(SB.ray("lens_of_the_noon", "Lens of the Noon", "pyromancy", 4, 6, [Fx.by_tod(

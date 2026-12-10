@@ -32,7 +32,7 @@ static func reinf_mode(objective: String, diff: float, p_seed: int) -> String:
 		# a circle that nobody contests is no test: every hold mission gets waves, and the harder ones never stop coming
 		var rh := RandomNumberGenerator.new()
 		rh.seed = p_seed ^ 0x7e1af
-		return "endless" if rh.randf() < clampf((diff - 1.6) * 0.25, 0.0, 0.5) else "limited"
+		return "endless" if rh.randf() < clampf(0.25 + (diff - 1.6) * 0.15, 0.25, 0.55) else "limited"
 	if diff < 1.8:
 		return "none"
 	var r := RandomNumberGenerator.new()

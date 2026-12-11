@@ -249,3 +249,7 @@ Thirteen spells from the full retest were changed (approved one by one). Recheck
 | Clenched Fist | 3 damage (was 4) | +13.3 | +2.4 |
 
 Wyrmling Brood is still high and may want a further small cut. Also this round: guaranteed walking routes to the lever and to ground foes (reach probe: 177 -> 1 cut-off levels of 1,120), undo button (replay from seed; `tests/undo_test.gd`), Arc Pylon icon, top-bar overlap fix.
+
+## Ladder books (new games, 2026-12-10)
+
+New games no longer use the fixed library. When battle offers are made, each offer's book is written on the spot (`BookDefs.generate`): one spell of the top level, then strictly descending levels (3-4 spells, fewer if the school is nearly exhausted), drawn from spells of that school the wizard does not know and that are not in another offered book. The name is built from the book's form (by top level) and the dominant theme of its contents (fire, summons, wards, movement and so on, falling back to the school's topics). The offer shows the name, school and top level; the spells are revealed only when the battle is won. Books are stored in the save (`gen`, `gbooks`), so reloading and save codes keep them. Old saves keep the fixed library (`DB.use_classic_books`). Test: `tests/book_gen_test.gd` (90 books over 3 games, 0 problems). The spell index's book column describes the old library only.

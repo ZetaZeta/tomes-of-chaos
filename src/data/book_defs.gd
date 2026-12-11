@@ -237,7 +237,7 @@ static func generate(school: String, tier: int, known: Dictionary, used_names: D
 		if cands.is_empty():
 			break
 		chosen.append(cands[rng.randi() % cands.size()])
-		lvl = maxi(1, DB.spells[chosen[-1]].lvl - (1 if rng.randf() < 0.7 else 0))
+		lvl = maxi(1, DB.spells[chosen[-1]].lvl - 1)
 	if chosen.is_empty():
 		return {}
 	chosen.sort_custom(func(a, b): return DB.spells[a].lvl > DB.spells[b].lvl)

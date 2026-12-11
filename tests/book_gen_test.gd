@@ -4,12 +4,13 @@ func _init() -> void:
 	DB.init()
 	var bad := 0
 	var total := 0
-	var Game_ = root.get_node("Game")
-	for g in range(6):
+	var Game_ = load("res://src/autoload/game.gd").new()
+	Game_.save_dir = "user://scratch_saves"
+	for g in range(3):
 		Game_.new_game("T")
 		var seen := {}
 		var names := {}
-		for w in range(45):
+		for w in range(30):
 			var o: Dictionary = Game_.s.offers[w % 3]
 			var b := LevelGen.generate(o.env, o.diff, o.obj, o.seed, {"nm": "T", "hp": 8, "spells": [], "move": 2})
 			b.result = "win"

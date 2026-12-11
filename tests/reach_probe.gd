@@ -15,8 +15,9 @@ func _init() -> void:
 				if lv.x >= 0 and not LevelGen._route(b, start, lv, false, false, false).has(lv):
 					bad[env + " lever"] = bad.get(env + " lever", 0) + 1
 				for e in b.board.units_of(Battle.ENEMY):
-					if e.alive and not e.has_ab("fly") and not LevelGen._route(b, start, e.pos, true, false, false).has(e.pos):
+					if e.alive and e.pos.x >= 0 and not e.has_ab("fly") and not LevelGen._route(b, start, e.pos, true, false, false).has(e.pos):
 						bad[env + " foe"] = bad.get(env + " foe", 0) + 1
+						print("BADLEVEL ", env, " ", sd, " ", obj, " foe at ", e.pos, " start ", start)
 						break
 	LevelGen.force_lock = false
 	print("REACH PROBE ", bad, " of ", n)

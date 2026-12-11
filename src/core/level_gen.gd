@@ -696,7 +696,7 @@ static func _ensure_paths(b: Battle, env: Dictionary) -> void:
 	if lv.x >= 0:
 		goals.append([lv, false])
 	for e in b.board.units_of(Battle.ENEMY):
-		if e.alive and not e.has_ab("fly"):
+		if e.alive and e.pos.x >= 0 and not e.has_ab("fly"):
 			goals.append([e.pos, true])
 	for g in goals:
 		var tgt: Vector2i = g[0]
@@ -707,18 +707,21 @@ static func _ensure_paths(b: Battle, env: Dictionary) -> void:
 		if not prev.has(tgt):
 			prev = _route(b, start, tgt, doors, true, true)
 		if not prev.has(tgt):
+			prev = _route(b, start, tgt, doors, true, true, true)     # sealed in: cut through rock, lava and water
+		if not prev.has(tgt):
 			continue
 		var p: Vector2i = tgt
 		while p != start:
 			for o in b.board.objects_at(p).duplicate():
 				if o.alive and DB.objs[o.def_id].get("bm", false):
 					b.remove_entity(o, "cleared")
-			if b.board.tdef(p).get("fall", false):
+			var td := b.board.tdef(p)
+			if td.get("fall", false) or td.get("lava", false) or td.get("deep", false) or (td.get("block", false) and b.board.terrain(p) != "door_iron_locked"):
 				b.board.set_terrain(p, env.floor)
 			p = prev[p]
 
 ## Breadth-first walk from `start`. Returns tile -> previous tile. Blocking objects stop the walk unless `ignore_objs`; chasms are crossed only if `bridge`.
-static func _route(b: Battle, start: Vector2i, goal: Vector2i, open_doors: bool, bridge: bool, ignore_objs: bool) -> Dictionary:
+static func _route(b: Battle, start: Vector2i, goal: Vector2i, open_doors: bool, bridge: bool, ignore_objs: bool, carve: bool = false) -> Dictionary:
 	var prev := {start: start}
 	var q: Array = [start]
 	var head := 0
@@ -732,9 +735,9 @@ static func _route(b: Battle, start: Vector2i, goal: Vector2i, open_doors: bool,
 					continue
 				var td := b.board.tdef(n)
 				var locked: bool = b.board.terrain(n) == "door_iron_locked"
-				if td.get("block", false) and not (locked and open_doors):
+				if td.get("block", false) and not (locked and open_doors) and not carve:
 					continue
-				if td.get("deep", false) or td.get("lava", false):
+				if (td.get("deep", false) or td.get("lava", false)) and not carve:
 					continue
 				if td.get("fall", false) and not bridge:
 					continue

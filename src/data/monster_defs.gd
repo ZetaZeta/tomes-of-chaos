@@ -300,7 +300,7 @@ static func register() -> void:
 	m("hornet", "Hornet", "insect", "e0c040", 1, 5, 1, 1, ["fly", "free"], {"summon": true, "on_hit": ["poisoned", 2]})
 	m("legion_spirit", "Legion Spirit", "ghost", "f0f0c0", 2, 3, 2, 3, ["fly", "free", "imm:holy", "imm:radiant"], {"summon": true, "on_hit": ["blind", 1]})
 	m("dancing_blade", "Dancing Blade", "golem", "c0d0e0", 2, 4, 2, 2, ["fly", "construct", "free", "imm:poison"], {"summon": true})
-	m("wyrmling", "Wyrmling", "dragon", "e08040", 4, 3, 1, 3, ["fly", "free", "imm:fire"], {"summon": true, "rg": [3, 2, "fire"]})
+	m("wyrmling", "Wyrmling", "dragon", "e08040", 3, 3, 1, 3, ["fly", "free", "imm:fire"], {"summon": true, "rg": [3, 2, "fire"]})
 	m("warhost_footman", "Warhost Footman", "humanoid", "c0a060", 3, 3, 1, 3, ["free"], {"summon": true})
 	m("avalanche_giant", "Avalanche Giant", "brute", "a0a8b0", 10, 2, 3, 5, ["free", "heavy", "reach", "res:phys"], {"summon": true})
 	# ---- pestilence carriers: their bites start spreading sicknesses

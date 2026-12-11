@@ -6208,6 +6208,20 @@ func test_decrees() -> void:
 		issue("Plague Year's sickness should end with the decree")
 	if foe.hp != h0 - 5:
 		issue("Plague Year should last five rounds (%d -> %d)" % [h0, foe.hp])
+	# dispel interaction: a dispelled decree status returns when the decree refreshes
+	var en_team := foe.team
+	b.add_decree("warlord_banner", en_team, 0)
+	b.refresh_auras()
+	if not foe.has_st("empowered"):
+		issue("An enemy Warlord's Banner should empower its side")
+	b.remove_status(foe, "empowered")
+	b.refresh_auras()
+	if not foe.has_st("empowered"):
+		issue("A decree should restore a stripped status on the next refresh")
+	b.decrees = b.decrees.filter(func(d): return d.team != en_team)
+	b.refresh_auras()
+	if foe.has_st("empowered"):
+		issue("Removing a decree should remove its statuses")
 	# healing decree
 	ally.hp = 1
 	b.cast_spell(pl, "hymn_recovery", pl.pos)

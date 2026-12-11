@@ -491,7 +491,7 @@ static func validate() -> Array:
 		for sid in books[id].spells:
 			in_book[sid] = true
 	for id in spells:
-		if not in_book.has(id):
+		if not in_book.has(id) and not spells[id].get("gen_only", false):
 			errs.append("spell %s is not in any book" % id)
 	for id in envs:
 		for mid in envs[id].monsters:

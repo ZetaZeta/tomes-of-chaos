@@ -34,8 +34,8 @@ static func list() -> Array:
 	# ---- risk and sacrifice
 	L.append(SB.buff("spellburn", "Spellburn", "evocation", 2, [Fx.self_dmg(2, "force"), Fx.extra_cast(2)],
 		"Burn your own vitality for power: take 2 force damage and cast two extra spells this turn.", G))
-	L.append(SB.buff("crimson_surge", "Crimson Surge", "blood", 4, [Fx.self_dmg(3, "necro"), Fx.extra_cast(3), Fx.self_st("empowered", 6, 1)],
-		"A wicked bargain: take 3 necrotic damage, cast three extra spells this turn, and deal +1 damage for six turns.", G))
+	L.append(SB.buff("crimson_surge", "Crimson Surge", "blood", 4, [Fx.self_dmg(2, "necro"), Fx.extra_cast(3), Fx.self_st("empowered", 6, 1)],
+		"A wicked bargain: take 2 necrotic damage, cast three extra spells this turn, and deal +1 damage for six turns.", G))
 	# ---- hijack and dismissal
 	L.append(SB.burst("hijack_conjuration", "Hijack Conjuration", "enchantment", 5, 6, 3, [Fx.mutiny()],
 		"Every summoned creature in the area, from foes, abandons its master and fights for you, for the rest of the battle.", G))

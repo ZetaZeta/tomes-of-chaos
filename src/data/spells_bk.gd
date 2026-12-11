@@ -31,7 +31,7 @@ static func list() -> Array:
 		"A patch of jagged ice: foes that step on it take 2 cold damage and are slowed. Lasts 7 turns.", G))
 	L.append(SB.row_wall("wall_of_sound", "Wall of Sound", "storm", 3, 5, 3, [Fx.obj("sound_wall")],
 		"A wall of deafening noise. Foes that can cast cannot cross it, and anyone beside it is silenced and takes 1 sonic damage each round.", G))
-	L.append(SB.burst("swirling_scythes", "Swirling Scythes", "evocation", 4, 5, 1, [Fx.obj("swirling_scythes")],
+	L.append(SB.burst("swirling_scythes", "Swirling Scythes", "evocation", 4, 5, 0, [Fx.obj("swirling_scythes")],
 		"A whirl of blades hangs over the spot for four turns: every foe within two tiles takes 2 physical damage each round.", G))
 	L.append(SB.burst("temporal_anomaly", "Temporal Anomaly", "spatial", 5, 6, 2,
 		[Fx.rewind_pos(), Fx.st("hesitant", 1, 1, "foe")], "Time hiccups over the area. Every foe is sent back to where its previous turn began, and its next attack is wasted.", G))

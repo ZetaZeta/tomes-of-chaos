@@ -253,3 +253,10 @@ Wyrmling Brood is still high and may want a further small cut. Also this round: 
 ## Ladder books (new games, 2026-12-10)
 
 New games no longer use the fixed library. When battle offers are made, each offer's book is written on the spot (`BookDefs.generate`): one spell of the top level, then strictly descending levels (3-4 spells, fewer if the school is nearly exhausted), drawn from spells of that school the wizard does not know and that are not in another offered book. The name is built from the book's form (by top level) and the dominant theme of its contents (fire, summons, wards, movement and so on, falling back to the school's topics). The offer shows the name, school and top level; the spells are revealed only when the battle is won. Books are stored in the save (`gen`, `gbooks`), so reloading and save codes keep them. Old saves keep the fixed library (`DB.use_classic_books`). Test: `tests/book_gen_test.gd` (90 books over 3 games, 0 problems).
+
+## Overnight checks (2026-12-11)
+
+- **Campaign sim** (`tests/campaign_sim.gd`, naive bot, whole campaigns from battle 1): ladder books vs the old fixed library, 30 campaigns x 30 battles each: 26.9% vs 27.6% overall (the bot prepares spells poorly, so absolute rates are low). Early game, 80 campaigns x 6 battles: battle 1 48% vs 51%, battles 2-3 40% vs 39%, battles 4-6 46% vs 39%. Ladder books are not harder than the old library, if anything slightly easier early.
+- **Wyrmling Brood** cut again (wyrmling 3 HP): +8.3 -> +2.5 (rough, sample over-represents these spells). Vile Menagerie +2.6, Avalanche Giant +4.2.
+- **Sealed-in foes:** level generation now cuts a path through rock, lava or water when a foe is walled off (reach probe: 0 unreachable of 1,120 levels).
+- **Spell index** data no longer carries book names.

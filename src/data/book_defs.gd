@@ -140,23 +140,6 @@ static func register() -> void:
 ## In a new game a book is written when it is won: one spell of its top level, then spells of descending level, from what the
 ## wizard does not know yet.  Its name is drawn from what ended up inside.
 
-const THEME_TOPICS := {
-	"fire": ["Embers", "Cinders", "Flame", "Brimstone", "the Pyre"],
-	"cold": ["Frost", "Rime", "Winter", "Hoarfrost", "the Long Night"],
-	"elec": ["Thunder", "Lightning", "Static", "Tempests"],
-	"force": ["Force", "Impact", "Raw Power", "Havoc"],
-	"acid": ["Acids", "Vials", "Corrosion", "Residue"],
-	"poison": ["Poisons", "Venom", "Rot", "Toxins"],
-	"necro": ["Graves", "Dread", "the Cold Dead", "Last Breaths"],
-	"holy": ["Light", "Mercy", "Judgement", "Blessings"],
-	"summon": ["Servants", "Summoning", "Bound Things", "the Menagerie", "Pacts"],
-	"heal": ["Mending", "Recovery", "Mercy", "Vigour"],
-	"move": ["Distance", "Thresholds", "Elsewhere", "Waypoints"],
-	"terrain": ["Stone and Water", "Ground", "Barriers", "Shifting Places"],
-	"hex": ["Hexes", "Wills", "Compulsion", "Snares"],
-	"ward": ["Wards", "Aegis", "Seals", "Sanctuary"],
-}
-
 static func _themes(id: String) -> Array:
 	var out: Array = []
 	for f in DB.spells[id].fx:
@@ -165,7 +148,7 @@ static func _themes(id: String) -> Array:
 			var t: String = f.get("t", "force")
 			if k != "dmg":
 				t = "fire"
-			if THEME_TOPICS.has(t):
+			if BookNames.THEME_TOPICS.has(t):
 				out.append(t)
 		elif k.begins_with("summon") or k in ["chimera", "conjure_mount", "animate", "raise", "raise_from", "kindred"]:
 			out.append("summon")
@@ -181,26 +164,12 @@ static func _themes(id: String) -> Array:
 			out.append("hex")
 	return out
 
-static func _generated_name(school: String, tier: int, spells: Array, used: Dictionary, rng: RandomNumberGenerator) -> String:
+static func _generated_name(school: String, tier: int, spells: Array, used: Dictionary, rng: RandomNumberGenerator) -> Dictionary:
 	var tally := {}
 	for id in spells:
 		for t in _themes(id):
 			tally[t] = tally.get(t, 0) + 1
-	var best := ""
-	var n := 1
-	for t in tally:
-		if tally[t] > n:
-			best = t
-			n = tally[t]
-	var topics: Array = THEME_TOPICS[best] if best != "" else TOPICS.get(school, [DB.SCHOOLS[school].nm])
-	var forms: Array = FORMS[clampi(tier, 1, 5)]
-	for k in range(30):
-		var nm: String = "%s of %s" % [forms[rng.randi() % forms.size()], topics[rng.randi() % topics.size()]]
-		if k > 12 and best != "":
-			nm = "%s of %s" % [forms[rng.randi() % forms.size()], TOPICS.get(school, topics)[rng.randi() % TOPICS.get(school, topics).size()]]
-		if not used.has(nm):
-			return nm
-	return "%s of %s %d" % [forms[0], DB.SCHOOLS[school].nm, used.size() + 1]
+	return BookNames.make(school, tier, tally, used, rng)
 
 ## Write a book of `school` whose best spell is level `tier` (or the nearest the school can still offer), from spells not in `known`.
 ## Returns {} when the school has nothing left to give.
@@ -240,6 +209,7 @@ static func generate(school: String, tier: int, known: Dictionary, used_names: D
 		lvl = maxi(1, DB.spells[chosen[-1]].lvl - 1)
 	if chosen.is_empty():
 		return {}
-	chosen.sort_custom(func(a, b): return DB.spells[a].lvl > DB.spells[b].lvl)
-	var real_tier: int = DB.spells[chosen[0]].lvl
-	return {"school": school, "tier": real_tier, "spells": chosen, "nm": _generated_name(school, real_tier, chosen, used_names, rng)}
+	var real_tier: int = DB.spells[chosen[0]].lvl      # the first pick is the top spell
+	chosen.sort_custom(func(a, b): return DB.spells[a].lvl < DB.spells[b].lvl)     # shown lowest to highest
+	var nm := _generated_name(school, real_tier, chosen, used_names, rng)
+	return {"school": school, "tier": real_tier, "spells": chosen, "nm": nm.nm, "tpl": nm.tpl}

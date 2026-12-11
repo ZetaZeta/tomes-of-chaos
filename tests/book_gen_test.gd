@@ -20,9 +20,9 @@ func _init() -> void:
 			var bk: Dictionary = DB.books[res.book]
 			total += 1
 			var lv: Array = bk.spells.map(func(x): return DB.spells[x].lvl)
-			var ok: bool = bk.spells.size() >= 1 and bk.spells.size() <= 4 and lv[0] == bk.tier
+			var ok: bool = bk.spells.size() >= 1 and bk.spells.size() <= 4 and lv[lv.size() - 1] == bk.tier
 			for i in range(1, lv.size()):
-				if lv[i] > lv[i - 1]:
+				if lv[i] < lv[i - 1]:
 					ok = false
 			for sid in bk.spells:
 				if seen.has(sid) or DB.spells[sid].school != bk.school:

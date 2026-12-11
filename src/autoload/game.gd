@@ -394,6 +394,7 @@ func make_offers() -> void:
 			if not gb.is_empty():
 				o["gb"] = gb
 				used_books[gb.nm] = true
+				used_books["tpl:" + gb.tpl] = true
 				for sid in gb.spells:
 					used_books[sid] = true
 		else:

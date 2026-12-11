@@ -57,4 +57,13 @@ static func list() -> Array:
 		"A door of daylight opens over the area. By day it heals allies 3 and burns foes for 3 radiant damage; at night only 1 and 1; elsewhere 2 and 2.", G))
 	L.append(SB.ally("wound_bind", "Wound Bind", "divine", 1, 3,
 		[Fx.heal(2, "ally"), Fx.strip(["bleeding", "poisoned", "burning"], "ally")], "Bandage an ally: heal 2 and stop bleeding, poison and burning.", G))
+	# bait: enemies within nine steps head for it (see EnemyAI._approach)
+	L.append(SB.burst("fools_hoard", "Fool's Hoard", "illusion", 3, 6, 0, [Fx.obj("fools_hoard")],
+		"A glittering heap of gold that is not there. Foes within nine steps rush toward it; the first to touch it, and all beside it, take 2 psychic damage, are stunned a turn and slowed. Lasts 8 turns.", G))
+	L.append(SB.burst("siren_beacon", "Siren Beacon", "enchantment", 4, 6, 0, [Fx.obj("siren_beacon")],
+		"A song nobody can resist. Foes within nine steps are drawn to it, and each round those within two tiles take 1 psychic damage and are charmed for a turn. It has 2 HP and lasts 8 turns.", G))
+	L.append(SB.summon("eternal_champion", "Eternal Champion", "divine", 5, 4, "phantom_knight", 1,
+		"A phantom knight rises to defend you and fights until the battle ends.", G))
+	L.append(SB.ally("hold_effects", "Hold Effects", "spatial", 3, 4, [Fx.st("timeless", 3, 1, "ally")],
+		"Hold time still around an ally for three turns: none of its other effects, good or bad, wear off meanwhile. Cast it on someone who is blessed, hasted or shielded, and the gifts wait for you.", G))
 	return L

@@ -2548,6 +2548,8 @@ func start_turn(e: Entity) -> void:
 		if not e.status.has(s):
 			continue    # an earlier expiry removed it along the way
 		var sd: Dictionary = DB.STATUS[s]
+		if s != "timeless" and e.has_st("timeless"):
+			continue        # Hold Effects: nothing wears off while time is held
 		if not sd.get("bad", false) and e.status[s].t < 90:
 			e.status[s].t -= 1
 			if e.status[s].t <= 0:
@@ -2794,6 +2796,8 @@ func end_phase(team: int) -> void:
 			if not e.status.has(s):
 				continue
 			var sd: Dictionary = DB.STATUS[s]
+			if s != "timeless" and e.has_st("timeless"):
+				continue
 			if sd.get("bad", false) and not sd.get("skip", false) and e.status[s].t < 90:
 				e.status[s].t -= 1
 				if s == "doomed" and e.status[s].t <= 0:

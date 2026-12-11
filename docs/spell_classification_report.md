@@ -3502,3 +3502,24 @@ Wizards (bot and enemy) climb onto adjacent steeds and value mount spells by str
 
 ### Addendum 40: belt spells (total 1,213)
 Reverse Belt (L2 enchantment), Jam the Gears (L2 transmutation), Lay Belt (L2 conjuration), Belt Surge (L3 storm). All act on foundry-style conveyors through the new `Fx.belt` effect.
+
+
+## Addendum 29: waves 53-56 (the skipped-mechanics list, re-triaged)
+
+Most "needs a mechanic" rows in the old addenda had been unlocked by later waves (stored contingencies, reaction hooks, soul gems, mounts, banish, spell theft, remote origin, pickups, auras). A fresh check against the current spell list found what was really still open. New mechanics, all `gen_only` (new games only):
+
+| Mechanic | What it does | Spells |
+|---|---|---|
+| **Decrees** (`Battle.decrees`) | Battlefield-wide effects held by the battle, not the caster; they also cover creatures that arrive or are summoned later | Warlord's Banner, Bulwark of Ages, Law of Frailty, Edict of Reckoning, Endless Winter, Plague Year, Hymn of Recovery, Mass Forgetting, Chronal Skew |
+| Permanent single-target statuses (t = 99) | Last the whole battle | Oath of Iron, Unending Vigour, Curse of Ages, Everlasting Flame |
+| **Missile walls** (`mb` objects) | Stop bolts, rays and aimed single-target spells, but not feet or sight | Wind Wall |
+| **Position history** (`Fx.rewind_pos`) | Send a unit back to where its previous turn began | Temporal Push, Temporal Wall, Temporal Anomaly |
+| **Stored spells** (`inscribing` status, `spell_glyph` object) | The next single-target or burst spell is written into a hidden glyph beside its target and fires on the first foe to step on it | Spell-Trap Glyph, Symbol of Waiting, Grand Inscription |
+| Living-only gates (`gate: living`), keep-out light | Foes cannot cross | Antilife Shell, Solar Barrier |
+| **Spellburn** (hurt yourself for extra casts) | Risk and reward for the wizard | Spellburn, Crimson Surge |
+| **Bait** (`lure` objects; `EnemyAI._approach`) | Foes within nine steps head for the lure instead of for you | Fool's Hoard, Siren Beacon |
+| **Timeless** status | No other effect on the unit wears off | Hold Effects |
+
+Also built from existing mechanics: Hijack Conjuration (mutiny on an area), Dismissal, Sweeping Flames, Airstream, Gauntlet of Teeth, Thunder Orb, Death Candle, Undead Legion, Zone of Retention, Eternal Champion; and from the 2nd-edition wizard and priest compendia (names only, the scans are too poor to read): Cold Hand, Darkfire, Sunbolt, Hammer of Justice, Magic Boomerang, Falling Wall, Waves of Sand, Tempestcone, Gauntlet of Winds, Ice Spikes, Wall of Sound, Swirling Scythes, Illusory Artillery, Mass Fanaticism, Dead March, Scrying Mirror, Vampire Dagger, Wildmagic Tempest, Sungate, Wound Bind.
+
+**Still open** (each needs a real new system): per-team line of sight (Windowpane, Mirror Pane), per-creature spell cooldowns and allied spell sharing, a choice prompt for reactions, wall-bound movement (Corner Walker), free-form effects (Wish, Polymorph Any Object), items between fights (Secret Chest). **Sources not available this session:** the Rolemaster Spell User's Companion, GURPS Magic and Mythus text (the PDFs are no longer in the workspace; earlier waves already took what they offered), and Wizards' Spell Compendium 1 (a scan with no text layer).

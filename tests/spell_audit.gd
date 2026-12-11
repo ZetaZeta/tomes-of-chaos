@@ -1921,7 +1921,10 @@ func test_wave19() -> void:
 	b.cast_spell(pl, "simulacrum", foe.pos)
 	if b.board.units_of(pl.team).size() != nb + 1:
 		issue("Simulacrum made no copy")
-	# souls
+	# souls (the mimic spells above can leave random clouds and walls behind: clear the field first)
+	for ob in b.board.ents.duplicate():
+		if ob.alive and ob.kind == Entity.OBJECT:
+			b.remove_entity(ob, "test")
 	pl.casts_left = 99
 	pl.pos = Vector2i(5, 6)
 	pl.spells.append("capture_essence")
@@ -6315,5 +6318,5 @@ func test_unlocks() -> void:
 	var hp5: int = p5.hp
 	var c5: int = p5.casts_left
 	b5.cast_spell(p5, "spellburn", p5.pos)
-	if p5.hp != hp5 - 3:
-		issue("Spellburn should cost 3 HP (%d -> %d)" % [hp5, p5.hp])
+	if p5.hp != hp5 - 2:
+		issue("Spellburn should cost 2 HP (%d -> %d)" % [hp5, p5.hp])

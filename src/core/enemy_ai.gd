@@ -399,6 +399,15 @@ static func _approach(b: Battle, e: Entity, hostiles: Array) -> void:
 		var lv := b.lever_pos()
 		if lv.x >= 0:
 			field = _dist_field(b, e, [lv])
+	# bait (Fool's Hoard, Siren Beacon): foes within a short walk head for it instead of for you
+	var lures: Array = []
+	for o in b.board.ents:
+		if o.alive and o.kind == Entity.OBJECT and o.odef().get("lure", false) and o.props.get("owner_team", -1) != e.team:
+			lures.append(o.pos)
+	if not lures.is_empty():
+		var lf := _dist_field(b, e, lures)
+		if lf.get(e.pos, 999) <= 9:
+			field = lf
 	var prev := {}
 	var reach := b.board.reach(e, e.moves_left, prev, true)
 	var cur_d: int = field.get(e.pos, 999)

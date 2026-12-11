@@ -179,7 +179,7 @@ static func register() -> void:
 	o("retention_zone", "Zone of Retention", "a0a0e0", "cloud", {"hp": 0, "life": 5,
 		"pulse": {"r": 2, "fx": [Fx.st("rooted", 1, 1, "foe"), Fx.dmg(1, "force", "foe")]}})
 	o("thunder_orb", "Thunder Orb", "a0b0ff", "storm", {"hp": 3, "bm": true, "life": 5,
-		"pulse": {"r": 3, "fx": [Fx.dmg(2, "elec", "foe"), Fx.st("slowed", 1, 1, "foe")]}})
+		"pulse": {"r": 2, "fx": [Fx.dmg(2, "elec", "foe"), Fx.st("slowed", 1, 1, "foe")]}})
 	o("death_candle", "Death Candle", "c0c090", "pedestal", {"hp": 1, "life": 6,
 		"pulse": {"r": 3, "fx": [Fx.dmg(1, "necro", "foe"), Fx.st("diseased", 2, 1, "foe")]}})
 	o("ice_spikes", "Ice Spikes", "b0e8ff", "caltrops", {"hp": 0, "life": 7, "ground": true,
@@ -188,6 +188,10 @@ static func register() -> void:
 		"pulse": {"r": 1, "fx": [Fx.dmg(1, "sonic", "foe"), Fx.st("silenced", 1, 1, "foe")]}})
 	o("swirling_scythes", "Swirling Scythes", "d0d0e0", "blade", {"hp": 0, "life": 4,
 		"pulse": {"r": 2, "fx": [Fx.dmg(2, "phys", "foe")]}})
+	o("fools_hoard", "Fool's Hoard", "ffd860", "crystal", {"lure": true, "hp": 0, "life": 8, "once": true,
+		"on_enter": {"r": 1, "fx": [Fx.dmg(2, "psychic", "foe"), Fx.st("stunned", 1, 1, "foe"), Fx.st("slowed", 2, 1, "foe")]}})
+	o("siren_beacon", "Siren Beacon", "a0f0ff", "crystal", {"lure": true, "hp": 2, "life": 8,
+		"pulse": {"r": 2, "fx": [Fx.st("charmed", 1, 1, "foe"), Fx.dmg(1, "psychic", "foe")]}})
 	o("wind_wall", "Wind Wall", "c0e0f0", "storm", {"hp": 0, "mb": true, "life": 6})
 	o("hex_rune", "Hexing Rune", "a060c0", "rune", {"hidden": true, "once": true,
 		"on_enter": {"r": 1, "fx": [Fx.st("hexed", 8, 3)]}})

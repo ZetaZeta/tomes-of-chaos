@@ -124,6 +124,8 @@ static func valid_targets(b: Battle, caster: Entity, sp: Dictionary) -> Array:
 				continue
 			if caster.team == Battle.PLAYER and b.is_warded(p) and _teleports(sp):
 				continue
+			if sp.shape == "single" and sp.rng > 1 and sp.tgt in ["enemy", "unit"] and b.board.shot_blocked(org(caster), p):
+				continue
 			var u := b.board.unit_at(p)
 			var ok := false
 			match sp.tgt:
@@ -210,7 +212,7 @@ static func tiles_for(b: Battle, caster: Entity, sp: Dictionary, target: Vector2
 						out.append(p)       # a closed door is struck, and stops the beam
 					break           # solid rock, trees, statues stop it
 				out.append(p)
-				if bd.blocking_object_at(p) != null or bd.los_blocking_at(p):
+				if bd.blocking_object_at(p) != null or bd.los_blocking_at(p) or bd.missile_block_at(p):
 					break
 				if sp.shape == "bolt" and bd.unit_at(p) != null:
 					break
@@ -259,6 +261,8 @@ static func tiles_for(b: Battle, caster: Entity, sp: Dictionary, target: Vector2
 					if not bd.inb(q) or bd.los_blocking_at(q) or bd.blocking_object_at(q) != null:
 						break
 					out.append(q)
+					if bd.missile_block_at(q):
+						break
 		"cone":
 			var d := _dir(from, target)
 			for y in range(from.y - r, from.y + r + 1):
@@ -881,6 +885,29 @@ static func _apply_one(b: Battle, ctx: Dictionary, f: Dictionary, tiles: Array, 
 						rp = near[0] if not near.is_empty() else e.pos
 					if rp != e.pos:
 						b.teleport(e, rp)
+		"rewind_pos":
+			for e in targets:
+				if not e.alive or not e.is_unit() or e.has_ab("boss") or e.snap_prev.is_empty():
+					continue
+				var rp2: Vector2i = e.snap_prev.pos
+				if rp2 != e.pos:
+					if not b.board.is_free(rp2):
+						var near2: Array = b.board.free_near(rp2, 3, e)
+						rp2 = near2[0] if not near2.is_empty() else e.pos
+					if rp2 != e.pos:
+						b.teleport(e, rp2)
+						b.msg("%s is pushed back in time." % e.nm)
+		"glyph_cast":
+			var go: Entity = ctx.get("obj")
+			var gt: Entity = ctx.get("trigger")
+			if go != null and gt != null and go.props.has("stored"):
+				var st: Dictionary = go.props["stored"]
+				var owner: Entity = b.ent_by_uid(int(st.owner))
+				if owner != null and owner.alive and DB.spells.has(st.spell):
+					b.msg("The glyph releases %s!" % DB.spells[st.spell].nm)
+					var gsp: Dictionary = DB.spells[st.spell]
+					var gtarget: Vector2i = gt.pos if gsp.tgt != "self" else owner.pos
+					SpellEngine.cast(b, owner, gsp, gtarget, [])
 		"yank":
 			for e in targets:
 				if e.alive and e.is_unit() and caster != null:

@@ -93,6 +93,7 @@ func _init() -> void:
 	test_belts()
 	test_regions()
 	test_decrees()
+	test_unlocks()
 	test_escort_route()
 	test_book_missions()
 	print("\nAUDIT DONE: %d issues, %d warnings" % [issues, warns])
@@ -6245,3 +6246,74 @@ func test_decrees() -> void:
 		b.round_end()
 	if not (near.has_st("weakened") and near.has_st("slowed")):
 		issue("Curse of Ages should last until the foe dies (%s)" % str(near.status.keys()))
+
+func test_unlocks() -> void:
+	var ids := ["wind_wall", "temporal_push", "temporal_wall", "spell_trap_glyph", "symbol_of_waiting", "fire_bolt", "magic_missile", "airstream", "hijack_conjuration", "dismissal", "antilife_shell", "spellburn", "solar_barrier", "undead_legion", "sweeping_flames"]
+	var b := _wx(ids)
+	var pl: Entity = b.player
+	var px: int = pl.pos.x
+	var py: int = pl.pos.y
+	# wind wall stops an aimed spell and a bolt
+	var foe := dummy(b, Vector2i(px + 5, py), 1, 30)
+	b.spawn_object("wind_wall", Vector2i(px + 3, py), 6, pl.team)
+	var sp: Dictionary = DB.spells["magic_missile"]
+	if SpellEngine.valid_targets(b, pl, sp).has(foe.pos):
+		issue("A Wind Wall should stop an aimed single-target spell")
+	var fb: Dictionary = DB.spells["fire_bolt"]
+	var h0 := foe.hp
+	if SpellEngine.valid_targets(b, pl, fb).has(foe.pos):
+		b.cast_spell(pl, "fire_bolt", foe.pos)
+	if foe.hp != h0:
+		issue("A bolt should not pass a Wind Wall")
+	# glyph: store a spell, a foe steps on it, spell fires
+	var b2 := _wx(ids)
+	var p2: Entity = b2.player
+	var f2 := dummy(b2, Vector2i(p2.pos.x + 4, p2.pos.y), 1, 30)
+	b2.cast_spell(p2, "spell_trap_glyph", p2.pos)
+	if not p2.has_st("inscribing"):
+		issue("Spell-Trap Glyph should arm the caster")
+	var casts_before: int = p2.casts_left
+	b2.cast_spell(p2, "magic_missile", f2.pos)
+	if f2.hp != 30:
+		issue("An inscribed spell should not fire when cast")
+	var glyph: Entity = null
+	for o in b2.board.ents:
+		if o.alive and o.kind == Entity.OBJECT and o.def_id == "spell_glyph":
+			glyph = o
+	if glyph == null:
+		issue("Inscribing should create a glyph")
+	else:
+		var mover := dummy(b2, glyph.pos + Vector2i(0, 1) if b2.board.is_free(glyph.pos + Vector2i(0, 1)) else glyph.pos + Vector2i(1, 1), 1, 30)
+		var m0 := mover.hp
+		b2.teleport(mover, glyph.pos)
+		b2.enter_tile(mover, glyph.pos, false)
+		if mover.hp >= m0:
+			issue("A foe stepping on a glyph should take the stored spell (%d -> %d)" % [m0, mover.hp])
+	# temporal push: after moving, the foe is sent back to where it started its last turn
+	var b3 := _wx(ids)
+	var p3: Entity = b3.player
+	var f3 := dummy(b3, Vector2i(p3.pos.x + 4, p3.pos.y), 1, 30)
+	f3.snap_prev = {"pos": Vector2i(p3.pos.x + 6, p3.pos.y), "hp": 30}
+	b3.cast_spell(p3, "temporal_push", f3.pos)
+	if f3.pos != Vector2i(p3.pos.x + 6, p3.pos.y):
+		issue("Temporal Push should send the foe back to its earlier square (at %s)" % str(f3.pos))
+	# antilife shell: living foes cannot enter, undead can
+	var b4 := _wx(ids)
+	var p4: Entity = b4.player
+	b4.spawn_object("antilife_shell", Vector2i(p4.pos.x + 2, p4.pos.y), 8, p4.team)
+	var living := dummy(b4, Vector2i(p4.pos.x + 4, p4.pos.y), 1, 30)
+	living.ab = []
+	if not b4.board.gate_blocks(living, Vector2i(p4.pos.x + 2, p4.pos.y)):
+		issue("Antilife Shell should stop living foes")
+	var dead := dummy(b4, Vector2i(p4.pos.x + 4, p4.pos.y + 1), 1, 30)
+	dead.ab = ["undead"]
+	if b4.board.gate_blocks(dead, Vector2i(p4.pos.x + 2, p4.pos.y)):
+		issue("Antilife Shell should let the undead through")
+	# spellburn costs HP and grants casts
+	var b5 := _wx(ids)
+	var p5: Entity = b5.player
+	var hp5: int = p5.hp
+	var c5: int = p5.casts_left
+	b5.cast_spell(p5, "spellburn", p5.pos)
+	if p5.hp != hp5 - 3:
+		issue("Spellburn should cost 3 HP (%d -> %d)" % [hp5, p5.hp])

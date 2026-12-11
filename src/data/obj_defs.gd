@@ -167,6 +167,22 @@ static func register() -> void:
 	o("mending_totem", "Totem of Mending", "80d090", "crystal", {"hp": 2, "life": 10, "pulse": {"r": 3, "fx": [Fx.heal(2, "ally")]}})
 	o("pestilence", "Pestilent Ground", "90a030", "cloud", {"hp": 0, "life": 5, "pulse": {"r": 2, "fx": [Fx.st("diseased", 3, 1, "foe"), Fx.dmg(1, "poison", "foe")]}})
 	o("time_shield", "Time Shield", "c0d0ff", "time", {"hp": 0, "life": 5, "pulse": {"r": 2, "fx": [Fx.accelerate()]}})
+	o("spell_glyph", "Spell Glyph", "d0c0ff", "glyph", {"hidden": true, "once": true, "life": 12,
+		"on_enter": {"r": 0, "fx": [Fx.glyph_cast()]}})
+	o("solar_barrier", "Solar Barrier", "fff0b0", "force", {"hp": 0, "life": 6, "gate": "foes",
+		"pulse": {"r": 1, "fx": [Fx.dmg(1, "radiant", "foe")]}})
+	o("antilife_shell", "Antilife Shell", "c0ffd0", "force", {"hp": 0, "life": 8, "gate": "living"})
+	o("temporal_wall", "Temporal Wall", "b0d0ff", "time", {"hp": 0, "life": 5,
+		"on_enter": {"r": 0, "fx": [Fx.rewind_pos()]}})
+	o("gnashing_jaws", "Gnashing Jaws", "c0a070", "caltrops", {"hp": 0, "life": 6, "ground": true,
+		"on_enter": {"r": 0, "fx": [Fx.dmg(2, "phys", "foe"), Fx.st("rooted", 1, 1, "foe")]}})
+	o("retention_zone", "Zone of Retention", "a0a0e0", "cloud", {"hp": 0, "life": 5,
+		"pulse": {"r": 2, "fx": [Fx.st("rooted", 1, 1, "foe"), Fx.dmg(1, "force", "foe")]}})
+	o("thunder_orb", "Thunder Orb", "a0b0ff", "storm", {"hp": 3, "bm": true, "life": 5,
+		"pulse": {"r": 3, "fx": [Fx.dmg(2, "elec", "foe"), Fx.st("slowed", 1, 1, "foe")]}})
+	o("death_candle", "Death Candle", "c0c090", "pedestal", {"hp": 1, "life": 6,
+		"pulse": {"r": 3, "fx": [Fx.dmg(1, "necro", "foe"), Fx.st("diseased", 2, 1, "foe")]}})
+	o("wind_wall", "Wind Wall", "c0e0f0", "storm", {"hp": 0, "mb": true, "life": 6})
 	o("hex_rune", "Hexing Rune", "a060c0", "rune", {"hidden": true, "once": true,
 		"on_enter": {"r": 1, "fx": [Fx.st("hexed", 8, 3)]}})
 	o("eternal_moment", "Eternal Moment", "a0e0ff", "time", {"hp": 0, "life": 3, "pulse": {"r": 2, "fx": [Fx.st("hasted", 1, 1, "ally")]}})

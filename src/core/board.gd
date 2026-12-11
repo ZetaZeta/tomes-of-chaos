@@ -77,6 +77,21 @@ func blocking_object_at(p: Vector2i) -> Entity:
 			return e
 	return null
 
+## Objects that stop missiles (bolts, rays, aimed single-target spells) without blocking movement or sight.
+func missile_block_at(p: Vector2i) -> bool:
+	for e in ents:
+		if e.alive and e.kind == Entity.OBJECT and e.pos == p and e.odef().get("mb", false):
+			return true
+	return false
+
+## True when a missile-blocking object stands on a tile strictly between a and b.
+func shot_blocked(a: Vector2i, b: Vector2i) -> bool:
+	var pts: Array = line(a, b)
+	for i in range(1, pts.size() - 1):
+		if missile_block_at(pts[i]):
+			return true
+	return false
+
 func los_blocking_at(p: Vector2i) -> bool:
 	if tdef(p).get("los", false):
 		return true
@@ -114,6 +129,8 @@ func gate_blocks(e: Entity, p: Vector2i) -> bool:
 		if g == "" or o.props.get("owner_team", -1) == e.team:
 			continue
 		if g == "foes":
+			return true
+		if g == "living" and not (e.has_ab("undead") or e.has_ab("construct")):
 			return true
 		if g == "casters" and Entity.is_caster(e):
 			return true

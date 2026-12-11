@@ -166,6 +166,14 @@ static func max_hp(n: int) -> Dictionary:
 static func rewind() -> Dictionary:
 	return {"k": "rewind"}
 
+## Push in time: send the target back to where it began its previous turn (if that square is free, the nearest free one).
+static func rewind_pos() -> Dictionary:
+	return {"k": "rewind_pos", "side": "foe"}
+
+## Fires the spell stored in a glyph (the object that triggered this effect) at whoever stepped on it.
+static func glyph_cast() -> Dictionary:
+	return {"k": "glyph_cast"}
+
 static func yank() -> Dictionary:
 	return {"k": "yank", "side": ""}
 

@@ -1827,7 +1827,7 @@ func run_obj_effect(o: Entity, spec: Dictionary, trigger_unit: Entity) -> void:
 	var r: int = spec.get("r", 0)
 	var tiles: Array = _disc(o.pos, r) if r > 0 else [o.pos]
 	var team: int = o.props.get("owner_team", -1)
-	var ctx := {"caster": null, "team": team if team != -1 else 1, "origin": o.pos, "target": o.pos, "force": true, "spell": {}}
+	var ctx := {"caster": null, "team": team if team != -1 else 1, "origin": o.pos, "target": o.pos, "force": true, "spell": {}, "obj": o, "trigger": trigger_unit}
 	if team == -1:
 		ctx.team = -5      # level hazards are no one's friend
 	ev("fx", {"vis": "burst" if r > 0 else "pulse", "from": o.pos, "to": o.pos, "tiles": tiles.duplicate(), "col": o.col, "school": "", "id": o.def_id})
@@ -2343,6 +2343,19 @@ func cast_spell(caster: Entity, spell_id: String, target: Vector2i, picks: Array
 	if caster.has_st("fizzle") and rng.randf() < 0.5:
 		msg("%s's spell fizzles out!" % caster.nm)
 		return true
+	if caster.has_st("inscribing"):
+		var cap: int = int(caster.status["inscribing"].n)
+		var okshape: bool = sp.shape in ["single", "burst"] and sp.tgt in ["enemy", "unit", "tile", "free", "self"]
+		if sp.lvl <= cap and okshape and not (sp.fx.size() == 1 and sp.fx[0].k == "st" and sp.fx[0].s == "inscribing"):
+			var spot: Vector2i = target
+			if not board.is_free(spot) or sp.tgt == "self":
+				var nb: Array = board.free_near(caster.pos if sp.tgt == "self" else target, 2)
+				spot = nb[0] if not nb.is_empty() else caster.pos
+			var g := spawn_object("spell_glyph", spot, -2, caster.team)
+			g.props["stored"] = {"spell": spell_id, "owner": caster.uid}
+			use_charge(caster, "inscribing")
+			msg("%s writes %s into a glyph." % [caster.nm, sp.nm])
+			return true
 	if caster.has_st("hung") and not (sp.fx.size() == 1 and sp.fx[0].k == "st" and sp.fx[0].s == "hung"):
 		var held: Array = caster.props.get("hung", [])
 		held.append({"spell": spell_id, "target": target, "picks": picks})

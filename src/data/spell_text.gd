@@ -209,6 +209,8 @@ static func _fx_base(f: Dictionary) -> String:
 		"swap_bodies": return "You and the target swap places and current health (not bosses)"
 		"preserve": return "Corpses here stay fresh: if raised later they come back at full health"
 		"quake": return "The ground cracks: rubble (and sometimes chasms) appear, and everything grounded in the area takes 2 damage and is stunned"
+		"rewind_pos": return "Sends the target back to where it stood at the start of its previous turn"
+		"glyph_cast": return "Releases the spell stored in the glyph at whoever stepped on it"
 		"rewind": return "Return to where you stood and how healthy you were a turn ago (HP never drops), and shed harmful effects"
 		"bind": return "A rampaging creature obeys you again"
 		"portals": return "Opens two linked portals (one beside you, one there). Step into either, leave by the other. %d turns" % f.t

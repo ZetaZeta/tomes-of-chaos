@@ -260,3 +260,7 @@ New games no longer use the fixed library. When battle offers are made, each off
 - **Wyrmling Brood** cut again (wyrmling 3 HP): +8.3 -> +2.5 (rough, sample over-represents these spells). Vile Menagerie +2.6, Avalanche Giant +4.2.
 - **Sealed-in foes:** level generation now cuts a path through rock, lava or water when a foe is walled off (reach probe: 0 unreachable of 1,120 levels).
 - **Spell index** data no longer carries book names.
+
+## Decrees and permanent spells (14 new, gen-only)
+Decrees are battlefield-wide effects held in `Battle.decrees` and applied by `refresh_auras()`, so units that arrive or are summoned later are covered. Timed decrees tick in `round_end`. Spells are `gen_only`, so they appear only in new-game ladder books and old saves are unaffected.
+Sim (2,800 mixed battles, residual vs bucket expectation): Warlord's Banner +1.3, Bulwark of Ages -0.1, Law of Frailty +3.7, Edict of Reckoning -3.7, Endless Winter -0.9, Plague Year +5.3, Hymn of Recovery 0.0, Mass Forgetting +2.5, Chronal Skew -1.6, Rain of Stars +2.3, Oath of Iron +0.6, Unending Vigour -0.4, Curse of Ages +1.3, Everlasting Flame +3.3 (SE about 1.5-2). No outliers, so no tuning.

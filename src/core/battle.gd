@@ -56,6 +56,45 @@ func _init(p_seed: int = 0) -> void:
 	else:
 		rng.seed = p_seed
 
+## Active decrees: [{"id", "team", "t"}], t = rounds left (0 = the rest of the battle).
+var decrees: Array = []
+
+func add_decree(id: String, team: int, rounds: int) -> void:
+	for d in decrees:
+		if d.id == id and d.team == team:
+			d.t = 0 if rounds <= 0 else maxi(int(d.t), rounds) if int(d.t) > 0 else 0
+			refresh_auras()
+			return
+	decrees.append({"id": id, "team": team, "t": rounds})
+	aura_live = true
+	ev("decree", {"id": id})
+	msg("%s takes hold of the battlefield." % DB.DECREES[id].nm)
+	refresh_auras()
+
+func decree_names(team: int) -> Array:
+	var out: Array = []
+	for d in decrees:
+		if d.team == team:
+			out.append(DB.DECREES[d.id].nm + ((" (%d)" % d.t) if int(d.t) > 0 else ""))
+	return out
+
+func _decree_ticks() -> void:
+	for d in decrees.duplicate():
+		var def: Dictionary = DB.DECREES[d.id]
+		for u in board.units().duplicate():
+			if not u.alive:
+				continue
+			if u.team == d.team and int(def.get("heal", 0)) > 0:
+				heal(u, int(def.heal))
+			elif u.team != d.team and def.has("dmg"):
+				deal_damage(null, u, int(def.dmg[0]), str(def.dmg[1]), {"spell": true})
+		if int(d.t) > 0:
+			d.t = int(d.t) - 1
+			if int(d.t) == 0:
+				decrees.erase(d)
+				msg("%s fades." % def.nm)
+	refresh_auras()
+
 const AURA_EV := ["move", "teleport", "die", "remove", "spawn"]
 var aura_live: bool = false
 var remote_live: bool = false
@@ -97,6 +136,16 @@ func refresh_auras() -> void:
 	_aura_busy = true
 	var want := {}
 	var units := board.units()
+	for d in decrees:
+		var def: Dictionary = DB.DECREES[d.id]
+		for u in units:
+			if not u.alive:
+				continue
+			var dl: Array = def.get("ally", []) if u.team == d.team else def.get("foe", [])
+			for pair in dl:
+				if not want.has(u.uid):
+					want[u.uid] = {}
+				want[u.uid][pair[0]] = maxi(int(want[u.uid].get(pair[0], 0)), int(pair[1]))
 	for src in units:
 		if not src.alive:
 			continue
@@ -2955,6 +3004,7 @@ func round_end() -> void:
 	ev("round_end", {"round": round_no})
 	_belts_tick()
 	_aura_ticks()
+	_decree_ticks()
 	_return_banished()
 	_tick_tod()
 	_tick_weather()

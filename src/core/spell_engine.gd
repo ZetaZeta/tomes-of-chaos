@@ -1740,6 +1740,9 @@ static func _apply_one(b: Battle, ctx: Dictionary, f: Dictionary, tiles: Array, 
 				b.deal_damage(null, caster, int(f.n), "necro", {"raw": true})
 		"set_weather":
 			b.set_weather(f.w, int(f.rounds))
+		"decree":
+			if caster != null:
+				b.add_decree(f.id, caster.team, int(f.rounds))
 		"by_weather":
 			var wl: Array = f.get(b.weather, [])
 			if wl.is_empty():

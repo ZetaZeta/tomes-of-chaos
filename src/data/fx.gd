@@ -99,6 +99,10 @@ static func extend(n: int = 2) -> Dictionary:
 	return {"k": "extend", "n": n}
 
 ## Make the target's beneficial effects last for the whole battle (a few, like invisibility, can't be).
+## A battlefield decree (see DB.DECREES): applies to a whole side for `rounds` rounds, or the rest of the battle when 0.
+static func decree(id: String, rounds: int = 0) -> Dictionary:
+	return {"k": "decree", "id": id, "rounds": rounds}
+
 static func permanent() -> Dictionary:
 	return {"k": "permanent"}
 

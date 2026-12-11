@@ -107,6 +107,8 @@ static func register() -> void:
 	var by_school := {}
 	for id in DB.spell_order:
 		var s: Dictionary = DB.spells[id]
+		if s.get("gen_only", false):
+			continue      # newer spells only appear in books written in new games, so older saves' books never shift
 		if not by_school.has(s.school):
 			by_school[s.school] = []
 		by_school[s.school].append(id)

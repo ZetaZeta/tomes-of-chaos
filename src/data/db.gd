@@ -93,6 +93,21 @@ static var TERRAIN := {
 # ---------------------------------------------------------------- statuses
 # bad: harmful. skip: consumed when the unit skips a turn (instead of ticking).
 # dot: [dmg,type] at the start of the owner's phase.  mind: blocked by Blessed.
+## Battlefield decrees (spells with Fx.decree): the whole battle (or a number of rounds), for everything on the field, including
+## whatever arrives or is summoned later.  ally / foe are relative to the side that cast it.  "dmg" is dealt to foes and "heal"
+## given to allies at the end of every round.
+static var DECREES := {
+	"warlord_banner": {"nm": "Warlord's Banner", "ally": [["empowered", 1]], "d": "Every creature on your side does +1 damage."},
+	"bulwark_ages": {"nm": "Bulwark of Ages", "ally": [["stoneskin", 1], ["warded", 1]], "d": "Every creature on your side takes 1 less physical damage and 1 less elemental damage."},
+	"law_frailty": {"nm": "Law of Frailty", "foe": [["weakened", 1]], "d": "Every foe's attacks do 1 less damage."},
+	"edict_reckoning": {"nm": "Edict of Reckoning", "foe": [["marked", 1]], "d": "Every foe takes +1 damage from all sources."},
+	"endless_winter": {"nm": "Endless Winter", "foe": [["slowed", 1]], "ally": [["warded", 1]], "d": "Every foe is slowed; your side resists the elements."},
+	"plague_year": {"nm": "Plague Year", "foe": [["diseased", 1]], "dmg": [1, "necro"], "d": "Every foe takes 1 necrotic damage at the end of each round and cannot be healed."},
+	"hymn_recovery": {"nm": "Hymn of Recovery", "heal": 1, "d": "Every creature on your side is healed 1 at the end of each round."},
+	"mass_forgetting": {"nm": "Mass Forgetting", "foe": [["forgetful", 1]], "d": "Every foe forgets anyone more than two tiles away and will not chase."},
+	"chronal_skew": {"nm": "Chronal Skew", "ally": [["hasted", 1]], "foe": [["slowed", 1]], "d": "Your side is hasted and every foe is slowed."},
+}
+
 static var STATUS := {
 	# --- harmful
 	"hotfoot":   {"bad": true, "nm": "Hotfoot", "step_dot": [1, "fire"], "col": Color("ff7030"), "d": "Takes 1 fire damage for every square it walks."},

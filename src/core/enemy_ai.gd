@@ -1604,6 +1604,23 @@ static func _score_special(b: Battle, caster: Entity, f: Dictionary, hit: Array,
 			if wl.is_empty():
 				wl = f.default
 			return _score_list(b, caster, wl, tiles, target, sp) if not wl.is_empty() else 0.0
+		"decree":
+			for d in b.decrees:
+				if d.id == f.id and d.team == caster.team:
+					return 0.0
+			var dd: Dictionary = DB.DECREES[f.id]
+			var n_ally := 0
+			var n_foe := 0
+			for u in b.board.units():
+				if u.alive and u.team == caster.team:
+					n_ally += 1
+				elif u.alive:
+					n_foe += 1
+			var span: float = 5.0 if int(f.rounds) <= 0 else minf(float(f.rounds), 5.0)
+			var val: float = 0.0
+			val += n_ally * (dd.get("ally", []).size() * 0.55 + float(dd.get("heal", 0)) * 0.8)
+			val += n_foe * (dd.get("foe", []).size() * 0.6 + float(dd.get("dmg", [0])[0]) * 1.1)
+			return clampf(val * span / 5.0, 0.0, 9.0)
 		"set_weather":
 			if _v(caster) < 2 or not wx_aware:
 				return 0.7

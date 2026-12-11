@@ -92,6 +92,7 @@ func _init() -> void:
 	test_locks_and_plugs()
 	test_belts()
 	test_regions()
+	test_decrees()
 	test_escort_route()
 	test_book_missions()
 	print("\nAUDIT DONE: %d issues, %d warnings" % [issues, warns])
@@ -6177,3 +6178,56 @@ func test_escort_route() -> void:
 	b2.enter_tile(vv, Vector2i(6, 5))
 	if b2.result != "win":
 		issue("The pilgrim reaching the exit should win the mission (result '%s')" % b2.result)
+
+
+func test_decrees() -> void:
+	var ids := ["warlord_banner", "law_frailty", "plague_year", "hymn_recovery", "rain_of_stars", "oath_iron", "unending_vigour", "curse_ages", "everlasting_flame", "edict_reckoning"]
+	var b := _wx(ids)
+	var pl: Entity = b.player
+	var ally := b.spawn_creature("skeleton", Vector2i(3, 3), pl.team, pl.uid)
+	var foe := dummy(b, Vector2i(9, 5), 1, 30)
+	b.cast_spell(pl, "warlord_banner", pl.pos)
+	if not ally.has_st("empowered") or not pl.has_st("empowered") or foe.has_st("empowered"):
+		issue("Warlord's Banner should empower the caster's side only")
+	var late := b.spawn_creature("skeleton", Vector2i(3, 4), pl.team, pl.uid)
+	if not late.has_st("empowered"):
+		issue("Warlord's Banner should cover a creature summoned later")
+	var foe2 := dummy(b, Vector2i(10, 6), 1, 30)
+	b.cast_spell(pl, "law_frailty", pl.pos)
+	if not (foe.has_st("weakened") and foe2.has_st("weakened")) or ally.has_st("weakened"):
+		issue("Law of Frailty should weaken every foe, including later arrivals, and no ally")
+	# rounds-limited decree: damage each round, then it ends and its statuses go
+	b.cast_spell(pl, "plague_year", pl.pos)
+	var h0 := foe.hp
+	b.round_end()
+	if foe.hp != h0 - 1:
+		issue("Plague Year should hurt every foe each round (%d -> %d)" % [h0, foe.hp])
+	for i in range(5):
+		b.round_end()
+	if foe.has_st("diseased"):
+		issue("Plague Year's sickness should end with the decree")
+	if foe.hp != h0 - 5:
+		issue("Plague Year should last five rounds (%d -> %d)" % [h0, foe.hp])
+	# healing decree
+	ally.hp = 1
+	b.cast_spell(pl, "hymn_recovery", pl.pos)
+	b.round_end()
+	if ally.hp < 2:
+		issue("Hymn of Recovery should heal the caster's side each round")
+	# instant sweep
+	var f3 := dummy(b, Vector2i(11, 9), 1, 10)
+	b.cast_spell(pl, "rain_of_stars", pl.pos)
+	if f3.hp != 8 or ally.hp < 2:
+		issue("Rain of Stars should hit every foe for 2 and no ally (foe %d)" % f3.hp)
+	# permanent single-target spells last the whole battle
+	b.cast_spell(pl, "oath_iron", ally.pos)
+	for i in range(30):
+		b.round_end()
+	if not ally.has_st("stoneskin"):
+		issue("Oath of Iron should last the whole battle")
+	var near := dummy(b, Vector2i(7, 5), 1, 30)
+	b.cast_spell(pl, "curse_ages", near.pos)
+	for i in range(30):
+		b.round_end()
+	if not (near.has_st("weakened") and near.has_st("slowed")):
+		issue("Curse of Ages should last until the foe dies (%s)" % str(near.status.keys()))

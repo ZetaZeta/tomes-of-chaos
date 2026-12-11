@@ -260,6 +260,7 @@ static func _fx_base(f: Dictionary) -> String:
 		"behind": return "You step to the tile directly behind the target, if it is free"
 		"hunter": return "A relentless hunter appears beside you and goes after the target for %d turns, seeing through invisibility and illusion, and its touch stuns" % f.t
 		"pay": return "You pay %d HP" % f.n
+		"decree": return "Decree: %s%s" % [DB.DECREES[f.id].d, (" For %d rounds." % f.rounds) if f.rounds > 0 else " Lasts the rest of the battle, and covers creatures that arrive or are summoned later."]
 		"set_weather": return ("Calls %s for %d rounds (then it clears)" % [f.w, f.rounds]) if (f.w != "clear" and f.rounds > 0) else (("The sky clears" if f.w == "clear" else "Calls %s" % f.w))
 		"by_weather": return _weather_text(f)
 		"thp": return "A pool of %d borrowed HP (max 10) soaks damage before the target's own HP, for up to %d turns" % [f.n, f.t]

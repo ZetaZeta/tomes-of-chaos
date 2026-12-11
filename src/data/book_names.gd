@@ -204,7 +204,7 @@ static func make(school: String, tier: int, tally: Dictionary, used: Dictionary,
 	var themes: Array = tally.keys()
 	themes.sort_custom(func(a, b): return tally[a] > tally[b])
 	var strong: Array = themes.filter(func(t): return tally[t] >= 2)
-	var school_topics: Array = SCHOOL_TOPICS.get(school, ["Magic"])
+	var school_topics: Array = SCHOOL_TOPICS.get(school, BookDefs.TOPICS.get(school, ["Magic"]))
 	var pats: Array = PATTERNS.filter(func(p): return tier >= p[1] and tier <= p[2])
 	for attempt in range(80):
 		var soft: bool = attempt < 40         # first pass: also avoid a pattern already on offer

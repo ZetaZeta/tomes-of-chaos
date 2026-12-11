@@ -109,8 +109,12 @@ func _card(o: Dictionary) -> Control:
 	sp.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	v.add_child(sp)
 	if o.book != "":
-		var b: Dictionary = DB.books[o.book]
-		v.add_child(UIKit.rich("[b]Reward:[/b] [color=%s]%s[/color]\n[color=#9a96aa]%s book, %d spells, up to level %d[/color]" % [UIKit.color_hex(b.col), b.nm, DB.SCHOOLS[b.school].nm, b.spells.size(), b.tier]))
+		var b: Dictionary = o.gb if o.has("gb") else DB.books[o.book]
+		if o.has("gb"):
+			b = {"nm": b.nm, "school": b.school, "tier": b.tier, "col": DB.school_col(b.school)}
+			v.add_child(UIKit.rich("[b]Reward:[/b] [color=%s]%s[/color]\n[color=#9a96aa]%s book, spells up to level %d[/color]" % [UIKit.color_hex(b.col), b.nm, DB.SCHOOLS[b.school].nm, b.tier]))
+		else:
+			v.add_child(UIKit.rich("[b]Reward:[/b] [color=%s]%s[/color]\n[color=#9a96aa]%s book, %d spells, up to level %d[/color]" % [UIKit.color_hex(b.col), b.nm, DB.SCHOOLS[b.school].nm, b.spells.size(), b.tier]))
 	else:
 		v.add_child(UIKit.rich("[b]Reward:[/b] Insight (+1 Mind)"))
 	var btn := UIKit.button("Embark", func(): main.start_battle(o), Vector2(0, 46))

@@ -134,3 +134,112 @@ static func register() -> void:
 			var nm := _book_name(school, tier, i, used_names)
 			DB.add_book({"id": "%s_%d" % [school, i + 1], "nm": nm, "school": school, "tier": tier,
 				"spells": chunk, "col": DB.school_col(school)})
+
+
+# ------------------------------------------------------------------ generated books (new games)
+## In a new game a book is written when it is won: one spell of its top level, then spells of descending level, from what the
+## wizard does not know yet.  Its name is drawn from what ended up inside.
+
+const THEME_TOPICS := {
+	"fire": ["Embers", "Cinders", "Flame", "Brimstone", "the Pyre"],
+	"cold": ["Frost", "Rime", "Winter", "Hoarfrost", "the Long Night"],
+	"elec": ["Thunder", "Lightning", "Static", "Tempests"],
+	"force": ["Force", "Impact", "Raw Power", "Havoc"],
+	"acid": ["Acids", "Vials", "Corrosion", "Residue"],
+	"poison": ["Poisons", "Venom", "Rot", "Toxins"],
+	"necro": ["Graves", "Dread", "the Cold Dead", "Last Breaths"],
+	"holy": ["Light", "Mercy", "Judgement", "Blessings"],
+	"summon": ["Servants", "Summoning", "Bound Things", "the Menagerie", "Pacts"],
+	"heal": ["Mending", "Recovery", "Mercy", "Vigour"],
+	"move": ["Distance", "Thresholds", "Elsewhere", "Waypoints"],
+	"terrain": ["Stone and Water", "Ground", "Barriers", "Shifting Places"],
+	"hex": ["Hexes", "Wills", "Compulsion", "Snares"],
+	"ward": ["Wards", "Aegis", "Seals", "Sanctuary"],
+}
+
+static func _themes(id: String) -> Array:
+	var out: Array = []
+	for f in DB.spells[id].fx:
+		var k: String = f.get("k", "")
+		if k in ["dmg", "burst_burning", "ignite"]:
+			var t: String = f.get("t", "force")
+			if k != "dmg":
+				t = "fire"
+			if THEME_TOPICS.has(t):
+				out.append(t)
+		elif k.begins_with("summon") or k in ["chimera", "conjure_mount", "animate", "raise", "raise_from", "kindred"]:
+			out.append("summon")
+		elif k in ["heal", "heal_over", "restore", "thp", "cleanse"]:
+			out.append("heal")
+		elif k in ["blink", "tele", "swap", "gate", "portals", "dash", "leap_fire", "yank"]:
+			out.append("move")
+		elif k in ["obj", "terr", "carve", "crumble", "quake", "belt", "door_link"]:
+			out.append("terrain")
+		elif k in ["ward", "fortify", "absorb_fire"]:
+			out.append("ward")
+		elif k in ["st", "st_weak", "puppet", "provoke", "goad", "possess"]:
+			out.append("hex")
+	return out
+
+static func _generated_name(school: String, tier: int, spells: Array, used: Dictionary, rng: RandomNumberGenerator) -> String:
+	var tally := {}
+	for id in spells:
+		for t in _themes(id):
+			tally[t] = tally.get(t, 0) + 1
+	var best := ""
+	var n := 1
+	for t in tally:
+		if tally[t] > n:
+			best = t
+			n = tally[t]
+	var topics: Array = THEME_TOPICS[best] if best != "" else TOPICS.get(school, [DB.SCHOOLS[school].nm])
+	var forms: Array = FORMS[clampi(tier, 1, 5)]
+	for k in range(30):
+		var nm: String = "%s of %s" % [forms[rng.randi() % forms.size()], topics[rng.randi() % topics.size()]]
+		if k > 12 and best != "":
+			nm = "%s of %s" % [forms[rng.randi() % forms.size()], TOPICS.get(school, topics)[rng.randi() % TOPICS.get(school, topics).size()]]
+		if not used.has(nm):
+			return nm
+	return "%s of %s %d" % [forms[0], DB.SCHOOLS[school].nm, used.size() + 1]
+
+## Write a book of `school` whose best spell is level `tier` (or the nearest the school can still offer), from spells not in `known`.
+## Returns {} when the school has nothing left to give.
+static func generate(school: String, tier: int, known: Dictionary, used_names: Dictionary, rng: RandomNumberGenerator) -> Dictionary:
+	var pool: Array = []
+	for id in DB.spell_order:
+		var sp: Dictionary = DB.spells[id]
+		if sp.school == school and not known.has(id):
+			pool.append(id)
+	if pool.is_empty():
+		return {}
+	var top := tier
+	var have := {}
+	for id in pool:
+		have[DB.spells[id].lvl] = true
+	if not have.has(top):
+		var best := 0
+		var bd := 99
+		for l in have:
+			var d: int = (tier - l) if l <= tier else (l - tier) * 3
+			if d < bd:
+				bd = d
+				best = l
+		top = best
+	var chosen: Array = []
+	var lvl := top
+	var size := 3 + (1 if rng.randf() < 0.45 else 0) - (1 if rng.randf() < 0.15 else 0)
+	for i in range(size):
+		var cands: Array = pool.filter(func(id): return not chosen.has(id) and DB.spells[id].lvl == lvl and not _clash(chosen, id))
+		var l2 := lvl
+		while cands.is_empty() and l2 > 1:
+			l2 -= 1
+			cands = pool.filter(func(id): return not chosen.has(id) and DB.spells[id].lvl == l2 and not _clash(chosen, id))
+		if cands.is_empty():
+			break
+		chosen.append(cands[rng.randi() % cands.size()])
+		lvl = maxi(1, DB.spells[chosen[-1]].lvl - (1 if rng.randf() < 0.7 else 0))
+	if chosen.is_empty():
+		return {}
+	chosen.sort_custom(func(a, b): return DB.spells[a].lvl > DB.spells[b].lvl)
+	var real_tier: int = DB.spells[chosen[0]].lvl
+	return {"school": school, "tier": real_tier, "spells": chosen, "nm": _generated_name(school, real_tier, chosen, used_names, rng)}

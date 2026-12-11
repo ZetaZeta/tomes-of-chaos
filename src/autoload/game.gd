@@ -59,13 +59,27 @@ func new_game(wizard_name: String) -> void:
 		"level": 1, "wins": 0, "losses": 0, "books": ["primer"],
 		"prepared": [], "offers": [], "bonus_mind": 0, "bonus_hp": 0, "seed": randi(),
 		"history": [], "primer": [], "ver": SAVE_VER,
+		"gen": true, "gbooks": {},      # books are written as they are won (see BookDefs.generate); older saves keep the fixed library
 	}
 	slot = "g%d_%04d" % [int(Time.get_unix_time_from_system()), randi() % 10000]
+	sync_books()
 	s.primer = roll_primer()
 	auto_prepare()
 	make_offers()
 	mark_all_seen()
 	save_game()
+
+## Which library this game reads: the fixed one, or (new games) only the books this wizard has written so far.
+func sync_books() -> void:
+	DB.use_classic_books()
+	if not s.get("gen", false):
+		return
+	DB.books = {"primer": DB.classic_books["primer"]}
+	DB.book_order = ["primer"]
+	for id in s.get("gbooks", {}):
+		var b: Dictionary = s.gbooks[id]
+		DB.books[id] = {"id": id, "nm": b.nm, "school": b.school, "tier": int(b.tier), "spells": b.spells, "col": DB.school_col(b.school)}
+		DB.book_order.append(id)
 
 func save_game() -> void:
 	if s.is_empty():
@@ -97,6 +111,7 @@ func load_game(id: String = "") -> bool:
 		s[k] = int(s.get(k, 0))
 	for o in s.get("offers", []):
 		o["seed"] = int(o.get("seed", 1))
+	sync_books()
 	# drop spells/books that no longer exist (content changes between versions)
 	s.books = s.books.filter(func(b): return DB.books.has(b))
 	if not s.has("primer") or s.primer.is_empty():
@@ -373,9 +388,18 @@ func make_offers() -> void:
 		var obj: String = ["slay_all", "slay_all", "slay_wizard", "retrieve", "retrieve", "survive", "hold", "assassinate", "escort"][rng.randi() % 9]
 		var diff := maxf(0.6, base_difficulty() + mods[i] + rng.randf_range(-0.15, 0.15))
 		var o := {"env": env_id, "obj": obj, "diff": diff, "seed": rng.randi(), "tier": i}
-		o["book"] = _pick_book(env_id, i, used_books, rng)
-		if o.book != "":
-			used_books[o.book] = true
+		if s.get("gen", false):
+			var gb := _write_offer_book(env_id, i, used_books, rng)
+			o["book"] = "new" if not gb.is_empty() else ""
+			if not gb.is_empty():
+				o["gb"] = gb
+				used_books[gb.nm] = true
+				for sid in gb.spells:
+					used_books[sid] = true
+		else:
+			o["book"] = _pick_book(env_id, i, used_books, rng)
+			if o.book != "":
+				used_books[o.book] = true
 		offers.append(o)
 	s.offers = offers
 
@@ -407,6 +431,43 @@ func _pick_book(env_id: String, tier_slot: int, used: Dictionary, rng: RandomNum
 			best = id
 	return best
 
+## New games: the book is written when the offer is made (so its name can hint at the contents) but the spells stay hidden until it is won.
+func _write_offer_book(env_id: String, tier_slot: int, used: Dictionary, rng: RandomNumberGenerator) -> Dictionary:
+	var schools: Array = DB.envs[env_id].books
+	var want: float = 1.0 + s.wins * 0.45 + tier_slot * 0.7
+	var known := _known_set()
+	for k in used:
+		known[k] = true      # spells already inside another offered book
+	var open: Array = []
+	var all: Array = []
+	for sc in DB.SCHOOLS:
+		var left := false
+		for id in DB.spell_order:
+			if DB.spells[id].school == sc and not known.has(id):
+				left = true
+				break
+		if left:
+			all.append(sc)
+			if sc in schools:
+				open.append(sc)
+	var from: Array = open if not open.is_empty() else all
+	if from.is_empty():
+		return {}
+	var sc: String = from[rng.randi() % from.size()]
+	var tier := clampi(int(round(want + rng.randf_range(-0.4, 0.4))), 1, 5)
+	var names := used.duplicate()
+	for id in s.get("gbooks", {}):
+		names[s.gbooks[id].nm] = true
+	return BookDefs.generate(sc, tier, known, names, rng)
+
+func _known_set() -> Dictionary:
+	var k := {}
+	for id in known_spells():
+		k[id] = true
+	for id in s.get("primer", []):
+		k[id] = true
+	return k
+
 func start_battle(offer: Dictionary) -> Battle:
 	var spells: Array = s.prepared.duplicate()
 	var b := LevelGen.generate(offer.env, offer.diff, offer.obj, offer.seed, {
@@ -418,7 +479,16 @@ func finish_battle(b: Battle, offer: Dictionary) -> Dictionary:
 	var res := {"result": b.result, "book": "", "new_spells": [], "level_up": false, "bonus": ""}
 	if b.result == "win":
 		s.wins += 1
-		if offer.book != "" and not s.books.has(offer.book):
+		if offer.get("gb", {}).size() > 0:
+			var nb: Dictionary = offer.gb.duplicate(true)
+			var bid := "g%d" % (s.gbooks.size() + 1)
+			nb["id"] = bid
+			s.gbooks[bid] = nb
+			sync_books()
+			s.books.append(bid)
+			res.book = bid
+			res.new_spells = nb.spells.duplicate()
+		elif offer.book != "" and not s.books.has(offer.book):
 			s.books.append(offer.book)
 			res.book = offer.book
 			res.new_spells = DB.books[offer.book].spells.duplicate()

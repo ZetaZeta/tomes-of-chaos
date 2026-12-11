@@ -59,7 +59,7 @@ func setup(m: Control) -> void:
 	var known := Game.known_spells().size()
 	sv.add_child(UIKit.rich("[b]Wizard level[/b] %d     [b]Durability[/b] %d hits" % [s.level, Game.max_hp()]))
 	sv.add_child(UIKit.rich("[b]Mind[/b] %d / %d prepared     [b]Adventures won[/b] %d" % [Game.mind_used(), Game.mind_cap(), s.wins]))
-	sv.add_child(UIKit.rich("[b]Spell books[/b] %d / %d     [b]Spells known[/b] %d / %d" % [s.books.size(), DB.books.size(), known, DB.spells.size()]))
+	sv.add_child(UIKit.rich("[b]Spell books[/b] %d / %d     [b]Spells known[/b] %d / %d" % [s.books.size(), (s.books.size() if s.get("gen", false) else DB.books.size()), known, DB.spells.size()]))
 	right.add_child(stats)
 	right.add_child(UIKit.label("Prepared for the next adventure:", 16, UIKit.GOLD))
 	var prep := RichTextLabel.new()

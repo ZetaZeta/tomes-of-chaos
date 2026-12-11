@@ -19,7 +19,7 @@ func setup(m: Control) -> void:
 	v.add_child(top)
 	top.add_child(UIKit.label("The Library", 30, UIKit.GOLD))
 	var known := Game.known_spells().size()
-	var info := UIKit.label("   %d of %d spells known · %d of %d books found" % [known, DB.spells.size(), Game.s.books.size(), DB.books.size()], 16, UIKit.DIM)
+	var info := UIKit.label(("   %d of %d spells known · %d books found" % [known, DB.spells.size(), Game.s.books.size()]) if Game.s.get("gen", false) else ("   %d of %d spells known · %d of %d books found" % [known, DB.spells.size(), Game.s.books.size(), DB.books.size()]), 16, UIKit.DIM)
 	info.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	top.add_child(info)
 	top.add_child(UIKit.button("Back to Tower", func(): main.show_tower(), Vector2(160, 36)))

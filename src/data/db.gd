@@ -13,6 +13,8 @@ static var spell_order: Array = []
 static var monsters: Dictionary = {}
 static var objs: Dictionary = {}
 static var books: Dictionary = {}
+static var classic_books: Dictionary = {}     # the fixed library older saves use
+static var classic_order: Array = []
 static var book_order: Array = []
 static var envs: Dictionary = {}
 static var wizards: Dictionary = {}
@@ -411,6 +413,8 @@ static func init() -> void:
 		for s in lst:
 			_add_spell(s)
 	BookDefs.register()
+	classic_books = books.duplicate()
+	classic_order = book_order.duplicate()
 	EnvDefs.register()
 
 static func _add_spell(s: Dictionary) -> void:
@@ -419,6 +423,10 @@ static func _add_spell(s: Dictionary) -> void:
 		return
 	spells[s.id] = s
 	spell_order.append(s.id)
+
+static func use_classic_books() -> void:
+	books = classic_books.duplicate()
+	book_order = classic_order.duplicate()
 
 static func add_book(b: Dictionary) -> void:
 	books[b.id] = b

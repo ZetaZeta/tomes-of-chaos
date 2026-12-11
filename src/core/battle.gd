@@ -329,6 +329,30 @@ func set_terrain_ev(p: Vector2i, t: String) -> void:
 			deal_damage(null, u, 1, "phys")
 
 # ================================================================== damage & health
+## A rough preview of the plain damage a spell's effects would do to `tgt` (resistances and a few common
+## vulnerabilities only; riders, weather and chance are ignored). Returns -1 when the spell does no plain damage.
+func estimate_damage(caster: Entity, sp: Dictionary, tgt: Entity) -> int:
+	if tgt == null or not tgt.alive or not tgt.is_unit():
+		return -1
+	var total := 0
+	var any := false
+	for f in SpellEngine.effective(caster, sp).fx:
+		if f.k != "dmg":
+			continue
+		var side: String = f.get("side", "")
+		if side == "foe" and tgt.team == caster.team:
+			continue
+		if side == "ally" and tgt.team != caster.team:
+			continue
+		any = true
+		var d: int = _type_mod(tgt, f.t, int(f.n))
+		if d > 0 and tgt.has_st("marked"):
+			d += 1
+		if d > 0 and tgt.has_st("sundered"):
+			d += 1
+		total += maxi(d, 0)
+	return total if any else -1
+
 func _type_mod(tgt: Entity, dt: String, n: int) -> int:
 	var d := n
 	if tgt.has_ab("imm:" + dt):

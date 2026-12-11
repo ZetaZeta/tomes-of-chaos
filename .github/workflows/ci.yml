@@ -1,0 +1,35 @@
+name: checks
+on: [push, pull_request]
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    env:
+      GODOT_VERSION: 4.4.1-stable
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Godot
+        run: |
+          curl -sSL -o godot.zip "https://github.com/godotengine/godot/releases/download/${GODOT_VERSION}/Godot_v${GODOT_VERSION}_linux.x86_64.zip"
+          unzip -q godot.zip
+          mv Godot_v${GODOT_VERSION}_linux.x86_64 /usr/local/bin/godot
+          chmod +x /usr/local/bin/godot
+      - name: Import project
+        run: godot --headless --path . --import || true
+      - name: Spell audit (must report 0 issues)
+        run: |
+          godot --headless --path . -s tests/spell_audit.gd 2>&1 | tee audit.txt
+          grep -q "AUDIT DONE: 0 issues" audit.txt
+      - name: Data and battle smoke test (must report 0 fails)
+        run: |
+          godot --headless --path . -s tests/smoke_test.gd 2>&1 | tee smoke.txt
+          grep -q "^FAILS: 0" smoke.txt
+      - name: Undo replay test
+        run: |
+          godot --headless --path . -s tests/undo_test.gd 2>&1 | tee undo.txt
+          grep -q "mismatches 0 of" undo.txt
+      - name: Spellbook generator test
+        run: |
+          godot --headless --path . -s tests/book_gen_test.gd 2>&1 | tee books.txt
+          grep -q "bad 0" books.txt
+      - name: UI smoke
+        run: godot --headless --path . -- --smoke 2>&1 | tee ui.txt | grep -q "SMOKE OK"

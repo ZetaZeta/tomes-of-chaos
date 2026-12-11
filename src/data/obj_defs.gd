@@ -182,6 +182,12 @@ static func register() -> void:
 		"pulse": {"r": 3, "fx": [Fx.dmg(2, "elec", "foe"), Fx.st("slowed", 1, 1, "foe")]}})
 	o("death_candle", "Death Candle", "c0c090", "pedestal", {"hp": 1, "life": 6,
 		"pulse": {"r": 3, "fx": [Fx.dmg(1, "necro", "foe"), Fx.st("diseased", 2, 1, "foe")]}})
+	o("ice_spikes", "Ice Spikes", "b0e8ff", "caltrops", {"hp": 0, "life": 7, "ground": true,
+		"on_enter": {"r": 0, "fx": [Fx.dmg(2, "cold", "foe"), Fx.st("slowed", 2, 1, "foe")]}})
+	o("sound_wall", "Wall of Sound", "e0d0a0", "storm", {"hp": 0, "life": 6, "gate": "casters",
+		"pulse": {"r": 1, "fx": [Fx.dmg(1, "sonic", "foe"), Fx.st("silenced", 1, 1, "foe")]}})
+	o("swirling_scythes", "Swirling Scythes", "d0d0e0", "blade", {"hp": 0, "life": 4,
+		"pulse": {"r": 2, "fx": [Fx.dmg(2, "phys", "foe")]}})
 	o("wind_wall", "Wind Wall", "c0e0f0", "storm", {"hp": 0, "mb": true, "life": 6})
 	o("hex_rune", "Hexing Rune", "a060c0", "rune", {"hidden": true, "once": true,
 		"on_enter": {"r": 1, "fx": [Fx.st("hexed", 8, 3)]}})

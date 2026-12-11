@@ -48,6 +48,9 @@ func setup(m: Control) -> void:
 	bv.init_board(b)
 	selected = b.player
 	await _flush()
+	if replay_log.is_empty() and not Prefs.get_v("seen_guide", false) and not ("--smoke" in OS.get_cmdline_user_args() or "--shots" in OS.get_cmdline_user_args() or "--promo" in OS.get_cmdline_user_args()):
+		Prefs.set_v("seen_guide", true)
+		_show_guide()
 
 var side_panel: VBoxContainer
 
@@ -153,6 +156,9 @@ func _build_ui() -> void:
 	mount_btn = UIKit.button("Mount", func(): if selected != null and selected.alive: _do_mount(selected), Vector2(0, 40))
 	mount_btn.visible = false
 	bh.add_child(mount_btn)
+	var help_btn := UIKit.button("?", func(): _show_guide(), Vector2(40, 40))
+	help_btn.tooltip_text = "How to play"
+	bh.add_child(help_btn)
 	var flee_btn := UIKit.button("Flee", func(): _confirm_flee(), Vector2(0, 40))
 	bh.add_child(flee_btn)
 	var lp := PanelContainer.new()
@@ -903,6 +909,19 @@ func _update_info(p: Vector2i) -> void:
 	txt += ("\n\n" if txt != "" else "") + "[color=#9a96aa]%s[/color]" % tname
 	if b.board.corpses.has(p):
 		txt += "\n[color=#9a96aa]A corpse lies here.[/color]"
+	if mode == "target" and not busy and spell_sel != "" and DB.spells.has(spell_sel) and bv.aoe_tiles.size() > 0:
+		var sp2: Dictionary = DB.spells[spell_sel]
+		var lines := ""
+		for q in bv.aoe_tiles:
+			var t: Entity = b.board.unit_at(q)
+			if t == null:
+				continue
+			var est: int = b.estimate_damage(_cs(), sp2, t)
+			if est >= 0:
+				var col := "ff6050" if est >= t.hp else "e0d090"
+				lines += "\n[color=#%s]%s: about %d damage%s[/color]" % [col, t.nm, est, " (would be defeated)" if est >= t.hp else " (%d HP left)" % (t.hp - est)]
+		if lines != "":
+			txt = "[b]Preview[/b]" + lines + "\n\n" + txt
 	info.text = txt
 
 # ================================================================== input
@@ -913,7 +932,6 @@ func _gui_input(ev: InputEvent) -> void:
 		var p := _tile_at_mouse()
 		if p != bv.hover_tile:
 			bv.hover_tile = p
-			_hover_info(p)
 			_show_threat(p)
 			bv.aoe_tiles = []
 			if mode == "target" and not busy:
@@ -924,6 +942,7 @@ func _gui_input(ev: InputEvent) -> void:
 						bv.aoe_tiles.append(p)
 				elif bv.target_tiles.has(p) or sp.tgt == "self":
 					bv.aoe_tiles = SpellEngine.tiles_for(b, _cs(), sp, p)
+			_hover_info(p)
 	elif ev is InputEventMouseButton and ev.pressed:
 		if ev.button_index == MOUSE_BUTTON_LEFT:
 			if ev.device == InputEvent.DEVICE_ID_EMULATION:
@@ -1234,8 +1253,15 @@ func _undo() -> void:
 	var keep: Array = b.action_log.slice(0, b.action_log.size() - 1)
 	main.start_battle(offer, keep)
 
-func _end_turn() -> void:
+func _end_turn(force: bool = false) -> void:
 	if busy or finished or b.phase != "player" or b.result != "":
+		return
+	# Ending a turn without having done anything (while there was something to do) asks first. Waiting is part of
+	# survive and hold missions, so those never ask.
+	var waits: bool = str(b.objective.get("type", "")) in ["survive", "hold"]
+	if not force and not waits and b.action_log.size() == b.turn_mark and not b.board.units_of(Battle.ENEMY).is_empty() \
+			and ((b.player.casts_left > 0 and not b.player.spells.is_empty() and b.can_cast(b.player)) or b.player.moves_left > 0):
+		UIKit.confirm(self, "End turn?", "You have not moved, attacked or cast anything this turn. End it anyway?", "End turn", func(): _end_turn(true), "Keep playing")
 		return
 	mode = "idle"
 	busy = true
@@ -1246,6 +1272,11 @@ func _end_turn() -> void:
 	await _flush()
 	if b.player.alive:
 		selected = b.player
+
+const GUIDE := "Your wizard (gold ring) acts each turn: move, strike, and cast.\n\n- Click a blue tile to walk; click an enemy next to you to attack.\n- Spells are single use. Pick one in the list on the right, then click a highlighted target. Hover to see the area and a damage preview.\n- You prepare a limited number of spells before each battle, paying their Mind cost.\n- The eye button shows how far every enemy can walk and strike.\n- Z undoes your last action. Space ends your turn.\n- Win by clearing the objective (shown at the top). Lose when your wizard falls.\n- Winning lets you take a new spellbook for your library."
+
+func _show_guide() -> void:
+	UIKit.confirm(self, "How to play", GUIDE, "Got it", func(): Prefs.set_v("seen_guide", true), "Close")
 
 func _confirm_flee() -> void:
 	if finished or busy:

@@ -97,6 +97,8 @@ func _init() -> void:
 	test_sight()
 	test_recur()
 	test_react()
+	test_bound_decree()
+	test_ai_decree()
 	test_escort_route()
 	test_book_missions()
 	print("\nAUDIT DONE: %d issues, %d warnings" % [issues, warns])
@@ -6394,3 +6396,29 @@ func test_react() -> void:
 			issue("Retort: the default answer should strike back (foe %d -> %d)" % [h0, foe.hp])
 		elif mode == "decline" and foe.hp < h0:
 			issue("Declining a reaction must not use it (foe %d -> %d)" % [h0, foe.hp])
+
+func test_bound_decree() -> void:
+	var b := _wx(["law_frailty"])
+	var pl: Entity = b.player
+	var cap := b.spawn_creature("banner_captain", Vector2i(pl.pos.x + 5, pl.pos.y), Battle.ENEMY, -1)
+	cap.spells = ["law_frailty"]
+	SpellEngine.cast(b, cap, DB.spells["law_frailty"], cap.pos, [])
+	if not b.decrees.any(func(d): return d.id == "law_frailty" and d.team == Battle.ENEMY):
+		issue("An enemy caster should be able to raise a decree")
+	if not pl.has_st("weakened"):
+		issue("An enemy Law of Frailty should weaken the wizard")
+	b.deal_damage(null, cap, 99, "phys", {"raw": true})
+	b.refresh_auras()
+	if not b.decrees.is_empty() or pl.has_st("weakened"):
+		issue("A creature's decree should end when its caster dies")
+
+func test_ai_decree() -> void:
+	var b := _wx([])
+	var pl: Entity = b.player
+	for e in b.board.units_of(Battle.ENEMY).duplicate():
+		b.remove_entity(e, "test")
+	var cap := b.spawn_creature("banner_captain", Vector2i(pl.pos.x + 5, pl.pos.y), Battle.ENEMY, -1)
+	b.spawn_creature("goblin", Vector2i(pl.pos.x + 6, pl.pos.y + 1), Battle.ENEMY, -1)
+	b.end_player_phase()
+	if not b.decrees.any(func(d): return d.id == "warlord_banner" and d.team == Battle.ENEMY):
+		issue("A Banner Captain should raise its banner on its own (caster alive %s, spells %s)" % [cap.alive, str(cap.spells)])

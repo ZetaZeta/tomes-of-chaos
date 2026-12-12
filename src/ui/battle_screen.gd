@@ -577,7 +577,10 @@ func _refresh() -> void:
 		top_label.text += "  ·  " + b.weather_name()
 	var dn: Array = b.decree_names(b.player.team)
 	if not dn.is_empty():
-		top_label.text += "  ·  " + ", ".join(dn)
+		top_label.text += "  ·  Your decrees: " + ", ".join(dn)
+	var dn2: Array = b.decree_names(Battle.ENEMY)
+	if not dn2.is_empty():
+		top_label.text += "  ·  Enemy decrees (end with their caster): " + ", ".join(dn2)
 	if b.lever_pos() != Vector2i(-1, -1):
 		top_label.text += "  ·  Locked doors: step on the floor lever"
 	bv.queue_redraw()

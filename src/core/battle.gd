@@ -59,13 +59,13 @@ func _init(p_seed: int = 0) -> void:
 ## Active decrees: [{"id", "team", "t"}], t = rounds left (0 = the rest of the battle).
 var decrees: Array = []
 
-func add_decree(id: String, team: int, rounds: int) -> void:
+func add_decree(id: String, team: int, rounds: int, src: int = -1) -> void:
 	for d in decrees:
 		if d.id == id and d.team == team:
 			d.t = 0 if rounds <= 0 else maxi(int(d.t), rounds) if int(d.t) > 0 else 0
 			refresh_auras()
 			return
-	decrees.append({"id": id, "team": team, "t": rounds})
+	decrees.append({"id": id, "team": team, "t": rounds, "src": src})
 	aura_live = true
 	ev("decree", {"id": id})
 	msg("%s takes hold of the battlefield." % DB.DECREES[id].nm)
@@ -136,6 +136,13 @@ func refresh_auras() -> void:
 	_aura_busy = true
 	var want := {}
 	var units := board.units()
+	# a decree cast by a creature (not by the wizard) ends when its caster does
+	for d in decrees.duplicate():
+		if int(d.get("src", -1)) >= 0:
+			var se := ent_by_uid(int(d.src))
+			if se == null or not se.alive:
+				decrees.erase(d)
+				msg("%s fades with its caster." % DB.DECREES[d.id].nm)
 	for d in decrees:
 		var def: Dictionary = DB.DECREES[d.id]
 		for u in units:

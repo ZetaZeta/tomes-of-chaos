@@ -7,7 +7,7 @@ static func list() -> Array:
 	var G := {"selective": true, "gen_only": true}
 	L.append(SB.row_wall("oracles_window", "Oracle's Window", "illusion", 2, 4, 3, [Fx.obj("windowpane")],
 		"A short sheet of one-way glass: your side sees and shoots through it, foes cannot. Anyone can walk through. Lasts 8 turns.", G))
-	L.append(SB.bolt("tireless_hand", "Tireless Hand", "kinetic", 2, 5, [Fx.push(2, "foe")],
+	L.append(SB.bolt("tireless_hand", "Tireless Hand", "evocation", 2, 5, [Fx.push(2, "foe")],
 		"An invisible hand shoves a foe two squares. Comes back every 2 turns.", {"selective": true, "gen_only": true, "cd": 2}))
 	L.append(SB.bolt("patient_frost", "Patient Frost", "cryomancy", 3, 5, [Fx.st("slowed", 2, 1, "foe"), Fx.dmg(1, "cold", "foe")],
 		"A creeping chill: 1 cold damage and the foe is slowed. Comes back every 3 turns.", {"selective": true, "gen_only": true, "cd": 3}))

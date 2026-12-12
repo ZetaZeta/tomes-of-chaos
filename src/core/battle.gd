@@ -605,6 +605,8 @@ func _deal_damage(src: Entity, tgt: Entity, n: int, dt: String, opts: Dictionary
 		return 0
 	if d <= 0:
 		ev("block", {"id": tgt.uid, "why": "resist"})
+		if tgt.has_ab("rubber") and tgt.alive:
+			_split(tgt)       # a blow that cannot hurt it still pinches it in two
 		return 0
 	if tgt.has_st("cocoon"):
 		ev("block", {"id": tgt.uid, "why": "shield"})
@@ -886,18 +888,8 @@ func _deal_damage(src: Entity, tgt: Entity, n: int, dt: String, opts: Dictionary
 	if tgt.has_st("pacified"):
 		remove_status(tgt, "pacified")
 	# splitting
-	if tgt.has_ab("split") and tgt.hp >= 2:
-		var spots := board.free_near(tgt.pos, 1)
-		if not spots.is_empty():
-			var half := tgt.hp / 2
-			tgt.hp -= half
-			var c := spawn_creature(tgt.def_id, spots[0], tgt.team, tgt.owner_uid)
-			c.hp = half
-			c.max_hp = maxi(1, half)
-			c.moves_left = 0
-			c.attacks_left = 0
-			ev("hp", {"id": tgt.uid, "hp": tgt.hp})
-			ev("hp", {"id": c.uid, "hp": c.hp})
+	if tgt.has_ab("split") or tgt.has_ab("rubber"):
+		_split(tgt)
 	# rebound: whoever hurts you from afar is hurt in return
 	if tgt.has_st("rebound") and src != null and src != tgt and src.alive and not opts.get("melee", false) \
 			and not opts.get("echo", false) and src.is_unit():
@@ -909,6 +901,32 @@ func _deal_damage(src: Entity, tgt: Entity, n: int, dt: String, opts: Dictionary
 		if tgt.has_st("fireshield"):
 			deal_damage(tgt, src, 1, "fire")
 	return d
+
+## A blob divides: half its HP goes to a new one beside it. At most 14 of a kind per side, so a swarm cannot run away with the level.
+func _split(tgt: Entity, keep_hp: bool = false) -> Entity:
+	if not tgt.alive or tgt.hp < 2:
+		return null
+	var same := 0
+	for u in board.units():
+		if u.alive and u.def_id == tgt.def_id and u.team == tgt.team:
+			same += 1
+	if same >= 14:
+		return null
+	var spots := board.free_near(tgt.pos, 1)
+	if spots.is_empty():
+		return null
+	var half := tgt.hp / 2
+	tgt.hp -= half
+	var c := spawn_creature(tgt.def_id, spots[0], tgt.team, tgt.owner_uid)
+	c.hp = half
+	c.max_hp = maxi(1, half)
+	c.moves_left = 0
+	c.attacks_left = 0
+	if tgt.has_st("rampage"):
+		apply_status(c, "rampage", 99, 1, null)
+	ev("hp", {"id": tgt.uid, "hp": tgt.hp})
+	ev("hp", {"id": c.uid, "hp": c.hp})
+	return c
 
 func _damage_object(src: Entity, o: Entity, n: int, dt: String) -> int:
 	var od := o.odef()
@@ -2700,6 +2718,15 @@ func start_turn(e: Entity) -> void:
 					apply_status(u, "weakened", 1, 1, e)
 	if e.has_ab("regen"):
 		heal(e, 1)
+	if e.has_ab("bud"):
+		# feeds on the dungeon and divides on its own
+		e.max_hp = mini(e.max_hp + 1, 8)
+		e.hp = mini(e.hp + 2, e.max_hp)
+		if e.hp >= 3:
+			var kid := _split(e)
+			if kid != null:
+				kid.max_hp = maxi(2, kid.max_hp)
+				msg("%s buds." % e.nm)
 	if e.has_ab("aura_fire") or e.has_ab("aura_cold"):
 		for u in board.units():
 			if u.team != e.team and Board.cheb(u.pos, e.pos) <= 1:

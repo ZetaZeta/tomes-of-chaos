@@ -99,6 +99,7 @@ func _init() -> void:
 	test_react()
 	test_bound_decree()
 	test_ai_decree()
+	test_blobs()
 	test_escort_route()
 	test_book_missions()
 	print("\nAUDIT DONE: %d issues, %d warnings" % [issues, warns])
@@ -6422,3 +6423,29 @@ func test_ai_decree() -> void:
 	b.end_player_phase()
 	if not b.decrees.any(func(d): return d.id == "warlord_banner" and d.team == Battle.ENEMY):
 		issue("A Banner Captain should raise its banner on its own (caster alive %s, spells %s)" % [cap.alive, str(cap.spells)])
+
+func test_blobs() -> void:
+	var b := _wx([])
+	var pl: Entity = b.player
+	for e in b.board.units_of(Battle.ENEMY).duplicate():
+		b.remove_entity(e, "test")
+	var j := b.spawn_creature("rubber_jelly", Vector2i(pl.pos.x + 2, pl.pos.y), Battle.ENEMY, -1)
+	var n0 := b.board.units_of(Battle.ENEMY).size()
+	b.deal_damage(pl, j, 1, "phys", {"melee": true})   # resisted to 0
+	if b.board.units_of(Battle.ENEMY).size() != n0 + 1:
+		issue("A Rubber Jelly should split even when a blow does no damage")
+	for i in range(30):
+		for u in b.board.units_of(Battle.ENEMY).duplicate():
+			b.deal_damage(pl, u, 1, "phys", {"melee": true})
+	if b.board.units_of(Battle.ENEMY).size() > 14:
+		issue("Jelly swarm exceeded its cap: %d" % b.board.units_of(Battle.ENEMY).size())
+	# self-budding ooze
+	var b2 := _wx([])
+	for e in b2.board.units_of(Battle.ENEMY).duplicate():
+		b2.remove_entity(e, "test")
+	var o := b2.spawn_creature("ravenous_ooze", Vector2i(b2.player.pos.x + 6, b2.player.pos.y), Battle.ENEMY, -1)
+	for r in range(6):
+		b2.end_player_phase()
+	var cnt := b2.board.units_of(Battle.ENEMY).size()
+	if cnt < 3 or cnt > 14:
+		issue("Ravenous Ooze should multiply on its own but stay under the cap (got %d)" % cnt)

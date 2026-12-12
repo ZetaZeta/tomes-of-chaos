@@ -431,7 +431,8 @@ func run_mix(n: int, seed_: int, need: Array = []) -> void:
 	for nid in need:
 		role_need[["summon", "damage", "support"].find(_role(DB.spells[nid]))] += 1
 	for nid in need:
-		var nkey := "%s%d" % [_role(DB.spells[nid]), DB.spells[nid].lvl]
+		# level 6+ spells have no slot of their own: they stand in for a level-5 spell of their role
+		var nkey := "%s%d" % [_role(DB.spells[nid]), mini(int(DB.spells[nid].lvl), 5)]
 		if not need_by_key.has(nkey):
 			need_by_key[nkey] = []
 		need_by_key[nkey].append(nid)

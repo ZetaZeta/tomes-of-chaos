@@ -19,7 +19,7 @@ static func sp(id: String, nm: String, school: String, lvl: int, tgt: String, rn
 		"shape": shape, "r": r, "fx": fx, "flavour": flavour,
 		"los": opts.get("los", true), "hole": opts.get("hole", false), "ring": opts.get("ring", false),
 		"starter": opts.get("starter", false), "vis": opts.get("vis", ""),
-		"selective": opts.get("selective", false), "gen_only": opts.get("gen_only", false),
+		"selective": opts.get("selective", false), "gen_only": opts.get("gen_only", false), "cd": opts.get("cd", 0),
 	}
 	if d.selective:
 		# Selective spells never hurt allies.

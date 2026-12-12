@@ -95,6 +95,7 @@ func _init() -> void:
 	test_decrees()
 	test_unlocks()
 	test_sight()
+	test_recur()
 	test_escort_route()
 	test_book_missions()
 	print("\nAUDIT DONE: %d issues, %d warnings" % [issues, warns])
@@ -6284,6 +6285,8 @@ func test_unlocks() -> void:
 	for o in b2.board.ents:
 		if o.alive and o.kind == Entity.OBJECT and o.def_id == "spell_glyph":
 			glyph = o
+	if p2.has_st("inscribing"):
+		issue("Inscribing should be spent after one spell")
 	if glyph == null:
 		issue("Inscribing should create a glyph")
 	else:
@@ -6336,3 +6339,35 @@ func test_sight() -> void:
 		issue("The owner should be able to target through a Windowpane")
 	if not b.board.can_enter(foe, Vector2i(pl.pos.x + 2, pl.pos.y)):
 		issue("A Windowpane should not block walking")
+
+func test_recur() -> void:
+	var ids := ["recurring_spark", "chorus_of_many", "magic_missile", "unquiet_dead"]
+	var b := _wx(ids)
+	var pl: Entity = b.player
+	pl.casts_left = 9
+	var foe := dummy(b, Vector2i(pl.pos.x + 4, pl.pos.y), 1, 30)
+	b.cast_spell(pl, "recurring_spark", foe.pos)
+	if not pl.spells.has("recurring_spark"):
+		issue("A recurring spell should stay in the book")
+	if SpellEngine.valid_targets(b, pl, DB.spells["recurring_spark"]).has(foe.pos):
+		issue("A recurring spell should be on cooldown right after casting")
+	if b.cooldown_left(pl, "recurring_spark") != 2:
+		issue("Cooldown should be 2 (got %d)" % b.cooldown_left(pl, "recurring_spark"))
+	b.round_no += 2
+	if not SpellEngine.valid_targets(b, pl, DB.spells["recurring_spark"]).has(foe.pos):
+		issue("A recurring spell should be ready again after its cooldown")
+	# chorus: two allies echo the next spell
+	var b2 := _wx(ids)
+	var p2: Entity = b2.player
+	p2.casts_left = 9
+	var f2 := dummy(b2, Vector2i(p2.pos.x + 4, p2.pos.y), 1, 30)
+	var a1 := b2.spawn_creature("skeleton", Vector2i(p2.pos.x + 1, p2.pos.y + 1), p2.team, p2.uid)
+	var a2 := b2.spawn_creature("skeleton", Vector2i(p2.pos.x + 1, p2.pos.y - 1), p2.team, p2.uid)
+	b2.cast_spell(p2, "chorus_of_many", p2.pos)
+	var h := f2.hp
+	b2.cast_spell(p2, "magic_missile", f2.pos)
+	var one: int = h - f2.hp
+	if one < 3:
+		issue("Chorus should triple a missile spell (took %d)" % one)
+	if p2.has_st("chorus"):
+		issue("Chorus should be spent after one spell")

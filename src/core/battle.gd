@@ -2321,6 +2321,11 @@ func can_cast(e: Entity) -> bool:
 	return e.alive and e.has_spellbook() and e.casts_left > 0 and not magic_dead(e) and not e.has_st("silenced") \
 		and not e.has_st("stunned") and not e.has_st("frozen") and not e.has_st("petrified") and not e.has_st("asleep") and not e.has_st("feared") and not e.has_st("confused") and not e.has_st("choking") and not e.has_st("pacified") and not e.has_st("peacevow") and not e.has_st("boneless") and not e.has_st("howling") and not e.has_st("feigning") and e.form == ""
 
+## Rounds until a recurring spell (one with a `cd`) can be cast again by this caster; 0 when ready.
+func cooldown_left(caster: Entity, spell_id: String) -> int:
+	var cds: Dictionary = caster.props.get("cds", {})
+	return maxi(0, int(cds.get(spell_id, 0)) - round_no)
+
 func cast_spell(caster: Entity, spell_id: String, target: Vector2i, picks: Array = []) -> bool:
 	if not can_cast(caster) or not caster.spells.has(spell_id):
 		return false
@@ -2353,7 +2358,12 @@ func cast_spell(caster: Entity, spell_id: String, target: Vector2i, picks: Array
 				return false
 	if caster.has_st("concentrating") and not caster.has_st("centered") and not caster.props.get("conc_free", false):
 		remove_status(caster, "concentrating")
-	if not caster.props.get("innate", false):
+	if int(sp.get("cd", 0)) > 0:
+		# a recurring spell stays in the book and comes back after its cooldown
+		var cds: Dictionary = caster.props.get("cds", {})
+		cds[spell_id] = round_no + int(sp.cd)
+		caster.props["cds"] = cds
+	elif not caster.props.get("innate", false):
 		caster.spells.erase(spell_id)       # erases one copy
 	caster.props["cast_n"] = int(caster.props.get("cast_n", 0)) + 1
 	caster.casts_left -= 1
@@ -2377,7 +2387,7 @@ func cast_spell(caster: Entity, spell_id: String, target: Vector2i, picks: Array
 				spot = nb[0] if not nb.is_empty() else caster.pos
 			var g := spawn_object("spell_glyph", spot, -2, caster.team)
 			g.props["stored"] = {"spell": spell_id, "owner": caster.uid}
-			use_charge(caster, "inscribing")
+			remove_status(caster, "inscribing")   # n holds the level cap, not a count
 			msg("%s writes %s into a glyph." % [caster.nm, sp.nm])
 			return true
 	if caster.has_st("hung") and not (sp.fx.size() == 1 and sp.fx[0].k == "st" and sp.fx[0].s == "hung"):
@@ -2398,6 +2408,18 @@ func cast_spell(caster: Entity, spell_id: String, target: Vector2i, picks: Array
 	var prev_idx := casting_idx
 	casting_idx = used_spells.size() - 1 if (caster.team == PLAYER and caster.kind == Entity.WIZARD) else -1
 	SpellEngine.cast(self, caster, sp, target, picks)
+	if caster.has_st("chorus") and not caster.props.get("chorus_echo", false) and sp.lvl <= int(caster.status["chorus"].n) \
+			and not (sp.fx.size() == 1 and sp.fx[0].k == "st" and sp.fx[0].s == "chorus"):
+		remove_status(caster, "chorus")   # n holds the level cap, not a count
+		var echoes := 0
+		for u in board.units_of(caster.team):
+			if echoes >= 2:
+				break
+			if u == caster or not u.alive or u.kind != Entity.CREATURE or Board.cheb(u.pos, caster.pos) > 4:
+				continue
+			echoes += 1
+			msg("%s echoes %s." % [u.nm, sp.nm])
+			SpellEngine.cast(self, u, sp, u.pos if sp.tgt == "self" else target, picks)
 	conc_ctx = null
 	casting_idx = prev_idx
 	if modded:

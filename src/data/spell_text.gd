@@ -374,6 +374,8 @@ static func describe(sp: Dictionary) -> String:
 	for f in sp.fx:
 		parts.append(fx_text(f))
 	lines.append(", ".join(parts) + ".")
+	if int(sp.get("cd", 0)) > 0:
+		lines.append("[b]Recurring:[/b] stays in your book and can be cast again %d turns after each casting." % int(sp.cd))
 	var sts: Array = []
 	_collect_sts(sp.fx, sts, 0)
 	if sp.flavour != "" and not repeats_status(sp.flavour, sts):

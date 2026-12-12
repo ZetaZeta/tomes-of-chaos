@@ -110,6 +110,8 @@ static func _animatable_wall(bd: Board, p: Vector2i) -> bool:
 static func valid_targets(b: Battle, caster: Entity, sp: Dictionary) -> Array:
 	sp = effective(caster, sp)
 	var out: Array = []
+	if int(sp.get("cd", 0)) > 0 and b.cooldown_left(caster, sp.id) > 0:
+		return out
 	if sp.tgt == "self":
 		return [caster.pos]
 	var needs_los: bool = sp.los and not (sp.shape in ["bolt", "line", "cone", "rebound", "phase_line"])

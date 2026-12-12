@@ -643,9 +643,10 @@ func _rebuild_spells() -> void:
 		var btn := Button.new()
 		btn.clip_text = true
 		btn.alignment = HORIZONTAL_ALIGNMENT_LEFT
-		btn.text = "%s %s%s" % [str(i + 1) if i < 9 else " ", sp.nm, " x%d" % counts[id] if counts[id] > 1 else ""]
+		var cdl: int = b.cooldown_left(_cs(), id) if int(sp.get("cd", 0)) > 0 else 0
+		btn.text = "%s %s%s%s" % [str(i + 1) if i < 9 else " ", sp.nm, " x%d" % counts[id] if counts[id] > 1 else "", " (again in %d)" % cdl if cdl > 0 else (" (recurring)" if int(sp.get("cd", 0)) > 0 else "")]
 		btn.add_theme_color_override("font_color", DB.school_col(sp.school).lightened(0.3))
-		btn.disabled = busy or b.phase != "player" or not b.can_cast(_cs())
+		btn.disabled = busy or b.phase != "player" or not b.can_cast(_cs()) or cdl > 0
 		if mode == "target" and spell_sel == id:
 			btn.add_theme_stylebox_override("normal", UIKit.box(Color("4a3a78"), UIKit.GOLD))
 		UIKit.drag_scroll(btn, spell_scroll)

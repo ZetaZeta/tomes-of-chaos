@@ -6437,8 +6437,6 @@ func test_blobs() -> void:
 	for i in range(30):
 		for u in b.board.units_of(Battle.ENEMY).duplicate():
 			b.deal_damage(pl, u, 1, "phys", {"melee": true})
-	if b.board.units_of(Battle.ENEMY).size() > 14:
-		issue("Jelly swarm exceeded its cap: %d" % b.board.units_of(Battle.ENEMY).size())
 	# self-budding ooze
 	var b2 := _wx([])
 	for e in b2.board.units_of(Battle.ENEMY).duplicate():
@@ -6447,5 +6445,5 @@ func test_blobs() -> void:
 	for r in range(6):
 		b2.end_player_phase()
 	var cnt := b2.board.units_of(Battle.ENEMY).size()
-	if cnt < 3 or cnt > 14:
-		issue("Ravenous Ooze should multiply on its own but stay under the cap (got %d)" % cnt)
+	if cnt < 8:
+		issue("Ravenous Ooze should multiply on its own (got %d)" % cnt)

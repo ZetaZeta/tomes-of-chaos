@@ -902,15 +902,9 @@ func _deal_damage(src: Entity, tgt: Entity, n: int, dt: String, opts: Dictionary
 			deal_damage(tgt, src, 1, "fire")
 	return d
 
-## A blob divides: half its HP goes to a new one beside it. At most 14 of a kind per side, so a swarm cannot run away with the level.
+## A blob divides: half its HP goes to a new one beside it. There is no population cap: a swarm taking over the level is part of the design.
 func _split(tgt: Entity, keep_hp: bool = false) -> Entity:
 	if not tgt.alive or tgt.hp < 2:
-		return null
-	var same := 0
-	for u in board.units():
-		if u.alive and u.def_id == tgt.def_id and u.team == tgt.team:
-			same += 1
-	if same >= 14:
 		return null
 	var spots := board.free_near(tgt.pos, 1)
 	if spots.is_empty():

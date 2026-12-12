@@ -23,5 +23,5 @@ static func list() -> Array:
 	L.append(SB.summon("gelatin_titan", "Gelatin Titan", "conjuration", 5, 4, "gelatin_titan", 1,
 		"A vast quivering jelly, resistant to blows and cold, that divides every time it is struck, for friend and foe alike.", G))
 	L.append(SB.sp("ravenous_ooze", "Ravenous Ooze", "conjuration", 4, "free", 4, "single", 0, [Fx.summon_rogue("ravenous_ooze", 1, 2)],
-		"An ooze that feeds on the dungeon and buds a new ooze each turn it can. It answers to no one: after two turns of grace it eats whatever is nearest. Never more than 14 at once.", G))
+		"An ooze that feeds on the dungeon and buds a new ooze each turn it can. It answers to no one: after two turns of grace it eats whatever is nearest.", G))
 	return L

@@ -280,3 +280,9 @@ reaction prompts (retort, flicker, guardian eye) are offered during the stepwise
 enemy decree casters (banner captain, dirge priest, plague doctor, frost hag) bind decrees to their life.
 Blobs: `split` (on damage), `rubber` (also on a fully resisted hit), `bud` (divides on its own each turn). No population cap by design.
 The difficulty retune is still to do and should come next.
+
+## Level 6+ spells (first time simulated)
+The sim's loadouts used to hold only levels 1-5. `need=` runs now let a level 6+ spell stand in for a level-5 slot of its role. 3,000 battles (seeds 9201/9202), 32 spells at level 6-8, 65-470 appearances each (SE 2-5 points; the sim favours the spells with data gaps, so the common ones are tighter):
+Greater Planar Ally +8.2, Call the Warhost +8.1 (known from the 150-pair swap), Dragon's Call +4.8, Elemental Swarm +4.3, Wrathful Skies +4.3, Radial Nova +2.9, Blasphemy +2.5, Phoenix Form +1.5;
+Grand Inscription -9.0, Forlorn Encystment -8.0, Gathering Tempest -8.0, Dampening Field -6.1, Howl of Pandemonium -5.9, Creeping Lava -5.1, Second Chance -3.4, Aura Haste -3.5, Giant Size -3.3; the rest within ±3.
+No spell is more than about 2.7 standard errors off, so nothing was retuned; the weak ones are mostly spells the bot uses badly (inscriptions, fields, terrain). Summons at the top (Planar Ally, Warhost) remain the strongest, as at level 5.

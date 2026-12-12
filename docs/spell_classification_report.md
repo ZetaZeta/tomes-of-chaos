@@ -3523,3 +3523,8 @@ Most "needs a mechanic" rows in the old addenda had been unlocked by later waves
 Also built from existing mechanics: Hijack Conjuration (mutiny on an area), Dismissal, Sweeping Flames, Airstream, Gauntlet of Teeth, Thunder Orb, Death Candle, Undead Legion, Zone of Retention, Eternal Champion; and from the 2nd-edition wizard and priest compendia (names only, the scans are too poor to read): Cold Hand, Darkfire, Sunbolt, Hammer of Justice, Magic Boomerang, Falling Wall, Waves of Sand, Tempestcone, Gauntlet of Winds, Ice Spikes, Wall of Sound, Swirling Scythes, Illusory Artillery, Mass Fanaticism, Dead March, Scrying Mirror, Vampire Dagger, Wildmagic Tempest, Sungate, Wound Bind.
 
 **Still open** (each needs a real new system): per-team line of sight (Windowpane, Mirror Pane), per-creature spell cooldowns and allied spell sharing, a choice prompt for reactions, wall-bound movement (Corner Walker), free-form effects (Wish, Polymorph Any Object), items between fights (Secret Chest). **Sources not available this session:** the Rolemaster Spell User's Companion, GURPS Magic and Mythus text (the PDFs are no longer in the workspace; earlier waves already took what they offered), and Wizards' Spell Compendium 1 (a scan with no text layer).
+
+## Addendum 30: waves 57-58
+Per-team sight (Windowpane, Silvered Glass, Oracle's Window), recurring spells with cooldowns (Recurring Spark, Mending Hum, Pulse of Flame,
+Echoing Ward, Tidal Lash, Unquiet Dead, Tireless Hand, Patient Frost, Ember Ring), chorus/sharing (Chorus of Many, Grand Chorus, Echo Mantle),
+reaction choices (Retort Stance, Flicker Ward, Guardian Eye, Vengeful Ward), and blob summons (Rubber Jelly, Gelatin Titan, Ravenous Ooze). All gen_only.

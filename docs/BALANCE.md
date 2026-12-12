@@ -268,3 +268,15 @@ Sim (2,800 mixed battles, residual vs bucket expectation): Warlord's Banner +1.3
 ## Waves 54-56 (about 60 new gen-only spells), sim results
 Residual win rate vs bucket expectation, 2,800-3,000 mixed battles per batch (SE about 1.5-2.5). First batch: Zone of Retention +13.0 (nine overlapping objects, now one object), Crimson Surge -24.5 and Spellburn -11.5 (self-damage too costly: now 2 HP each, Spellburn level 2, Crimson Surge level 4), Thunder Orb +7.5 (radius 3 to 2); the rest within -4 to +3 (Wind Wall -0.9, Solar Barrier 0.0, Antilife Shell -2.6, Temporal Push +2.6, Temporal Wall -0.8, Spell-Trap Glyph +1.9, Symbol of Waiting -0.3, Hijack -3.3, Dismissal -3.9, Sweeping Flames -0.7, Airstream +1.3, Gauntlet of Teeth -1.1, Death Candle +1.4). Second batch after those changes: Zone +4.6, Spellburn -1.6, Thunder Orb +1.1, Crimson Surge -8.7 (cut to 2 HP), Swirling Scythes +9.8 (nine overlapping objects, now one), Illusory Artillery +5.2, Eternal Champion +3.4; everything else within -4 to +3. Not simulated: Hold Effects, Grand Inscription and Undead Legion (level 6 never reached the loadouts), Fool's Hoard's lure effect is only lightly exercised by the bot.
 Engine notes: `estimate_damage` drives the targeting preview; the end-turn confirm skips survive and hold missions; the audit's soul test now clears random objects left by the mimic spells.
+
+## Waves 57-58 (new systems: per-team sight, cooldowns, chorus, reaction prompts, enemy decrees, blobs)
+Sim: 3,000 battles (mix, seeds 9101/9102), residual win rate vs bucket expectation (points, ±SE):
+Windowpane -1.4, Silvered Glass +0.2, Recurring Spark +0.2, Mending Hum +2.0, Pulse of Flame +2.4, Echoing Ward +0.7,
+Tidal Lash +1.7, Unquiet Dead -0.4, Chorus of Many -0.7, Retort Stance +0.9, Flicker Ward -0.9, Guardian Eye +0.5,
+Oracle's Window -0.6, Tireless Hand +3.9, Patient Frost -0.3, Ember Ring +0.4, Echo Mantle -0.4, Vengeful Ward +1.0,
+Rubber Jelly -0.1, Gelatin Titan +2.2, Ravenous Ooze -2.7. All inside ±4: no retune needed. (Grand Chorus is level 6, not in loadouts.)
+Systems: panes block sight per team (`pane` objects, `owner_team`); recurring spells stay in the book with `cd`; chorus echoes the next spell;
+reaction prompts (retort, flicker, guardian eye) are offered during the stepwise enemy phase and recorded in the "end" action for undo/replay;
+enemy decree casters (banner captain, dirge priest, plague doctor, frost hag) bind decrees to their life.
+Blobs: `split` (on damage), `rubber` (also on a fully resisted hit), `bud` (divides on its own each turn). No population cap by design.
+The difficulty retune is still to do and should come next.

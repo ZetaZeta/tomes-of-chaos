@@ -92,12 +92,18 @@ func shot_blocked(a: Vector2i, b: Vector2i) -> bool:
 			return true
 	return false
 
-func los_blocking_at(p: Vector2i) -> bool:
+## `team` is the viewer's side. A pane (Windowpane) blocks sight only for viewers who are not on the pane's side;
+## with team -1 (viewer unknown) panes block nothing.
+func los_blocking_at(p: Vector2i, team: int = -1) -> bool:
 	if tdef(p).get("los", false):
 		return true
 	for e in ents:
-		if e.alive and e.kind == Entity.OBJECT and e.pos == p and e.odef().get("bl", false):
-			return true
+		if e.alive and e.kind == Entity.OBJECT and e.pos == p:
+			var od: Dictionary = e.odef()
+			if od.get("bl", false):
+				return true
+			if od.get("pane", false) and team != -1 and int(e.props.get("owner_team", -1)) != team:
+				return true
 	return false
 
 # ---------------------------------------------------------------- movement rules
@@ -212,22 +218,22 @@ func line(a: Vector2i, b: Vector2i) -> Array:
 			p.y += sy
 	return pts
 
-func _clear_line(a: Vector2i, b: Vector2i) -> bool:
+func _clear_line(a: Vector2i, b: Vector2i, team: int = -1) -> bool:
 	var pts := line(a, b)
 	for i in range(1, pts.size() - 1):
-		if los_blocking_at(pts[i]):
+		if los_blocking_at(pts[i], team):
 			return false
 	return true
 
 ## Symmetric line of sight (clear in either direction).
 var sight_limit: int = 99
 
-func los(a: Vector2i, b: Vector2i) -> bool:
+func los(a: Vector2i, b: Vector2i, team: int = -1) -> bool:
 	if a == b:
 		return true
 	if cheb(a, b) > sight_limit:
 		return false
-	return _clear_line(a, b) or _clear_line(b, a)
+	return _clear_line(a, b, team) or _clear_line(b, a, team)
 
 ## Dijkstra reach. Returns {pos: cost} for tiles e can reach within `budget`.
 ## `prev` is filled with predecessor map for path reconstruction.

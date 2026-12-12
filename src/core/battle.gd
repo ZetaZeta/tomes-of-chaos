@@ -2040,7 +2040,7 @@ func attack_range_ok(att: Entity, tgt: Entity) -> String:
 	if dist <= reach and (att.has_st("caged") or tgt.has_st("caged")):
 		reach = 0
 	if dist <= reach and att.dmg - (1 if (att.has_st("weakened") or att.has_st("wasting")) else 0) >= 0:
-		if reach == 2 and dist == 2 and not board.los(att.pos, tgt.pos):
+		if reach == 2 and dist == 2 and not board.los(att.pos, tgt.pos, att.team):
 			pass
 		else:
 			return "melee"
@@ -2050,7 +2050,7 @@ func attack_range_ok(att: Entity, tgt: Entity) -> String:
 			rng_ = 1
 		if weather == "gale":
 			rng_ = maxi(1, rng_ - 2)
-		if dist <= rng_ and board.los(att.pos, tgt.pos) and SpellEngine.is_targetable(att, tgt):
+		if dist <= rng_ and board.los(att.pos, tgt.pos, att.team) and SpellEngine.is_targetable(att, tgt):
 			return "ranged"
 	return ""
 
@@ -2202,7 +2202,7 @@ func attack(att: Entity, tgt: Entity) -> bool:
 		for u in board.units():
 			if u.alive and u != tgt and u.team != att.team:
 				var dd := Board.cheb(u.pos, att.pos)
-				if dd <= 5 and dd < nd and board.los(att.pos, u.pos):
+				if dd <= 5 and dd < nd and board.los(att.pos, u.pos, att.team):
 					nd = dd
 					near = u
 		if near != null:
@@ -2259,7 +2259,7 @@ func walk(e: Entity, path: Array) -> void:
 		ev("move", {"id": e.uid, "to": p})
 		if e.alive:
 			for ow in board.units().duplicate():
-				if e.alive and ow.alive and ow.team != e.team and ow.has_st("overwatch") and not ow.has_st("disordered") and Board.cheb(ow.pos, e.pos) <= 6 and board.los(ow.pos, e.pos):
+				if e.alive and ow.alive and ow.team != e.team and ow.has_st("overwatch") and not ow.has_st("disordered") and Board.cheb(ow.pos, e.pos) <= 6 and board.los(ow.pos, e.pos, ow.team):
 					use_charge(ow, "overwatch")
 					msg("%s fires on %s as it advances!" % [ow.nm, e.nm])
 					deal_damage(ow, e, 2, "phys", {"echo": true})

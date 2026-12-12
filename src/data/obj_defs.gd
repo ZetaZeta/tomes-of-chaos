@@ -192,6 +192,8 @@ static func register() -> void:
 		"on_enter": {"r": 1, "fx": [Fx.dmg(2, "psychic", "foe"), Fx.st("stunned", 1, 1, "foe"), Fx.st("slowed", 2, 1, "foe")]}})
 	o("siren_beacon", "Siren Beacon", "a0f0ff", "crystal", {"lure": true, "hp": 2, "life": 8,
 		"pulse": {"r": 2, "fx": [Fx.st("charmed", 1, 1, "foe"), Fx.dmg(1, "psychic", "foe")]}})
+	o("windowpane", "Windowpane", "d8f0ff", "glass", {"hp": 0, "life": 8, "pane": true})
+	o("silvered_glass", "Silvered Glass", "e8e8f8", "glass", {"hp": 3, "bm": true, "pane": true, "life": 8})
 	o("wind_wall", "Wind Wall", "c0e0f0", "storm", {"hp": 0, "mb": true, "life": 6})
 	o("hex_rune", "Hexing Rune", "a060c0", "rune", {"hidden": true, "once": true,
 		"on_enter": {"r": 1, "fx": [Fx.st("hexed", 8, 3)]}})

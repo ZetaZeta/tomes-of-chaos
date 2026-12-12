@@ -429,6 +429,26 @@ static func object_image(sym: String, col: Color) -> Image:
 			_px(img, 12, 3, col)
 			_px(img, 11, 1, col.lightened(0.3))
 			_px(img, 5, 4, col.lightened(0.3))
+		"glass":
+			# a pane in a thin frame with two bright slashes of reflection
+			_rect(img, 2, 1, 13, 14, Color(col.r, col.g, col.b, 0.28))
+			_rect(img, 2, 1, 13, 1, l)
+			_rect(img, 2, 14, 13, 14, l)
+			_rect(img, 2, 1, 2, 14, l)
+			_rect(img, 13, 1, 13, 14, l)
+			_line(img, 4, 11, 9, 3, Color(1, 1, 1, 0.9))
+			_line(img, 8, 12, 11, 7, Color(1, 1, 1, 0.7))
+			solid = false
+		"caltrops":
+			_tri(img, Vector2(1, 14), Vector2(4, 6), Vector2(7, 14), col)
+			_tri(img, Vector2(6, 14), Vector2(9, 3), Vector2(12, 14), l)
+			_tri(img, Vector2(9, 14), Vector2(12, 7), Vector2(15, 14), col)
+		"blade":
+			_line(img, 3, 3, 13, 13, l)
+			_line(img, 13, 3, 3, 13, l)
+			_line(img, 4, 3, 14, 13, col)
+			_line(img, 12, 3, 2, 13, col)
+			_ellipse(img, 8, 8, 1.6, 1.6, d)
 		"eye":
 			_ellipse(img, 8, 8, 6.5, 4.5, Color.WHITE)
 			_ellipse(img, 8, 8, 3, 3, col)

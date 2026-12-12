@@ -803,7 +803,7 @@ func _threat_of(e: Entity, mv: Dictionary, hit: Dictionary) -> void:
 				var t: Vector2i = q + Vector2i(dx, dy)
 				if t == q or not b.board.inb(t) or walk.has(t) or t == e.pos or hit.has(t):
 					continue
-				if maxi(absi(dx), absi(dy)) > 1 and not b.board.los(q, t):
+				if maxi(absi(dx), absi(dy)) > 1 and not b.board.los(q, t, e.team):
 					continue
 				hit[t] = true
 

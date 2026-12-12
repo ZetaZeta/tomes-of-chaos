@@ -34,7 +34,7 @@ static func take_turn(b: Battle, e: Entity) -> void:
 	if e.dormant:
 		for u in b.board.units_of(Battle.PLAYER):
 			var dd := Board.cheb(u.pos, e.pos)
-			if dd <= e.aggro and (dd <= 2 or b.board.los(u.pos, e.pos)):
+			if dd <= e.aggro and (dd <= 2 or b.board.los(u.pos, e.pos, e.team)):
 				e.dormant = false
 				b.ev("alert", {"id": e.uid})
 				break
@@ -345,7 +345,7 @@ static func _hit_kind_from(b: Battle, e: Entity, p: Vector2i, t: Entity) -> Stri
 	var dist := Board.cheb(p, t.pos)
 	var reach := 2 if e.has_ab("reach") else 1
 	if dist <= reach:
-		if dist == 2 and not b.board.los(p, t.pos):
+		if dist == 2 and not b.board.los(p, t.pos, e.team):
 			pass
 		else:
 			return "melee"
@@ -353,7 +353,7 @@ static func _hit_kind_from(b: Battle, e: Entity, p: Vector2i, t: Entity) -> Stri
 		var r: int = e.ranged[0]
 		if e.has_st("blind"):
 			r = 1
-		if dist <= r and b.board.los(p, t.pos) and SpellEngine.is_targetable(e, t):
+		if dist <= r and b.board.los(p, t.pos, e.team) and SpellEngine.is_targetable(e, t):
 			return "ranged"
 	return ""
 
@@ -760,7 +760,7 @@ static func _wizard_step(b: Battle, e: Entity, hostiles: Array) -> void:
 		# stay in sight of a target: a wizard that hides where nothing can be hit wastes its turn
 		var seen := false
 		for h in near:
-			if Board.cheb(p, h.pos) <= 6 and b.board.los(p, h.pos):
+			if Board.cheb(p, h.pos) <= 6 and b.board.los(p, h.pos, e.team):
 				seen = true
 				break
 		if goal.x >= 0:

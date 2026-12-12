@@ -120,7 +120,7 @@ static func valid_targets(b: Battle, caster: Entity, sp: Dictionary) -> Array:
 				continue
 			if not in_range(caster, p, sp):
 				continue
-			if needs_los and not b.board.los(org(caster), p):
+			if needs_los and not b.board.los(org(caster), p, caster.team):
 				continue
 			if caster.team == Battle.PLAYER and b.is_warded(p) and _teleports(sp):
 				continue
@@ -197,7 +197,7 @@ static func tiles_for(b: Battle, caster: Entity, sp: Dictionary, target: Vector2
 						continue
 					if sp.get("ring", false) and Vector2(p - target).length() <= 1.5:
 						continue            # ring: leave the 3x3 around the centre clear
-					if p != target and not bd.los(target, p):
+					if p != target and not bd.los(target, p, caster.team):
 						continue
 					out.append(p)
 		"line", "bolt":
@@ -212,7 +212,7 @@ static func tiles_for(b: Battle, caster: Entity, sp: Dictionary, target: Vector2
 						out.append(p)       # a closed door is struck, and stops the beam
 					break           # solid rock, trees, statues stop it
 				out.append(p)
-				if bd.blocking_object_at(p) != null or bd.los_blocking_at(p) or bd.missile_block_at(p):
+				if bd.blocking_object_at(p) != null or bd.los_blocking_at(p, caster.team) or bd.missile_block_at(p):
 					break
 				if sp.shape == "bolt" and bd.unit_at(p) != null:
 					break
@@ -233,15 +233,15 @@ static func tiles_for(b: Battle, caster: Entity, sp: Dictionary, target: Vector2
 			var seen := {}
 			for i in range(r):
 				var nxt := cur + step
-				if not bd.inb(nxt) or bd.los_blocking_at(nxt) or bd.blocking_object_at(nxt) != null:
-					var bx: bool = step.x != 0 and (not bd.inb(cur + Vector2i(step.x, 0)) or bd.los_blocking_at(cur + Vector2i(step.x, 0)) or bd.blocking_object_at(cur + Vector2i(step.x, 0)) != null)
-					var by: bool = step.y != 0 and (not bd.inb(cur + Vector2i(0, step.y)) or bd.los_blocking_at(cur + Vector2i(0, step.y)) or bd.blocking_object_at(cur + Vector2i(0, step.y)) != null)
+				if not bd.inb(nxt) or bd.los_blocking_at(nxt, caster.team) or bd.blocking_object_at(nxt) != null:
+					var bx: bool = step.x != 0 and (not bd.inb(cur + Vector2i(step.x, 0)) or bd.los_blocking_at(cur + Vector2i(step.x, 0), caster.team) or bd.blocking_object_at(cur + Vector2i(step.x, 0)) != null)
+					var by: bool = step.y != 0 and (not bd.inb(cur + Vector2i(0, step.y)) or bd.los_blocking_at(cur + Vector2i(0, step.y), caster.team) or bd.blocking_object_at(cur + Vector2i(0, step.y)) != null)
 					if step.x != 0 and step.y != 0 and bx != by:
 						step = Vector2i(-step.x if bx else step.x, -step.y if by else step.y)
 					else:
 						step = -step
 					nxt = cur + step
-					if not bd.inb(nxt) or bd.los_blocking_at(nxt) or bd.blocking_object_at(nxt) != null:
+					if not bd.inb(nxt) or bd.los_blocking_at(nxt, caster.team) or bd.blocking_object_at(nxt) != null:
 						break
 				cur = nxt
 				if cur != from and not seen.has(cur):
@@ -258,7 +258,7 @@ static func tiles_for(b: Battle, caster: Entity, sp: Dictionary, target: Vector2
 				var q: Vector2i = target
 				for i in range(r):
 					q += dv
-					if not bd.inb(q) or bd.los_blocking_at(q) or bd.blocking_object_at(q) != null:
+					if not bd.inb(q) or bd.los_blocking_at(q, caster.team) or bd.blocking_object_at(q) != null:
 						break
 					out.append(q)
 					if bd.missile_block_at(q):
@@ -275,7 +275,7 @@ static func tiles_for(b: Battle, caster: Entity, sp: Dictionary, target: Vector2
 					var v := Vector2(p - from).normalized()
 					if v.dot(d) < 0.70:
 						continue
-					if not bd.los(from, p):
+					if not bd.los(from, p, caster.team):
 						continue
 					out.append(p)
 		"pick":
@@ -304,7 +304,7 @@ static func tiles_for(b: Battle, caster: Entity, sp: Dictionary, target: Vector2
 						continue
 					if sp.rng >= 0 and Board.cheb(from, p) > sp.rng:
 						continue
-					if bd.los(from, p):
+					if bd.los(from, p, caster.team):
 						out.append(p)
 		"all":
 			for y in range(bd.h):
@@ -324,7 +324,7 @@ static func tiles_for(b: Battle, caster: Entity, sp: Dictionary, target: Vector2
 					if hit.has(u) or u == caster:
 						continue
 					var dd := Board.cheb(cur, u.pos)
-					if dd <= 3 and dd < bdist and bd.los(cur, u.pos) and is_targetable(caster, u):
+					if dd <= 3 and dd < bdist and bd.los(cur, u.pos, caster.team) and is_targetable(caster, u):
 						best = u
 						bdist = dd
 				if best == null:
@@ -561,7 +561,7 @@ static func cast(b: Battle, caster: Entity, sp: Dictionary, target: Vector2i, pi
 	if caster.alive and caster.has_st("spellblades") and b.result == "":
 		var cands: Array = []
 		for u in b.board.units():
-			if u.alive and u.team != caster.team and Board.cheb(u.pos, caster.pos) <= 8 and b.board.los(caster.pos, u.pos):
+			if u.alive and u.team != caster.team and Board.cheb(u.pos, caster.pos) <= 8 and b.board.los(caster.pos, u.pos, caster.team):
 				cands.append(u)
 		if not cands.is_empty():
 			var vic: Entity = cands[b.rng.randi() % cands.size()]

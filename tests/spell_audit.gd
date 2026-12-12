@@ -94,6 +94,7 @@ func _init() -> void:
 	test_regions()
 	test_decrees()
 	test_unlocks()
+	test_sight()
 	test_escort_route()
 	test_book_missions()
 	print("\nAUDIT DONE: %d issues, %d warnings" % [issues, warns])
@@ -6320,3 +6321,18 @@ func test_unlocks() -> void:
 	b5.cast_spell(p5, "spellburn", p5.pos)
 	if p5.hp != hp5 - 2:
 		issue("Spellburn should cost 2 HP (%d -> %d)" % [hp5, p5.hp])
+
+func test_sight() -> void:
+	var ids := ["windowpane", "silvered_glass", "magic_missile"]
+	var b := _wx(ids)
+	var pl: Entity = b.player
+	var foe := dummy(b, Vector2i(pl.pos.x + 4, pl.pos.y), 1, 30)
+	b.spawn_object("windowpane", Vector2i(pl.pos.x + 2, pl.pos.y), 8, pl.team)
+	if not b.board.los(pl.pos, foe.pos, pl.team):
+		issue("The pane's owner should see through it")
+	if b.board.los(pl.pos, foe.pos, foe.team):
+		issue("A foe should not see through a Windowpane")
+	if not SpellEngine.valid_targets(b, pl, DB.spells["magic_missile"]).has(foe.pos):
+		issue("The owner should be able to target through a Windowpane")
+	if not b.board.can_enter(foe, Vector2i(pl.pos.x + 2, pl.pos.y)):
+		issue("A Windowpane should not block walking")

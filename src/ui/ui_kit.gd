@@ -50,7 +50,7 @@ static func glass(c: Color, a: float) -> Color:
 
 ## A confirmation prompt in the game's own panel style (dimmed screen, bordered rounded box), instead of the engine's
 ## plain dialog window.  `on_ok` runs only when the player accepts.
-static func confirm(parent: Node, title: String, text: String, ok_text: String, on_ok: Callable, cancel_text: String = "Cancel") -> void:
+static func confirm(parent: Node, title: String, text: String, ok_text: String, on_ok: Callable, cancel_text: String = "Cancel", on_cancel: Callable = Callable()) -> void:
 	var layer := Control.new()
 	layer.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	layer.mouse_filter = Control.MOUSE_FILTER_STOP
@@ -75,7 +75,10 @@ static func confirm(parent: Node, title: String, text: String, ok_text: String, 
 	h.add_theme_constant_override("separation", 10)
 	h.alignment = BoxContainer.ALIGNMENT_END
 	v.add_child(h)
-	h.add_child(button(cancel_text, func(): layer.queue_free(), Vector2(110, 40)))
+	h.add_child(button(cancel_text, func():
+		layer.queue_free()
+		if on_cancel.is_valid():
+			on_cancel.call(), Vector2(110, 40)))
 	h.add_child(button(ok_text, func():
 		layer.queue_free()
 		on_ok.call(), Vector2(110, 40)))

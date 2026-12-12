@@ -96,6 +96,7 @@ func _init() -> void:
 	test_unlocks()
 	test_sight()
 	test_recur()
+	test_react()
 	test_escort_route()
 	test_book_missions()
 	print("\nAUDIT DONE: %d issues, %d warnings" % [issues, warns])
@@ -6371,3 +6372,25 @@ func test_recur() -> void:
 		issue("Chorus should triple a missile spell (took %d)" % one)
 	if p2.has_st("chorus"):
 		issue("Chorus should be spent after one spell")
+
+func test_react() -> void:
+	var ids := ["retort_stance"]
+	for mode in ["use", "decline"]:
+		var b := _wx(ids)
+		var pl: Entity = b.player
+		for e in b.board.units_of(Battle.ENEMY).duplicate():
+			b.remove_entity(e, "test")
+		var foe := b.spawn_creature("goblin", Vector2i(pl.pos.x + 1, pl.pos.y), Battle.ENEMY, -1)
+		foe.dmg = 1
+		foe.hp = 20
+		foe.max_hp = 20
+		b.apply_status(pl, "retort", 8, 2)
+		var h0 := foe.hp
+		var answers: Array = [] if mode == "use" else [false]
+		b.end_player_phase(answers)
+		if pl.hp >= pl.max_hp:
+			issue("Retort test: the goblin never hurt the wizard")
+		elif mode == "use" and foe.hp >= h0:
+			issue("Retort: the default answer should strike back (foe %d -> %d)" % [h0, foe.hp])
+		elif mode == "decline" and foe.hp < h0:
+			issue("Declining a reaction must not use it (foe %d -> %d)" % [h0, foe.hp])

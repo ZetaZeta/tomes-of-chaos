@@ -167,6 +167,23 @@ func _smoke() -> void:
 	for i in range(10):
 		await get_tree().process_frame
 	assert(bs.mode == "idle" and bs.picks.is_empty(), "cast resets targeting")
+	# a reaction offer is asked about, answered and resolved through the real screen
+	var foe: Entity = bs.b.board.units_of(Battle.ENEMY)[0]
+	var spot: Array = bs.b.board.free_near(bs.b.player.pos, 1)
+	if not spot.is_empty():
+		bs.b.teleport(foe, spot[0])
+		bs.b.apply_status(bs.b.player, "retort", 8, 1)
+		bs.b.reaction_offers.append({"u": bs.b.player.uid, "kind": "retort", "src": foe.uid, "at": bs.b.player.uid})
+		get_tree().create_timer(0.3).timeout.connect(func(): bs.reaction_answered.emit(true))
+		await bs._handle_offers()
+		assert(bs.b.reaction_offers.is_empty(), "the offer was answered")
+	# a whole turn ending runs the stepwise enemy phase and returns control
+	await bs._end_turn(true)
+	for i in range(600):
+		if not bs.busy and (bs.b.phase == "player" or bs.b.result != ""):
+			break
+		await get_tree().process_frame
+	assert(bs.b.phase == "player" or bs.b.result != "", "end turn returns to the player")
 	print("SMOKE OK")
 	get_tree().quit()
 

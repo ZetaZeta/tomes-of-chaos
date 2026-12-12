@@ -29,4 +29,11 @@ static func list() -> Array:
 		"Your next spell of level 3 or lower is echoed by up to two of your creatures within four tiles: each casts it again at the same target.", G))
 	L.append(SB.buff("grand_chorus", "Grand Chorus", "enchantment", 6, [Fx.self_st("chorus", 8, 5)],
 		"Your next spell of level 5 or lower is echoed by up to two of your creatures within four tiles: each casts it again at the same target.", G))
+	# ---- reactions you choose: after a foe hurts the unit, you are asked whether to use it
+	L.append(SB.ally("retort_stance", "Retort Stance", "evocation", 2, 4, [Fx.st("retort", 8, 2, "ally")],
+		"For eight turns, the first two times a foe strikes this creature in melee you may choose to let it strike back at once.", G))
+	L.append(SB.ally("flicker_ward", "Flicker Ward", "spatial", 3, 4, [Fx.st("flicker", 8, 1, "ally")],
+		"The next time this creature is hurt, you may choose to let it flicker to the safest square within three tiles.", G))
+	L.append(SB.ally("guardian_eye", "Guardian Eye", "divine", 3, 4, [Fx.st("guardian_eye", 8, 2, "ally")],
+		"For eight turns, twice, when an ally within four tiles is left at 2 HP or less you may choose to heal them for 3.", G))
 	return L

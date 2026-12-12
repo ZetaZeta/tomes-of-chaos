@@ -426,6 +426,12 @@ func _spell_hurts(sp: Dictionary) -> bool:
 	return false
 
 func deal_damage(src: Entity, tgt: Entity, n: int, dt: String, opts: Dictionary = {}) -> int:
+	var dealt := _deal_damage(src, tgt, n, dt, opts)
+	if dealt > 0 and phase == "enemy" and tgt != null and tgt.team == PLAYER and src != null and src.team != PLAYER and tgt.kind != Entity.OBJECT:
+		_offer_reactions(src, tgt, opts)
+	return dealt
+
+func _deal_damage(src: Entity, tgt: Entity, n: int, dt: String, opts: Dictionary = {}) -> int:
 	if tgt == null or not tgt.alive or n <= 0:
 		return 0
 	if tgt.kind == Entity.OBJECT:
@@ -2894,9 +2900,106 @@ func _hatch(e: Entity) -> void:
 		h.attacks_left = 0
 	deal_damage(null, e, 3, "necro", {"raw": true})
 
-func end_player_phase() -> void:
-	if phase != "player" or result != "":
+## ---- reactions the player chooses. A damaged unit with a reaction status is offered a choice after the enemy
+## who hurt it has finished acting. Offers wait in `reaction_offers`; the screen asks (interactive), everything
+## else (replays, the simulator) answers from the recorded answers or by a default policy.
+var reaction_offers: Array = []
+var interactive: bool = false
+var phase_answers: Array = []        # every answer given during this enemy phase, in order (logged with the "end" action)
+var replay_answers: Array = []
+var enemy_queue: Array = []
+
+func _offer_reactions(src: Entity, tgt: Entity, opts: Dictionary) -> void:
+	if tgt.alive and tgt.has_st("retort") and opts.get("melee", false) and src.alive and Board.cheb(src.pos, tgt.pos) <= 1:
+		reaction_offers.append({"u": tgt.uid, "kind": "retort", "src": src.uid, "at": tgt.uid})
+	if tgt.alive and tgt.has_st("flicker") and src.alive:
+		reaction_offers.append({"u": tgt.uid, "kind": "flicker", "src": src.uid, "at": tgt.uid})
+	if tgt.alive and tgt.hp <= 2:
+		for g in board.units_of(PLAYER):
+			if g.alive and g != tgt and g.has_st("guardian_eye") and Board.cheb(g.pos, tgt.pos) <= 4:
+				reaction_offers.append({"u": g.uid, "kind": "guardian", "src": src.uid, "at": tgt.uid})
+				break
+
+func offer_text(o: Dictionary) -> String:
+	var u := ent_by_uid(o.u)
+	var s := ent_by_uid(o.src)
+	var a := ent_by_uid(o["at"])
+	if u == null or s == null or a == null:
+		return ""
+	match o.kind:
+		"retort":
+			return "%s was struck by %s. Strike back?" % [u.nm, s.nm]
+		"flicker":
+			return "%s was hurt by %s. Flicker away to a safer square?" % [u.nm, s.nm]
+		"guardian":
+			return "%s is nearly dead (%d HP). Heal them for 3?" % [a.nm, a.hp]
+	return ""
+
+func offer_valid(o: Dictionary) -> bool:
+	var u := ent_by_uid(o.u)
+	var s := ent_by_uid(o.src)
+	var a := ent_by_uid(o["at"])
+	if u == null or not u.alive or a == null or not a.alive or not u.has_st({"retort": "retort", "flicker": "flicker", "guardian": "guardian_eye"}[o.kind]):
+		return false
+	match o.kind:
+		"retort":
+			return s != null and s.alive and Board.cheb(s.pos, u.pos) <= 1
+		"flicker":
+			return not _flicker_tile(u).is_empty()
+	return true
+
+func _flicker_tile(u: Entity) -> Array:
+	var best: Array = []
+	var best_score := -1
+	for y in range(maxi(0, u.pos.y - 3), mini(board.h, u.pos.y + 4)):
+		for x in range(maxi(0, u.pos.x - 3), mini(board.w, u.pos.x + 4)):
+			var p := Vector2i(x, y)
+			if p == u.pos or not board.is_free(p) or not board.can_enter(u, p):
+				continue
+			var nearest := 99
+			for f in board.units():
+				if f.alive and f.team != u.team:
+					nearest = mini(nearest, Board.cheb(p, f.pos))
+			if nearest > best_score:
+				best_score = nearest
+				best = [p]
+	return best
+
+func resolve_offer(o: Dictionary, use: bool) -> void:
+	reaction_offers.erase(o)
+	phase_answers.append(use)
+	if not use or not offer_valid(o):
 		return
+	var u := ent_by_uid(o.u)
+	var s := ent_by_uid(o.src)
+	var a := ent_by_uid(o["at"])
+	match o.kind:
+		"retort":
+			use_charge(u, "retort")
+			msg("%s strikes back at %s!" % [u.nm, s.nm])
+			deal_damage(u, s, maxi(u.dmg, 1), "phys", {"melee": true})
+		"flicker":
+			use_charge(u, "flicker")
+			var t: Array = _flicker_tile(u)
+			msg("%s flickers away from %s." % [u.nm, s.nm])
+			teleport(u, t[0])
+		"guardian":
+			use_charge(u, "guardian_eye")
+			msg("%s heals %s as a reaction." % [u.nm, a.nm])
+			heal(a, 3)
+
+## Offers nobody is asking about interactively: answered from the recorded answers, or by default (use them).
+func auto_resolve_offers() -> void:
+	while not reaction_offers.is_empty():
+		var o: Dictionary = reaction_offers[0]
+		var use := true
+		if not replay_answers.is_empty():
+			use = bool(replay_answers.pop_front())
+		resolve_offer(o, use)
+
+func begin_enemy_phase() -> bool:
+	if phase != "player" or result != "":
+		return false
 	end_phase(PLAYER)
 	phase = "enemy"
 	ev("phase", {"team": ENEMY, "round": round_no})
@@ -2923,9 +3026,21 @@ func end_player_phase() -> void:
 	for e in list:
 		if e.alive:
 			start_turn(e)
+	enemy_queue = []
 	for e in list:
-		if e.alive and result == "":
+		enemy_queue.append(e.uid)
+	return true
+
+## One enemy acts. False when nobody is left to act (or the battle is over).
+func enemy_step() -> bool:
+	while not enemy_queue.is_empty():
+		var e := ent_by_uid(enemy_queue.pop_front())
+		if e != null and e.alive and result == "":
 			EnemyAI.take_turn(self, e)
+			return true
+	return false
+
+func finish_enemy_phase() -> void:
 	if result != "":
 		return
 	end_phase(ENEMY)
@@ -2934,6 +3049,21 @@ func end_player_phase() -> void:
 		return
 	round_no += 1
 	begin_player_phase()
+
+## The whole enemy phase at once (replays and the simulator). `answers` are the recorded reaction choices.
+func end_player_phase(answers: Array = []) -> void:
+	if phase != "player" or result != "":
+		return
+	replay_answers = answers.duplicate()
+	interactive = false
+	phase_answers = []
+	if not begin_enemy_phase():
+		return
+	auto_resolve_offers()
+	while enemy_step():
+		auto_resolve_offers()
+	auto_resolve_offers()
+	finish_enemy_phase()
 
 ## True while more enemies are still due: killing everyone on the field is then not a victory.
 func reinf_active() -> bool:
@@ -3607,7 +3737,7 @@ func apply_action(a: Dictionary) -> void:
 		"cast":
 			cast_spell(ent_by_uid(a.u), a.id, a.p, a.placed)
 		"end":
-			end_player_phase()
+			end_player_phase(a.get("a", []))
 
 ## Play a list of logged actions silently on a freshly generated battle.
 func replay(actions: Array) -> void:

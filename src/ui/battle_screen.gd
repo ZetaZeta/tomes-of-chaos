@@ -1268,11 +1268,38 @@ func _end_turn(force: bool = false) -> void:
 	busy = true
 	end_btn.disabled = true
 	bv.clear_highlights()
-	b.log_action({"k": "end"})
-	b.end_player_phase()
+	# the enemy phase runs one actor at a time so reaction offers can be answered between them
+	b.interactive = true
+	b.phase_answers = []
+	if b.begin_enemy_phase():
+		await _flush()
+		await _handle_offers()
+		while b.enemy_step():
+			await _flush()
+			await _handle_offers()
+		await _handle_offers()
+		b.finish_enemy_phase()
+	b.interactive = false
+	b.log_action({"k": "end", "a": b.phase_answers.duplicate()})
 	await _flush()
 	if b.player.alive:
 		selected = b.player
+
+signal reaction_answered(use: bool)
+
+## Ask about every reaction offer the last enemy action created.
+func _handle_offers() -> void:
+	while not b.reaction_offers.is_empty() and b.result == "":
+		var o: Dictionary = b.reaction_offers[0]
+		var use := false
+		if b.offer_valid(o):
+			var u: Entity = b.ent_by_uid(o.u)
+			selected = u
+			_refresh()
+			UIKit.confirm(self, "Reaction", b.offer_text(o), "Yes", func(): reaction_answered.emit(true), "No", func(): reaction_answered.emit(false))
+			use = await reaction_answered
+		b.resolve_offer(o, use)
+		await _flush()
 
 const GUIDE := "Your wizard (gold ring) acts each turn: move, strike, and cast.\n\n- Click a blue tile to walk; click an enemy next to you to attack.\n- Spells are single use. Pick one in the list on the right, then click a highlighted target. Hover to see the area and a damage preview.\n- You prepare a limited number of spells before each battle, paying their Mind cost.\n- The eye button shows how far every enemy can walk and strike.\n- Z undoes your last action. Space ends your turn.\n- Win by clearing the objective (shown at the top). Lose when your wizard falls.\n- Winning lets you take a new spellbook for your library."
 

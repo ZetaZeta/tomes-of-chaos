@@ -46,6 +46,8 @@ var book_taken: bool = false
 var book_pos := Vector2i(-1, -1)     # where the book lies (no pedestal when a thief carries it)
 var exit_pos := Vector2i(-1, -1)     # "escape" twist: where you must return with the book
 var channeling: bool = false         # "channel" twist: holding the book, must stay put until your next turn
+var trap_force: Array = []        # "trap" twist: monster ids that appear when the book is taken
+var trap_elites := 0
 var ambush: Array = []               # "trap" twist: uids of the guardians that burst out
 var stats := {"kills": 0, "damage_taken": 0, "spells_cast": 0}
 
@@ -3147,6 +3149,8 @@ func _reinforce_tick() -> void:
 		return
 	if reinf.is_empty():
 		return
+	if objective.get("type") == "retrieve" and has_mod("trap") and not book_taken:
+		return
 	var period: int = reinf.period
 	# land the wave that was marked a round ago
 	if not reinf.spots.is_empty() and round_no >= int(reinf.arrive):
@@ -3652,15 +3656,43 @@ func _complete_seize() -> void:
 func _spring_trap() -> void:
 	ev("trap", {"pos": player.pos})
 	msg("It was a trap! The book's guardians burst out around you!")
-	var n := clampi(2 + int(difficulty / 2.0), 2, 5)
-	var spots := board.free_near_n(player.pos, n * 2, 3)
+	var ids: Array = trap_force.duplicate()
+	if ids.is_empty():
+		# a trap on a map with no stored force still bites a little
+		var pool := glyph_pool if not glyph_pool.is_empty() else ["goblin", "skeleton"]
+		for i in range(clampi(2 + int(difficulty / 2.0), 2, 5)):
+			ids.append(pool[rng.randi() % pool.size()])
+	var spots := board.free_near_n(player.pos, ids.size() * 2, 3)
+	if spots.size() < ids.size():
+		spots = board.free_near_n(player.pos, ids.size() * 2, 6)
 	Battle.rshuffle(spots, rng)
-	for i in range(mini(n, spots.size())):
-		if glyph_pool.is_empty():
-			break
-		var id: String = glyph_pool[rng.randi() % glyph_pool.size()]
-		var e := spawn_creature(id, spots[i], ENEMY, -1, false)
+	var made: Array = []
+	for i in range(mini(ids.size(), spots.size())):
+		var e := spawn_creature(ids[i], spots[i], ENEMY, -1, false)
+		e.dormant = false
 		ambush.append(e.uid)
+		made.append(e)
+	if trap_elites > 0:
+		made.sort_custom(func(a, c): return a.max_hp > c.max_hp)
+		for i in range(mini(trap_elites, made.size())):
+			LevelGen.make_elite(made[i], rng)
+	# the book's curse: something nasty for you and your allies too
+	var curse := rng.randi() % 4
+	for u in board.units_of(PLAYER):
+		match curse:
+			0:
+				apply_status(u, "slowed", 2, 1, null)
+			1:
+				apply_status(u, "weakened", 2, 1, null)
+			2:
+				if u.kind != Entity.WIZARD or u.hp > 2:
+					deal_damage(null, u, 1, "necrotic")
+			3:
+				apply_status(u, "rooted", 1, 1, null)
+	msg(["A crushing slowness sweeps over you.", "A sapping curse weakens your side.", "Dark energy wracks your side.", "The floor grips your feet!"][curse])
+	# reinforcements, if any, begin only now
+	if not reinf.is_empty():
+		reinf.arrive = round_no + int(reinf.period) + 1
 	if not ambush.is_empty() and not has_mod("escape"):
 		msg("Slay the guardians to escape with the book!")
 
@@ -3700,7 +3732,7 @@ func check_end() -> void:
 			if not any_wiz:
 				win()
 		"retrieve", "slay_all", "hold":
-			if foes.is_empty() and not reinf_active():
+			if foes.is_empty() and not reinf_active() and not (objective.get("type") == "retrieve" and has_mod("trap")):
 				win()
 		"assassinate":
 			var alive_t := false

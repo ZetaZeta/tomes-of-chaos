@@ -100,6 +100,7 @@ func _init() -> void:
 	test_bound_decree()
 	test_ai_decree()
 	test_blobs()
+	test_trap()
 	test_escort_route()
 	test_book_missions()
 	print("\nAUDIT DONE: %d issues, %d warnings" % [issues, warns])
@@ -6447,3 +6448,41 @@ func test_blobs() -> void:
 	var cnt := b2.board.units_of(Battle.ENEMY).size()
 	if cnt < 8:
 		issue("Ravenous Ooze should multiply on its own (got %d)" % cnt)
+
+func test_trap() -> void:
+	var b: Battle = null
+	for sd in range(1, 400):
+		var t := LevelGen.generate(DB.envs.keys()[0], 3.0, "retrieve", sd, {"nm": "T", "hp": 30, "spells": []})
+		if t.objective.mods.has("trap"):
+			b = t
+			break
+	if b == null:
+		issue("No trap mission found in 400 seeds")
+		return
+	if b.trap_force.size() < 3:
+		issue("A trap mission should hold its force in the trap (got %d)" % b.trap_force.size())
+	var foes0 := b.board.units_of(Battle.ENEMY).size()
+	if foes0 > 0:
+		issue("A trap mission should start with no foes on the map (got %d: %s)" % [foes0, str(b.board.units_of(Battle.ENEMY).map(func(u): return u.def_id))])
+	b.check_end()
+	if b.result != "":
+		issue("A trap mission with an empty map must not be won or lost at the start (%s)" % b.result)
+	# take the book: the guardians appear around the wizard
+	b.player.pos = b.book_pos if b.board.unit_at(b.book_pos) == null else b.player.pos
+	b.book_taken = false
+	b._complete_seize()
+	var foes1 := b.board.units_of(Battle.ENEMY)
+	if foes1.size() < mini(b.trap_force.size(), 3):
+		issue("Taking the book should spring the trap (%d guardians)" % foes1.size())
+	for f in foes1:
+		if f.dormant:
+			issue("Trap guardians must be awake")
+		if Board.cheb(f.pos, b.player.pos) > 6:
+			issue("Trap guardians must appear close to the wizard")
+	if b.result == "win":
+		issue("Springing the trap must not win at once")
+	for f in foes1:
+		b.remove_entity(f, "test")
+	b.check_end()
+	if not (b.has_mod("escape") or b.result == "win"):
+		issue("Slaying the guardians should complete a trap mission (result '%s')" % b.result)

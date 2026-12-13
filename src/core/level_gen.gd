@@ -14,7 +14,7 @@ const MOD_INFO := {
 	"chamber": "The book lies in a walled chamber. Teleporting needs line of sight, so find the doorway.",
 	"ward": "The book is warded: you cannot teleport within 2 squares of it.",
 	"channel": "The book resists. After touching it you must hold the square until your next turn.",
-	"trap": "",     # a surprise; explained when it springs
+	"trap": "The book is a lure. The hall is quiet, but the moment you take it the guardians appear all around you. Only the book wins this mission, so prepare first.",
 	"escape": "After taking the book you must return to your starting square (warded against teleporting).",
 	"carrier": "A thief carries the book and runs from you. Kill it to claim the book.",
 }
@@ -412,7 +412,7 @@ static func generate(env_id: String, diff: float, objective: String, p_seed: int
 		"slay_all":
 			n_wiz = 1 if rng.randf() < 0.30 + diff * 0.05 else 0
 		"retrieve":
-			n_wiz = 1 if rng.randf() < 0.2 + diff * 0.05 else 0
+			n_wiz = 1 if (rng.randf() < 0.2 + diff * 0.05 and not mods.has("trap")) else 0
 		"survive":
 			n_wiz = 0
 	for i in range(n_wiz):
@@ -465,6 +465,14 @@ static func generate(env_id: String, diff: float, objective: String, p_seed: int
 		var cost: float = TIER_COST[md.tier]
 		if cost > budget + 1.0:
 			continue
+		if objective == "retrieve" and mods.has("trap"):
+			# the whole opposition waits inside the book's trap and appears when it is taken
+			if md.ab.has("stationary") or md.ab.has("boss"):
+				budget -= cost * 0.5
+				continue
+			b.trap_force.append(pick[0])
+			budget -= cost
+			continue
 		var p := Vector2i(-1, -1)
 		if pack_left > 0 and pack_room >= 0:
 			p = _pick(rng, room_tiles[pack_room], taken, 4)     # packs keep to one room
@@ -500,6 +508,8 @@ static func generate(env_id: String, diff: float, objective: String, p_seed: int
 			var go := b.spawn_object(growth, gp, -2, -1, true)
 			if DB.objs[growth].has("flow"):
 				b._flow_start(go)
+	if objective == "retrieve" and mods.has("trap"):
+		b.trap_elites = n_elite
 	# elites: the toughest regular monsters placed get a modifier
 	if n_elite > 0:
 		var regular: Array = []
@@ -557,6 +567,9 @@ static func generate(env_id: String, diff: float, objective: String, p_seed: int
 			if pool.is_empty():
 				break
 			var pick: Array = _weighted_entry(rng, pool)
+			if mods.has("trap"):
+				b.trap_force.append(pick[0])      # the book's guards wait inside the trap instead
+				continue
 			var ring: Array = []         # guards stand around the book, never on it
 			for dy in range(-gr, gr + 1):
 				for dx in range(-gr, gr + 1):
@@ -659,7 +672,7 @@ static func generate(env_id: String, diff: float, objective: String, p_seed: int
 					if not spots.is_empty():
 						e.pos = spots[rng.randi() % spots.size()]
 	# make sure there is at least something to fight
-	if b.board.units_of(Battle.ENEMY).is_empty():
+	if b.board.units_of(Battle.ENEMY).is_empty() and not (objective == "retrieve" and mods.has("trap")):
 		var p := _pick(rng, free, taken, 6)
 		if p != Vector2i(-1, -1) and not pool.is_empty():
 			b.spawn_creature(pool[0][0], p, Battle.ENEMY, -1, true)

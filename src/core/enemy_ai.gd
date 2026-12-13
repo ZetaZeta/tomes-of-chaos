@@ -46,8 +46,8 @@ static func take_turn(b: Battle, e: Entity) -> void:
 	if e.has_st("confused") or e.has_st("feared") or e.has_st("lured"):
 		return
 	var hostiles := _hostiles(b, e)
-	if hostiles.is_empty():
-		return
+	if hostiles.is_empty() and not (e == b.player and b.objective.get("type") == "retrieve" and not b.book_taken and not bot_ignores_book):
+		return        # (a trap mission starts with no foes, yet the bot still has a book to fetch)
 	if e.props.get("carrier", false):
 		_flee(b, e, hostiles)
 		return

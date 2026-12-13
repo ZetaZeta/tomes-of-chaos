@@ -59,7 +59,7 @@ static func list() -> Array:
 	L.append(SB.buff("wild_barrage", "Wild Barrage", "chaos", 4, [Fx.wild(3)], "Three random spells."))
 	L.append(SB.buff("pandemonium", "Pandemonium", "chaos", 5, [Fx.wild(4)], "Four random spells. Duck."))
 	L.append(SB.sp("turmoil", "Turmoil", "chaos", 3, "self", 0, "all", 0, [Fx.tele()], "Everyone else is scattered at random."))
-	L.append(SB.summon("gooey_blob", "Gooey Blob", "chaos", 1, 5, "blob", 1, "Slime that splits when struck."))
+	L.append(SB.summon("gooey_blob", "Gooey Blob", "chaos", 1, 5, "blob", 1, "Slime that splits in two each time it is struck, sharing its HP between the halves."))
 	L.append(SB.summon("chaos_spawn_spell", "Chaos Spawn", "chaos", 2, 5, "chaos_spawn", 1, "A twisting mass of mutations."))
 	L.append(SB.buff("chaos_hop", "Hop", "chaos", 1, [Fx.shuffle()], "Land somewhere. Anywhere."))
 	L.append(SB.sp("switcheroo", "Switcheroo", "chaos", 2, "unit", 9, "single", 0, [Fx.swap()], "Trade places with anyone."))

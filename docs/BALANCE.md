@@ -294,3 +294,9 @@ Baseline (3,000 mixed battles): retrieve wins 62% (45% at diff 2.25+), against 7
 - Going for the book beats ignoring it overall (65.4% vs 61.3%, non-endless), most for chamber (+7), channel (+10) and plain (+7). Ignoring it is better against trap (-7.6 for the book) and escape (-3.3): both twists make *taking* the book dangerous, so the bot does best by leaving it, which makes them a slaughter mission in practice.
 - By twist (goal run): carrier 57%, ward 52%, channel 53%, chamber 50%, escape 45%, trap 44%.
 Not tuned yet; options recorded in the chat.
+
+### Trap twist redesign (2026-12-13)
+Trap missions now start with no foes (and no enemy wizard); the whole force, the book's guards included, appears awake within 3 squares of the wizard when the book is taken, elites are rolled then, a random curse (slowed, weakened, 1 damage, or rooted for a turn) hits the player's side, reinforcements only begin afterwards, and killing everything cannot win (only the book). Force budget is 0.7x a normal garrison.
+Retrieve sims (1,800 battles, seeds 9401/9402, no endless waves), trap win rate: old trap 44.4% (book taken in 19%), new at full budget 33.5% (book taken 90%; 19% at diff 3+), new at 0.7x 48.0% (51% at diff 2.5-3, 30% at 3+). Other twists 41-57%, no twist 90%. The bot cannot prepare in advance, which is the counter-play the design rewards, so a person should do better than the bot here.
+Also: `_ensure_paths` now guarantees the book tile is reachable (guards used to stand beside it, which covered this). About 5% of trap battles time out because the bot's movement stalls on one awkward map shape; not chased.
+Remaining weakest twist: escape (41%).

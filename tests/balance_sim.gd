@@ -20,6 +20,7 @@ func _init() -> void:
 		DB.monsters["warhost_footman"]["hp"] = int(w[1])
 		DB.monsters["warhost_footman"]["dmg"] = int(w[2])
 	LevelGen.force_reinf = str(args.get("reinf", ""))
+	EnemyAI.bot_ignores_book = args.get("ignore_book", "") == "1"
 	EnemyAI.wx_aware = str(args.get("wxai", "1")) != "0"
 	EnemyAI.mount_aware = str(args.get("mountai", "1")) != "0"
 	EnemyAI.screen_aware = str(args.get("screenai", "0")) != "0"

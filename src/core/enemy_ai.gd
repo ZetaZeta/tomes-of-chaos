@@ -25,6 +25,9 @@ const MORE_VALUE := {
 	"soaked": 0.8, "parched": 1.2, "unwarded": 1.0, "riposte": 2.0, "overlooked": 1.5, "slick": 0.5, "spurned": 1.0,
 }
 
+## test hook for the balance sim: the bot plays a retrieve mission as plain slaughter
+static var bot_ignores_book := false
+
 static func _v(e: Entity) -> int:
 	return int(skill.get(e.team, 2))
 
@@ -712,7 +715,7 @@ static func _wizard_step(b: Battle, e: Entity, hostiles: Array) -> void:
 		return
 	# the player's wizard also has a mission: fetch the book, then get out
 	var goal := Vector2i(-1, -1)
-	if e == b.player and b.objective.get("type") == "retrieve":
+	if e == b.player and b.objective.get("type") == "retrieve" and not bot_ignores_book:
 		if not b.book_taken and not b.has_mod("carrier"):
 			goal = b.book_pos
 		elif b.has_mod("escape"):

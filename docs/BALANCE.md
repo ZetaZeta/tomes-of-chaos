@@ -286,3 +286,11 @@ The sim's loadouts used to hold only levels 1-5. `need=` runs now let a level 6+
 Greater Planar Ally +8.2, Call the Warhost +8.1 (known from the 150-pair swap), Dragon's Call +4.8, Elemental Swarm +4.3, Wrathful Skies +4.3, Radial Nova +2.9, Blasphemy +2.5, Phoenix Form +1.5;
 Grand Inscription -9.0, Forlorn Encystment -8.0, Gathering Tempest -8.0, Dampening Field -6.1, Howl of Pandemonium -5.9, Creeping Lava -5.1, Second Chance -3.4, Aura Haste -3.5, Giant Size -3.3; the rest within ±3.
 No spell is more than about 2.7 standard errors off, so nothing was retuned; the weak ones are mostly spells the bot uses badly (inscriptions, fields, terrain). Summons at the top (Planar Ally, Warhost) remain the strongest, as at level 5.
+
+## Retrieve missions investigated (2026-12-13)
+Baseline (3,000 mixed battles): retrieve wins 62% (45% at diff 2.25+), against 77% for slay-all. 1,800 retrieve-only battles (seeds 9401/9402), then the same 1,800 again with the bot told to ignore the book (`ignore_book=1`, paired by seed):
+- No-twist retrieve wins 89.5%; one twist 59%; two twists 33%. Twists, not the book itself, are what make it hard (twists start at diff 1.8, a second at 3.0).
+- Wins by killing everything are common: the bot takes the book in only 21% of battles without endless reinforcements. With a limited wave retrieve wins 33%, endless 17% (only the book can win there).
+- Going for the book beats ignoring it overall (65.4% vs 61.3%, non-endless), most for chamber (+7), channel (+10) and plain (+7). Ignoring it is better against trap (-7.6 for the book) and escape (-3.3): both twists make *taking* the book dangerous, so the bot does best by leaving it, which makes them a slaughter mission in practice.
+- By twist (goal run): carrier 57%, ward 52%, channel 53%, chamber 50%, escape 45%, trap 44%.
+Not tuned yet; options recorded in the chat.

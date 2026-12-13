@@ -25,6 +25,100 @@ const MORE_VALUE := {
 	"soaked": 0.8, "parched": 1.2, "unwarded": 1.0, "riposte": 2.0, "overlooked": 1.5, "slick": 0.5, "spurned": 1.0,
 }
 
+## test hook for the balance sim: on a trap mission the bot spends its first turns setting up (summons, long buffs, permanence)
+static var bot_preps := true
+
+static func _trap_waiting(b: Battle) -> bool:
+	return b.objective.get("type") == "retrieve" and b.has_mod("trap") and not b.book_taken and b.result == ""
+
+static func _prep_active(b: Battle, e: Entity) -> bool:
+	return bot_preps and e == b.player and b.round_no <= 14 and b.board.units_of(Battle.ENEMY).is_empty()
+
+## What is worth casting before the book is touched, in order: long-lasting buffs, then permanence, then every summon.
+static func _prep_kind(sp: Dictionary) -> int:
+	var summon := false
+	var other := false
+	var buff := true
+	var long_ := false
+	var perm := false
+	for f in sp.fx:
+		match f.k:
+			"summon", "summon_tier":
+				if f.get("rogue", false):
+					return -1
+				summon = true
+			"permanent":
+				perm = true
+			"self_st", "st":
+				var side: String = f.get("side", "self")
+				if DB.STATUS.has(f.s) and not DB.STATUS[f.s].get("bad", false) and side in ["self", "ally", ""]:
+					if int(f.get("t", 0)) >= 5:
+						long_ = true
+				else:
+					buff = false
+			_:
+				other = true
+	if perm and not other:
+		return 1
+	if summon and not perm:
+		return 2
+	if long_ and buff and not other and not summon:
+		return 0
+	return -1
+
+static func _prep_candidates(b: Battle, e: Entity) -> Array:
+	var out: Array = []
+	var seen := {}
+	for sid in e.spells:
+		if seen.has(sid):
+			continue
+		seen[sid] = true
+		var sp: Dictionary = DB.spells[sid]
+		var k := _prep_kind(sp)
+		if k < 0 or b.cooldown_left(e, sid) > 0:
+			continue
+		var ts: Array = SpellEngine.valid_targets(b, e, sp)
+		if ts.is_empty():
+			continue
+		var t: Vector2i = ts[0]
+		var bd := 999
+		for q in ts:
+			var d := Board.cheb(q, e.pos)
+			if k == 2 and d < 1:
+				continue
+			if d < bd:
+				bd = d
+				t = q
+		out.append([k, sid, t])
+	out.sort_custom(func(x, y): return x[0] < y[0])
+	return out
+
+static func _prep_pending(b: Battle, e: Entity) -> bool:
+	return _prep_active(b, e) and not _prep_candidates(b, e).is_empty()
+
+static func _prep_cast(b: Battle, e: Entity) -> bool:
+	for c in _prep_candidates(b, e):
+		var before: int = e.casts_left
+		if b.cast_spell(e, c[1], c[2]):
+			return true
+		if e.casts_left != before:
+			return true
+	return false
+
+## Allies trail the wizard while there is nobody to fight.
+static func _follow_wizard(b: Battle, e: Entity) -> void:
+	var prev := {}
+	var reach := b.board.reach(e, e.moves_left, prev, true)
+	var best: Vector2i = e.pos
+	var bs := Board.cheb(e.pos, b.player.pos)
+	for p in reach:
+		var d := Board.cheb(p, b.player.pos)
+		if d < bs and d >= 1:
+			bs = d
+			best = p
+	if best != e.pos:
+		b.walk(e, b.board.path_from(prev, e.pos, best))
+
 ## test hook for the balance sim: the bot plays a retrieve mission as plain slaughter
 static var bot_ignores_book := false
 
@@ -46,6 +140,19 @@ static func take_turn(b: Battle, e: Entity) -> void:
 	if e.has_st("confused") or e.has_st("feared") or e.has_st("lured"):
 		return
 	var hostiles := _hostiles(b, e)
+	if hostiles.is_empty() and _trap_waiting(b):
+		if e == b.player:
+			if _prep_active(b, e):
+				var n := 0
+				while b.can_cast(e) and n < 6 and b.result == "":
+					n += 1
+					if not _prep_cast(b, e):
+						break
+				if _prep_pending(b, e):
+					return         # more to set up: spend the turn where we stand
+		elif e.team == Battle.PLAYER and e.moves_left > 0 and not e.has_st("rooted"):
+			_follow_wizard(b, e)
+			return
 	if hostiles.is_empty() and not (e == b.player and b.objective.get("type") == "retrieve" and not b.book_taken and not bot_ignores_book):
 		return        # (a trap mission starts with no foes, yet the bot still has a book to fetch)
 	if e.props.get("carrier", false):

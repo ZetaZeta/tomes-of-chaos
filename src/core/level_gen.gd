@@ -450,6 +450,8 @@ static func generate(env_id: String, diff: float, objective: String, p_seed: int
 			b.reinf["period"] = 2
 			b.reinf["budget"] = 2.6 + diff * 0.9
 			b.reinf["near"] = true
+	if objective == "retrieve" and mods.has("escape") and not mods.has("trap"):
+		budget *= 0.8      # the whole map is crossed twice, with the foes alive and awake on the way back
 	if objective == "retrieve" and mods.has("trap"):
 		budget *= 0.7      # the force arrives all at once, awake, right beside you, with a curse: so it is smaller than a spread-out garrison
 	var guard_count := 0

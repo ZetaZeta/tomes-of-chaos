@@ -3650,7 +3650,14 @@ func _complete_seize() -> void:
 		_spring_trap()
 	if has_mod("escape"):
 		ev("exit", {"pos": exit_pos})
+		var woke := 0
+		for f in board.units_of(ENEMY):
+			if f.dormant:
+				f.dormant = false
+				woke += 1
 		msg("Now escape! Return to the glowing circle where you began. Teleporting within 2 squares of it is warded.")
+		if woke > 0:
+			msg("Taking the book has woken the whole dungeon!")
 	_check_goal()
 
 func _spring_trap() -> void:
@@ -3732,7 +3739,7 @@ func check_end() -> void:
 			if not any_wiz:
 				win()
 		"retrieve", "slay_all", "hold":
-			if foes.is_empty() and not reinf_active() and not (objective.get("type") == "retrieve" and has_mod("trap")):
+			if foes.is_empty() and not reinf_active() and not (objective.get("type") == "retrieve" and (has_mod("trap") or has_mod("escape"))):
 				win()
 		"assassinate":
 			var alive_t := false

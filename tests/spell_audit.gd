@@ -101,6 +101,7 @@ func _init() -> void:
 	test_ai_decree()
 	test_blobs()
 	test_trap()
+	test_escape()
 	test_escort_route()
 	test_book_missions()
 	print("\nAUDIT DONE: %d issues, %d warnings" % [issues, warns])
@@ -6486,3 +6487,34 @@ func test_trap() -> void:
 	b.check_end()
 	if not (b.has_mod("escape") or b.result == "win"):
 		issue("Slaying the guardians should complete a trap mission (result '%s')" % b.result)
+
+func test_escape() -> void:
+	var b: Battle = null
+	for sd in range(1, 600):
+		var t := LevelGen.generate(DB.envs.keys()[0], 3.0, "retrieve", sd, {"nm": "T", "hp": 30, "spells": []})
+		if t.objective.mods.has("escape") and not t.objective.mods.has("trap"):
+			b = t
+			break
+	if b == null:
+		issue("No escape mission found")
+		return
+	for f in b.board.units_of(Battle.ENEMY):
+		f.dormant = true
+	var n := b.board.units_of(Battle.ENEMY).size()
+	for f in b.board.units_of(Battle.ENEMY).duplicate():
+		pass
+	b.player.pos = b.book_pos
+	b._complete_seize()
+	for f in b.board.units_of(Battle.ENEMY):
+		if f.dormant:
+			issue("Taking the book on an escape mission should wake every foe")
+			break
+	for f in b.board.units_of(Battle.ENEMY).duplicate():
+		b.remove_entity(f, "test")
+	b.check_end()
+	if b.result != "":
+		issue("Killing everything must not end an escape mission before you are back at the circle (%s)" % b.result)
+	b.player.pos = b.exit_pos
+	b.check_end()
+	if b.result != "win":
+		issue("Returning to the circle with the book should win an escape mission (%s)" % b.result)

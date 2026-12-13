@@ -15,7 +15,7 @@ const MOD_INFO := {
 	"ward": "The book is warded: you cannot teleport within 2 squares of it.",
 	"channel": "The book resists. After touching it you must hold the square until your next turn.",
 	"trap": "The book is a lure. The hall is quiet, but the moment you take it the guardians appear all around you. Only the book wins this mission, so prepare first.",
-	"escape": "After taking the book you must return to your starting square (warded against teleporting).",
+	"escape": "Only the book wins this mission, and you must carry it back to your starting square (warded against teleporting). Taking the book wakes every foe on the map.",
 	"carrier": "A thief carries the book and runs from you. Kill it to claim the book.",
 }
 

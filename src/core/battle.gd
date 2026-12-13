@@ -3652,12 +3652,12 @@ func _complete_seize() -> void:
 		ev("exit", {"pos": exit_pos})
 		var woke := 0
 		for f in board.units_of(ENEMY):
-			if f.dormant:
+			if f.dormant and Board.cheb(f.pos, book_pos) <= 8:
 				f.dormant = false
 				woke += 1
 		msg("Now escape! Return to the glowing circle where you began. Teleporting within 2 squares of it is warded.")
 		if woke > 0:
-			msg("Taking the book has woken the whole dungeon!")
+			msg("Taking the book has woken everything nearby!")
 	_check_goal()
 
 func _spring_trap() -> void:

@@ -6500,6 +6500,8 @@ func test_escape() -> void:
 		return
 	for f in b.board.units_of(Battle.ENEMY):
 		f.dormant = true
+		if Board.cheb(f.pos, b.book_pos) > 8:
+			f.pos = b.book_pos + Vector2i(1, 0) if b.board.unit_at(b.book_pos + Vector2i(1, 0)) == null else f.pos
 	var n := b.board.units_of(Battle.ENEMY).size()
 	for f in b.board.units_of(Battle.ENEMY).duplicate():
 		pass

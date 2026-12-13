@@ -450,6 +450,8 @@ static func generate(env_id: String, diff: float, objective: String, p_seed: int
 			b.reinf["period"] = 2
 			b.reinf["budget"] = 2.6 + diff * 0.9
 			b.reinf["near"] = true
+	if objective == "retrieve" and mods.has("trap"):
+		budget *= 0.7      # the force arrives all at once, awake, right beside you, with a curse: so it is smaller than a spread-out garrison
 	var guard_count := 0
 	var safety := 0
 	var pack_room := -1
@@ -708,6 +710,8 @@ static func _ensure_paths(b: Battle, env: Dictionary) -> void:
 	var goals: Array = []
 	if lv.x >= 0:
 		goals.append([lv, false])
+	if b.objective.get("type") == "retrieve" and b.book_pos.x >= 0 and not b.has_mod("carrier"):
+		goals.append([b.book_pos, true])      # the book itself must be reachable, even with no guards beside it
 	for e in b.board.units_of(Battle.ENEMY):
 		if e.alive and e.pos.x >= 0 and not e.has_ab("fly"):
 			goals.append([e.pos, true])

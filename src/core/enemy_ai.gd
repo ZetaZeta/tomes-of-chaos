@@ -25,6 +25,12 @@ const MORE_VALUE := {
 	"soaked": 0.8, "parched": 1.2, "unwarded": 1.0, "riposte": 2.0, "overlooked": 1.5, "slick": 0.5, "spurned": 1.0,
 }
 
+## A retrieve mission still gives the wizard somewhere to go when there is nobody left to fight: the book, then (on an escape mission) the exit.
+static func _bot_has_goal(b: Battle, e: Entity) -> bool:
+	if e != b.player or b.objective.get("type") != "retrieve" or bot_ignores_book or b.result != "":
+		return false
+	return not b.book_taken or b.has_mod("escape")
+
 ## test hook for the balance sim: on a trap mission the bot spends its first turns setting up (summons, long buffs, permanence)
 static var bot_preps := true
 
@@ -153,7 +159,7 @@ static func take_turn(b: Battle, e: Entity) -> void:
 		elif e.team == Battle.PLAYER and e.moves_left > 0 and not e.has_st("rooted"):
 			_follow_wizard(b, e)
 			return
-	if hostiles.is_empty() and not (e == b.player and b.objective.get("type") == "retrieve" and not b.book_taken and not bot_ignores_book):
+	if hostiles.is_empty() and not _bot_has_goal(b, e):
 		return        # (a trap mission starts with no foes, yet the bot still has a book to fetch)
 	if e.props.get("carrier", false):
 		_flee(b, e, hostiles)
@@ -818,7 +824,7 @@ static func _wizard_step(b: Battle, e: Entity, hostiles: Array) -> void:
 	for h in hostiles:
 		if h.alive and h.is_unit():
 			everyone.append(h)
-	if everyone.is_empty() and not (e == b.player and b.objective.get("type") == "retrieve" and not b.book_taken and not bot_ignores_book):
+	if everyone.is_empty() and not _bot_has_goal(b, e):
 		return     # (a trap mission starts with no foes: the bot still has to go and fetch the book)
 	# the player's wizard also has a mission: fetch the book, then get out
 	var goal := Vector2i(-1, -1)

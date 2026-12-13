@@ -711,8 +711,8 @@ static func _wizard_step(b: Battle, e: Entity, hostiles: Array) -> void:
 	for h in hostiles:
 		if h.alive and h.is_unit():
 			everyone.append(h)
-	if everyone.is_empty():
-		return
+	if everyone.is_empty() and not (e == b.player and b.objective.get("type") == "retrieve" and not b.book_taken and not bot_ignores_book):
+		return     # (a trap mission starts with no foes: the bot still has to go and fetch the book)
 	# the player's wizard also has a mission: fetch the book, then get out
 	var goal := Vector2i(-1, -1)
 	if e == b.player and b.objective.get("type") == "retrieve" and not bot_ignores_book:

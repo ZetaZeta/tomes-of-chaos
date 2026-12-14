@@ -11,7 +11,7 @@ static func list() -> Array:
 	L.append(SB.buff("shield_of_shattering_bones", "Shield of Shattering Bones", "necromancy", 4, [Fx.st("bonebound", 6, 3)], "Three times, the nearest friendly creature takes the blow meant for you."))
 	L.append(SB.buff("ghost_form", "Ghost Form", "necromancy", 5, [Fx.shape("ghost", 5)], "Pass out of the world: drift through walls, hard to harm with blades."))
 	# ---------------------------------------------------------------- the five elements
-	L.append(SB.bolt("wrath_of_the_five_elements", "Wrath of the Five Elements", "evocation", 6, 5,
+	L.append(SB.bolt("wrath_of_the_five_elements", "Fivefold Tempest", "evocation", 6, 5,
 		[Fx.dmg(1, "fire"), Fx.dmg(1, "cold"), Fx.dmg(1, "elec"), Fx.dmg(1, "acid"), Fx.dmg(1, "force")],
 		"Five strikes in five elements. Whatever the target resists, something gets through."))
 	# ---------------------------------------------------------------- earth

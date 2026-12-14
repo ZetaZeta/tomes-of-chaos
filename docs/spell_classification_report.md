@@ -36,7 +36,7 @@ Search the file for "Addendum" to jump between them.
 - **Wave 3 (G)**: metamagic charges (Spell Power, Widen, Reach, Twin Cast), auras, the prismatic family, Scapegoat, Contagion, Delay Death, Turn the Blow, Last Resort, menagerie summons and others from vols 1 and 3.
 - **Wave 4 (H)**: 15 spells from vol 2 needing new mechanics: Wound Transfer, Life Swap, Enervation, Brood Seed, Flensing, Feign Death, Eternal Flame, Fire Burst, Fire Gate, Lightning Ring, Lightning Rod, Howl of Pandemonium, Force Cage, Intensify Summoning, Mass Invisibility.
 - **Wave 5 (I)**: true shapechanging (you become the monster, with its tile and stats): Eagle, Jaguar, Crocodile, the four elemental mantles, Phoenix, Heart of Stone, Giant Size; Bear Form updated.
-- **Wave 6 (J)**: from Exalted and Ars Magica: Blood Lash, Void Mirror, Reaping the Fallen, Shield of Shattering Bones, Ghost Form, Wrath of the Five Elements, Hurl Debris, Awaken Statue, Circle of Stone, Prison of Flames, Fire Hornets, Leaping Flame, Slippery Footsteps, Infernal Smoke, Fog of Confusion, Intangible Tunnel, Woodland Prowler, Stance of the Patient Tree.
+- **Wave 6 (J)**: from Exalted and Ars Magica: Blood Lash, Void Mirror, Reaping the Fallen, Shield of Shattering Bones, Ghost Form, Fivefold Tempest, Hurl Debris, Awaken Statue, Circle of Stone, Prison of Flames, Fire Hornets, Leaping Flame, Slippery Footsteps, Infernal Smoke, Fog of Confusion, Intangible Tunnel, Woodland Prowler, Stance of the Patient Tree.
 - **Wave 7 (K)**: from vol 4: Steam Breath, Vortex, Storm Web, Wail of the Banshee, Deferred Damage, Brute Transformation.
 
 ## Rejected after consideration (with reasons)
@@ -2261,7 +2261,7 @@ Search the file for "Addendum" to jump between them.
 | Willful Flesh Commands |  | COVERED / VARIANT | status effects (covered by existing control spells) |
 | Winds Of Confusion |  | COVERED / VARIANT | status effects (covered by existing control spells) |
 | Without Pity, Without Scorn |  | WEAK MATCH (body text) | status effects (covered by existing control spells) |
-| Wrath Of The Five Elements |  | IMPLEMENTED (same name) | in wave J as "Wrath of the Five Elements" |
+| Fivefold Tempest |  | IMPLEMENTED (same name) | in wave J as "Fivefold Tempest" |
 | Written Upon The Water |  | UNSORTED (no clear match) | not matched to an existing mechanic by keyword; candidates only if marked above |
 
 ### Ars Magica 4e
@@ -2556,7 +2556,7 @@ Search the file for "Addendum" to jump between them.
 
 These come from sources not in the keyword-sorted tables above: armchair-wizard.com (Rift Wizard 2 wiki), Dungeon Crawl Classics, Dominions 6 inspector data, and the Master of Magic spellbook. Each was read by hand; spells were kept only if they were mechanically distinct from existing ones, and several new engine mechanics were added.
 
-**Wave 6** (18): Blood Lash, Void Mirror, Reaping the Fallen, Shield of Shattering Bones, Ghost Form, Wrath of the Five Elements, Hurl Debris, Awaken Statue, Circle of Stone, Prison of Flames, Fire Hornets, Leaping Flame, Slippery Footsteps, Infernal Smoke, Fog of Confusion, Intangible Tunnel, Woodland Prowler, Stance of the Patient Tree
+**Wave 6** (18): Blood Lash, Void Mirror, Reaping the Fallen, Shield of Shattering Bones, Ghost Form, Fivefold Tempest, Hurl Debris, Awaken Statue, Circle of Stone, Prison of Flames, Fire Hornets, Leaping Flame, Slippery Footsteps, Infernal Smoke, Fog of Confusion, Intangible Tunnel, Woodland Prowler, Stance of the Patient Tree
 
 **Wave 7** (6): Steam Breath, Vortex, Storm Web, Wail of the Banshee, Deferred Damage, Brute Transformation
 

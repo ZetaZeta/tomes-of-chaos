@@ -20,7 +20,7 @@ static func list() -> Array:
 	L.append(SB.sp("sunder", "Sunder", "evocation", 2, "tile", 5, "burst", 1, [Fx.shatter(), Fx.dmg(1, "force")], "Shatter walls, barrels and constructs."))
 	L.append(SB.bolt("disintegrate", "Disintegrate", "evocation", 5, 6, [Fx.kill("", 3, 2)], "Reduce a foe to dust. Tough targets are merely scorched."))
 	L.append(SB.burst("arcane_cataclysm", "Arcane Cataclysm", "evocation", 5, 6, 3, [Fx.dmg(1, "force", "foe"), Fx.push(2, "foe", true), Fx.st("stunned", 1, 1, "foe")], "A storm of raw magic that spares your allies.", {"selective": true}))
-	L.append(SB.bolt("mage_slap", "Mage's Rebuke", "evocation", 1, 3, [Fx.dmg(1, "force"), Fx.push(1)], "A sharp blow of force."))
+	L.append(SB.bolt("mage_slap", "Force Slap", "evocation", 1, 3, [Fx.dmg(1, "force"), Fx.push(1)], "A sharp blow of force."))
 	# ================================================================ PYROMANCY
 	L.append(SB.cone("burning_hands", "Burning Hands", "pyromancy", 1, 2, [Fx.dmg(1, "fire")], "A fan of flame from your fingertips.", {"starter": true}))
 	L.append(SB.bolt("fire_bolt", "Fire Bolt", "pyromancy", 1, 6, [Fx.dmg(1, "fire"), Fx.obj("fire", 2)], "A mote of flame streaks out and leaves a small fire burning where it lands."))

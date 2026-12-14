@@ -714,7 +714,7 @@ Risen: Summon Archon (-9 to +10), Gate (-1 to +12), Summon Angel (-9 to +5), Con
 | Chilling Dart | 2 | 459 | -0.3 | 1.8 |
 | Beckon | 2 | 148 | -0.3 | 3.3 |
 | Cloud Refuge | 3 | 88 | -0.4 | 4.4 |
-| Mage's Rebuke | 1 | 1200 | -0.4 | 1.1 |
+| Force Slap | 1 | 1200 | -0.4 | 1.1 |
 | Call of the Wild | 2 | 459 | -0.4 | 1.8 |
 | Rope Trick | 3 | 87 | -0.4 | 4.4 |
 | Word of Silence | 4 | 125 | -0.4 | 3.6 |

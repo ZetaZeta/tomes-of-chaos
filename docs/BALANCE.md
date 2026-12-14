@@ -99,7 +99,7 @@ Median damage roughly doubles from level to level (1, 3, 4, 6, 12), which is a s
 
 **Spells that stand out from their own level:**
 
-- Level 1 (90th percentile 3): Bloodletting 4, Mage's Rebuke 3, Venom Flask 3, Gust of Wind 2, Grim Tally 2
+- Level 1 (90th percentile 3): Bloodletting 4, Force Slap 3, Venom Flask 3, Gust of Wind 2, Grim Tally 2
 - Level 2 (90th percentile 12): Molotov 48, Alchemist's Fire 16, Fire Shield 13, Static Shield 13, Riposte 13
 - Level 3 (90th percentile 12): Doom 120, Flame Ward 32, Lingering Reprisal 27, Storm Ward 21, Desecrate 14
 - Level 4 (90th percentile 19): Wounds to One 119, Mind Transfer 105, Mirror of Pain 50, Swelling Prism 36, Sand Vortex Form 30

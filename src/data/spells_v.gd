@@ -38,6 +38,6 @@ static func list() -> Array:
 	L.append(SB.buff("time_skip", "Time Skip", "spatial", 4, [Fx.rewind(), Fx.st("cocoon", 1)], "Step out of time for a turn: return to where you were and how healthy you were, then wait it out untouchable."))
 	L.append(SB.sp("teleportation_circle", "Teleportation Circle", "spatial", 5, "free", 5, "single", 0, [Fx.portals(16)], "A pair of linked circles that stay open for sixteen turns. Step into either to leave by the other."))
 	L.append(SB.buff("fighting_transformation", "Fighting Transformation", "transmutation", 4, [Fx.max_hp(2), Fx.st("empowered", 4), Fx.st("stalwart", 1), Fx.st("enlarged", 4)], "Become a battle-ready brute: +2 health, +1 damage twice over, a turned blow, and long reach."))
-	L.append(SB.bolt("dominate_person", "Dominate Person", "enchantment", 5, 5, [Fx.st_weak("charmed", 10, 8)], "Seize the will of a creature of 8 HP or less for ten turns."))
+	L.append(SB.bolt("dominate_person", "Dominate Person", "enchantment", 5, 5, [Fx.st_weak("dominated", 10, 8)], "Seize the will of a creature of 8 HP or less for ten turns. Unlike Charm, you command it directly, and it acts at once."))
 	L.append(SB.bolt("geas", "Geas", "enchantment", 3, 5, [Fx.st("pacified", 3), Fx.st("weakened", 5)], "A compulsion: the target will not attack for three turns and hits weakly after."))
 	return L

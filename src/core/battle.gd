@@ -436,6 +436,9 @@ func _spell_hurts(sp: Dictionary) -> bool:
 	return false
 
 func deal_damage(src: Entity, tgt: Entity, n: int, dt: String, opts: Dictionary = {}) -> int:
+	if src != null and src.has_st("sanctuary") and tgt != null and tgt != src and tgt.team != src.team and tgt.kind != Entity.OBJECT and not opts.get("raw", false):
+		remove_status(src, "sanctuary")
+		msg("%s's sanctuary is broken." % src.nm)
 	var dealt := _deal_damage(src, tgt, n, dt, opts)
 	if dealt > 0 and phase == "enemy" and tgt != null and tgt.team == PLAYER and src != null and src.team != PLAYER and tgt.kind != Entity.OBJECT:
 		_offer_reactions(src, tgt, opts)
@@ -1313,6 +1316,9 @@ func apply_status(tgt: Entity, s: String, t: int, n: int = 1, src: Entity = null
 		return false
 	var sd: Dictionary = DB.STATUS[s]
 	var bad: bool = sd.get("bad", false)
+	if tgt.has_st("evil_ward") and s in ["charmed", "dominated", "feared", "lured"]:
+		ev("block", {"id": tgt.uid, "why": "ward"})
+		return false
 	if not (s in AM_KEEP) and antimagic_at(tgt.pos):
 		ev("block", {"id": tgt.uid, "why": "ward"})
 		return false
@@ -1373,13 +1379,13 @@ func apply_status(tgt: Entity, s: String, t: int, n: int = 1, src: Entity = null
 		if tgt.has_st("blessed") and s in DB.MIND_ST:
 			ev("block", {"id": tgt.uid, "why": "blessed"})
 			return false
-		if tgt.has_ab("boss") and s in ["asleep", "charmed", "doomed", "feared", "confused", "stunned", "frozen", "petrified"]:
+		if tgt.has_ab("boss") and s in ["asleep", "charmed", "dominated", "doomed", "feared", "confused", "stunned", "frozen", "petrified"]:
 			ev("block", {"id": tgt.uid, "why": "boss"})
 			return false
-		if tgt.has_ab("undead") and s in ["poisoned", "bleeding", "asleep", "charmed", "doomed", "petrified"]:
+		if tgt.has_ab("undead") and s in ["poisoned", "bleeding", "asleep", "charmed", "dominated", "doomed", "petrified"]:
 			ev("block", {"id": tgt.uid, "why": "undead"})
 			return false
-		if tgt.has_ab("construct") and s in ["poisoned", "bleeding", "asleep", "charmed", "confused", "feared", "blind", "petrified"]:
+		if tgt.has_ab("construct") and s in ["poisoned", "bleeding", "asleep", "charmed", "dominated", "confused", "feared", "blind", "petrified"]:
 			ev("block", {"id": tgt.uid, "why": "construct"})
 			return false
 		if s == "prone" and (tgt.flies() or tgt.has_st("anchored") or tgt.has_st("levitating")):
@@ -1437,11 +1443,19 @@ func apply_status(tgt: Entity, s: String, t: int, n: int = 1, src: Entity = null
 		for u in board.units().duplicate():
 			if u.alive and u.team == tgt.team and Board.cheb(u.pos, tgt.pos) <= int(DB.STATUS[s].aura.r):
 				heal(u, int(DB.STATUS[s].aura.heal))
-	if s == "charmed" and src != null and tgt.orig_team == -1:
+	if (s == "charmed" or s == "dominated") and src != null and tgt.orig_team == -1:
 		tgt.orig_team = tgt.team
 		tgt.team = src.team
-		tgt.moves_left = 0
-		tgt.attacks_left = 0
+		if s == "dominated":
+			tgt.props["was_free"] = tgt.props.get("free", false)
+			tgt.props["free"] = false           # the wizard commands it directly, and it acts at once
+			tgt.moves_left = calc_move(tgt)
+			tgt.attacks_left = 1
+		else:
+			tgt.props["was_free"] = tgt.props.get("free", false)
+			tgt.props["free"] = true            # a charmed creature fights for you on its own judgement
+			tgt.moves_left = 0
+			tgt.attacks_left = 0
 		ev("team", {"id": tgt.uid, "team": tgt.team})
 	if s == "gestating" and src != null:
 		tgt.props["egg_team"] = src.team
@@ -1713,9 +1727,10 @@ func remove_status(tgt: Entity, s: String) -> void:
 		msg("%s's borrowed time runs out." % tgt.nm)
 		die(tgt, null)
 		return
-	if s == "charmed" and tgt.orig_team != -1:
+	if (s == "charmed" or s == "dominated") and tgt.orig_team != -1:
 		tgt.team = tgt.orig_team
 		tgt.orig_team = -1
+		tgt.props["free"] = tgt.props.get("was_free", false)
 		ev("team", {"id": tgt.uid, "team": tgt.team})
 	ev("status", {"id": tgt.uid, "s": s, "on": false})
 
@@ -1964,6 +1979,28 @@ func _fire_contingency(e: Entity) -> void:
 	if c.is_empty():
 		return
 	msg("%s's contingency triggers!" % e.nm)
+	if c.has("spell"):
+		var csp: Dictionary = DB.spells[c.spell]
+		var tg := e.pos
+		if csp.tgt != "self":
+			var best := 999
+			var foes: Array = board.units_of(1 - e.team) if e.team <= 1 else []
+			for t in SpellEngine.valid_targets(self, e, csp):
+				if csp.tgt in ["ally"]:
+					var au := board.unit_at(t)
+					var sc := (au.hp * 100 / maxi(au.max_hp, 1)) if au != null else 999
+					if sc < best:
+						best = sc
+						tg = t
+				else:
+					var dmin := 99
+					for f in foes:
+						dmin = mini(dmin, Board.cheb(f.pos, t))
+					if dmin < best:
+						best = dmin
+						tg = t
+		SpellEngine.cast(self, e, csp, tg, [])
+		return
 	var rad := int(c.get("rad", 0))
 	var tiles: Array = _disc(e.pos, rad) if rad > 0 else [e.pos]
 	var ctx := {"caster": e, "team": e.team, "origin": e.pos, "target": e.pos, "force": false, "spell": {}}
@@ -2097,6 +2134,10 @@ func can_attack(att: Entity, tgt: Entity) -> bool:
 		if att.team != PLAYER or tgt.odef().get("hp", 0) <= 0 or tgt.props.get("hidden", false) \
 				or tgt.props.get("owner_team", -1) == att.team:
 			return false
+	if tgt.has_st("sanctuary") and att.team != tgt.team:
+		return false
+	if tgt.has_st("evil_ward") and (att.has_ab("undead") or att.has_ab("fiend")) and Board.cheb(att.pos, tgt.pos) <= 1:
+		return false
 	if att.has_ab("healer") and att.dmg == 0:
 		return false
 	if att.has_st("boneless") or att.has_st("spiritform") or (att.has_st("stiffening") and int(att.status["stiffening"].n) >= 3):
@@ -2347,6 +2388,15 @@ const AM_KEEP := ["antimagic_field", "bleeding", "poisoned", "burning", "soaked"
 	"mounted", "hung", "netted", "rooted", "starving", "parched", "aged", "wasting", "frosted", "mudcake", "gummed", "slick", "bound",
 	"rampage", "concentrating", "centered", "inscribing", "contingent", "fading", "frozen", "stunned", "asleep", "petrified"]
 
+## True when a spell of this level cast by `team` cannot reach the tile because a foe's Globe of Invulnerability covers it.
+func globe_blocks(team: int, lvl: int, p: Vector2i) -> bool:
+	if lvl > 3:
+		return false
+	for u in board.units():
+		if u.team != team and u.has_st("globe") and Board.cheb(u.pos, p) <= 2:
+			return true
+	return false
+
 ## True when the tile lies within 2 squares of an Antimagic Field (a ground field or one carried by a creature).
 func antimagic_at(p: Vector2i) -> bool:
 	for o in board.ents:
@@ -2475,6 +2525,13 @@ func cast_spell(caster: Entity, spell_id: String, target: Vector2i, picks: Array
 			remove_status(caster, "inscribing")   # n holds the level cap, not a count
 			msg("%s writes %s into a glyph." % [caster.nm, sp.nm])
 			return true
+	if caster.has_st("storing") and sp.lvl <= int(caster.status["storing"].n) and sp.shape in ["single", "burst"] and sp.id != "contingency" \
+			and sp.tgt in ["enemy", "unit", "tile", "free", "self", "ally"]:
+		remove_status(caster, "storing")   # n holds the level cap
+		caster.contingency = {"spell": spell_id}
+		apply_status(caster, "contingent", 12, 1, null)
+		msg("%s binds %s to a contingency." % [caster.nm, sp.nm])
+		return true
 	if caster.has_st("hung") and not (sp.fx.size() == 1 and sp.fx[0].k == "st" and sp.fx[0].s == "hung"):
 		var held: Array = caster.props.get("hung", [])
 		held.append({"spell": spell_id, "target": target, "picks": picks})

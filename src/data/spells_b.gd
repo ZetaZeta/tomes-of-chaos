@@ -61,12 +61,15 @@ static func list() -> Array:
 	L.append(SB.buff("spell_turning", "Spell Turning", "abjuration", 3, [Fx.st("reflect", 6)], "The next spell aimed at you is turned back."))
 	L.append(SB.burst("dispel_magic", "Dispel Magic", "abjuration", 2, 6, 1, [Fx.dispel()], "Unravel enchantments, traps and conjured things."))
 	L.append(SB.burst("silence_spell", "Silence", "abjuration", 2, 5, 1, [Fx.st("silenced", 4)], "A zone of utter quiet.", {"selective": true}))
-	L.append(SB.burst("sanctuary_spell", "Sanctuary", "abjuration", 3, 5, 1, [Fx.obj("sanctuary")], "Hallowed ground protects the mind."))
+	L.append(SB.ally("sanctuary_spell", "Sanctuary", "abjuration", 3, 5, [Fx.st("sanctuary", 6, 1, "ally")],
+		"For six turns, foes cannot attack this creature or single it out with spells (area effects still reach it). The ward breaks the moment the creature attacks or casts something harmful."))
 	L.append(SB.ally("death_ward", "Death Ward", "abjuration", 3, 5, [Fx.st("deathward", 10)], "Immune to instant death."))
-	L.append(SB.buff("globe_of_invulnerability", "Globe of Invulnerability", "abjuration", 4, [Fx.ward(3), Fx.st("warded", 8)], "Three hits will be turned aside."))
+	L.append(SB.buff("globe_of_invulnerability", "Globe of Invulnerability", "abjuration", 4, [Fx.self_st("globe", 7, 1)],
+		"For seven turns, spells of level 3 or lower cast by foes cannot affect anything within 2 squares of you. Your own spells, and your allies' spells, work normally from inside."))
 	L.append(SB.bolt("banishment", "Banishment", "abjuration", 3, 6, [Fx.kill("unholy")], "Fiends and undead are cast out."))
 	L.append(SB.aura("repulsion", "Repulsion", "abjuration", 3, 2, [Fx.push(3)], "Nothing may approach."))
-	L.append(SB.ally("protection_from_evil", "Protection from Evil", "abjuration", 2, 5, [Fx.st("blessed", 6), Fx.st("warded", 6)], "A holy ward."))
+	L.append(SB.ally("protection_from_evil", "Protection from Evil", "abjuration", 2, 5, [Fx.strip(["charmed", "dominated", "feared"], "ally"), Fx.st("evil_ward", 8, 1, "ally")],
+		"For eight turns undead and fiends cannot strike this creature in melee, and it cannot be charmed, dominated or terrified. Any such effect already on it is lifted."))
 	L.append(SB.sp("antimagic_field", "Antimagic Field", "abjuration", 4, "tile", 5, "single", 0, [Fx.antimagic(6)],
 		"A true null-magic field, radius 2, for six rounds. Aim at an empty tile and it stays; aim at a creature (friend or foe) and it follows them. Inside it nobody can cast (you included), spells cannot reach in, magical effects on those inside are suspended, and summoned or conjured things unravel. Physical harm (wounds, poison, fire) is untouched."))
 	L.append(SB.sp("glyph_of_shock", "Glyph of Shock", "abjuration", 2, "free", 4, "single", 0, [Fx.obj("shock_rune", -1)], "A trap rune that zaps and stuns."))

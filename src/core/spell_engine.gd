@@ -7,6 +7,8 @@ static func is_targetable(caster: Entity, e: Entity) -> bool:
 	## Invisible / stealthy enemies can only be targeted from adjacent tiles.
 	if e.team == caster.team or e == caster:
 		return true
+	if e.has_st("sanctuary"):
+		return false
 	if e.has_st("glowing") or caster.has_st("truesight"):
 		return true
 	if e.has_st("invisible") or e.has_st("feigning") or (e.has_ab("stealth") and e.kind != Entity.WIZARD):
@@ -121,6 +123,8 @@ static func valid_targets(b: Battle, caster: Entity, sp: Dictionary) -> Array:
 			if p == caster.pos and sp.tgt != "ally":
 				continue
 			if b.antimagic_at(p):
+				continue
+			if b.globe_blocks(caster.team, int(sp.get("lvl", 9)), p):
 				continue
 			if not in_range(caster, p, sp):
 				continue
@@ -483,6 +487,18 @@ static func _mark_summon(b: Battle, f: Dictionary, m: Entity) -> void:
 # ================================================================== casting
 static func cast(b: Battle, caster: Entity, sp: Dictionary, target: Vector2i, picks: Array = []) -> void:
 	sp = effective(caster, sp)
+	if int(sp.get("lvl", 1)) >= 2:
+		for cu in b.board.units():
+			if cu.team != caster.team and cu.has_st("counterspell") and Board.cheb(cu.pos, caster.pos) <= 6 and b.board.los(cu.pos, caster.pos, cu.team):
+				b.use_charge(cu, "counterspell")
+				b.msg("%s counters %s's %s!" % [cu.nm, caster.nm, sp.nm])
+				return
+	if caster.has_st("sanctuary") and sp.tgt != "self":
+		for f0 in sp.fx:
+			if f0.k == "dmg" or f0.k == "drain" or f0.k == "kill" or (f0.k == "st" and DB.STATUS[f0.s].get("bad", false)):
+				b.remove_status(caster, "sanctuary")
+				b.msg("%s's sanctuary is broken." % caster.nm)
+				break
 	var bonus := 0
 	var has_dmg := false
 	for f0 in sp.fx:
@@ -595,6 +611,9 @@ static func apply_effects(b: Battle, ctx: Dictionary, fx: Array, tiles: Array) -
 	var caster: Entity = ctx.caster
 	if not ctx.force:
 		tiles = tiles.filter(func(t): return not b.antimagic_at(t))
+		var glv: int = int(ctx.get("spell", {}).get("lvl", 9))
+		if glv <= 3:
+			tiles = tiles.filter(func(t): return not b.globe_blocks(caster.team if caster != null else int(ctx.team), glv, t))
 	for f in fx:
 		if b.result != "":
 			return

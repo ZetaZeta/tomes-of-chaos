@@ -5,7 +5,7 @@ extends RefCounted
 const STATUS_VALUE := {
 	"burning": 2.0, "poisoned": 2.0, "bleeding": 1.5, "slowed": 1.5, "rooted": 2.0, "stunned": 3.0, "deferred": 2.5,
 	"frozen": 3.0, "petrified": 3.5, "gaseous": 2.0, "asleep": 3.5, "blind": 2.2, "silenced": 0.5, "confused": 2.0, "feared": 2.5,
-	"charmed": 5.0, "marked": 2.0, "doomed": 6.0, "weakened": 2.5, "cursed": 0.5, "glowing": 0.3,
+	"charmed": 5.0, "dominated": 6.0, "marked": 2.0, "doomed": 6.0, "weakened": 2.5, "cursed": 0.5, "glowing": 0.3,
 	# beneficial
 	"hasted": 3.0, "shielded": 3.0, "mirror": 3.0, "stoneskin": 2.0, "warded": 2.0, "invisible": 2.0,
 	"regen": 2.0, "empowered": 2.5, "reflect": 1.5, "deathward": 1.0, "levitating": 0.5, "thorns": 1.0,

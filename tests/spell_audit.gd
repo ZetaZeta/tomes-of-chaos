@@ -101,6 +101,7 @@ func _init() -> void:
 	test_ai_decree()
 	test_blobs()
 	test_antimagic()
+	test_wards()
 	test_trap()
 	test_escape()
 	test_escort_route()
@@ -6491,6 +6492,100 @@ func test_antimagic() -> void:
 	b3.refresh_auras()
 	if f3.has_st("feared"):
 		issue("Antipathy's terror should end when the foe is out of range")
+
+func test_wards() -> void:
+	# Counterspell
+	var b := _wx(["counterspell", "magic_missile"])
+	var pl: Entity = b.player
+	for e in b.board.units_of(Battle.ENEMY).duplicate():
+		b.remove_entity(e, "test")
+	var mage := b.spawn_creature("goblin", Vector2i(pl.pos.x + 3, pl.pos.y), Battle.ENEMY, -1)
+	pl.casts_left = 5
+	b.apply_status(pl, "counterspell", 8, 1, null)
+	var hp0 := pl.hp
+	SpellEngine.cast(b, mage, DB.spells["fireball"], pl.pos)
+	if pl.hp != hp0 or pl.has_st("counterspell"):
+		issue("Counterspell should cancel the first level 2+ spell a foe casts nearby (hp %d->%d)" % [hp0, pl.hp])
+	# Sanctuary
+	var b2 := _wx(["sanctuary_spell"])
+	for e in b2.board.units_of(Battle.ENEMY).duplicate():
+		b2.remove_entity(e, "test")
+	var p2: Entity = b2.player
+	var g := b2.spawn_creature("goblin", Vector2i(p2.pos.x + 1, p2.pos.y), Battle.ENEMY, -1)
+	b2.apply_status(p2, "sanctuary", 6, 1, null)
+	g.attacks_left = 1
+	if b2.can_attack(g, p2):
+		issue("A creature in sanctuary cannot be attacked")
+	if SpellEngine.is_targetable(g, p2):
+		issue("A creature in sanctuary cannot be singled out by spells")
+	b2.deal_damage(p2, g, 1, "phys", {"melee": true})
+	if p2.has_st("sanctuary"):
+		issue("Attacking should break sanctuary")
+	# Protection from Evil
+	var b3 := _wx(["protection_from_evil"])
+	for e in b3.board.units_of(Battle.ENEMY).duplicate():
+		b3.remove_entity(e, "test")
+	var p3: Entity = b3.player
+	var sk := b3.spawn_creature("skeleton", Vector2i(p3.pos.x + 1, p3.pos.y), Battle.ENEMY, -1)
+	var gb := b3.spawn_creature("goblin", Vector2i(p3.pos.x, p3.pos.y + 1), Battle.ENEMY, -1)
+	sk.attacks_left = 1
+	gb.attacks_left = 1
+	b3.apply_status(p3, "evil_ward", 8, 1, null)
+	if b3.can_attack(sk, p3):
+		issue("Undead cannot melee a creature under Protection from Evil")
+	if not b3.can_attack(gb, p3):
+		issue("Ordinary foes can still attack a creature under Protection from Evil")
+	if b3.apply_status(p3, "feared", 2, 1, gb):
+		issue("Protection from Evil should stop fear")
+	# Globe of Invulnerability
+	var b4 := _wx(["globe_of_invulnerability"])
+	for e in b4.board.units_of(Battle.ENEMY).duplicate():
+		b4.remove_entity(e, "test")
+	var p4: Entity = b4.player
+	var c4 := b4.spawn_creature("goblin", Vector2i(p4.pos.x + 4, p4.pos.y), Battle.ENEMY, -1)
+	b4.apply_status(p4, "globe", 7, 1, null)
+	var h4 := p4.hp
+	SpellEngine.cast(b4, c4, DB.spells["fireball"], p4.pos)
+	var low_ok := p4.hp == h4 if DB.spells["fireball"].lvl <= 3 else true
+	if not low_ok:
+		issue("A level 3 or lower spell from a foe should not reach into a Globe of Invulnerability")
+	if not b4.globe_blocks(Battle.ENEMY, 3, Vector2i(p4.pos.x + 2, p4.pos.y)) or b4.globe_blocks(Battle.ENEMY, 4, p4.pos) or b4.globe_blocks(Battle.PLAYER, 3, p4.pos):
+		issue("Globe should block foes' spells of level 3 or lower only, 2 squares out")
+	# Dominate: acts at once under direct control; Charm is AI-run
+	var b5 := _wx([])
+	for e in b5.board.units_of(Battle.ENEMY).duplicate():
+		b5.remove_entity(e, "test")
+	var p5: Entity = b5.player
+	var v := b5.spawn_creature("goblin", Vector2i(p5.pos.x + 3, p5.pos.y), Battle.ENEMY, -1)
+	b5.apply_status(v, "dominated", 5, 1, p5)
+	if v.team != Battle.PLAYER or v.props.get("free", false) or v.moves_left <= 0:
+		issue("A dominated creature should be on your side, commanded directly, and able to act at once")
+	b5.remove_status(v, "dominated")
+	if v.team != Battle.ENEMY:
+		issue("Domination should end cleanly")
+	b5.apply_status(v, "charmed", 5, 1, p5)
+	if not v.props.get("free", false) or v.team != Battle.PLAYER:
+		issue("A charmed creature fights for you under the AI")
+	# Contingency
+	var b6 := _wx(["contingency", "mend"])
+	for e in b6.board.units_of(Battle.ENEMY).duplicate():
+		b6.remove_entity(e, "test")
+	var p6: Entity = b6.player
+	p6.casts_left = 5
+	b6.apply_status(p6, "storing", 8, 3, null)
+	var spl := ""
+	for sid in ["mend", "heal", "healing_word", "cure_wounds"]:
+		if DB.spells.has(sid):
+			spl = sid
+			break
+	p6.spells.append(spl)
+	p6.hp = p6.max_hp
+	b6.cast_spell(p6, spl, p6.pos)
+	if not p6.has_st("contingent") or p6.contingency.get("spell", "") != spl:
+		issue("Contingency should store the next spell")
+	b6.deal_damage(null, p6, p6.max_hp / 2 + 1, "phys", {"raw": true})
+	if p6.has_st("contingent"):
+		issue("A stored spell should fire at half HP")
 
 func test_blobs() -> void:
 	var b := _wx([])

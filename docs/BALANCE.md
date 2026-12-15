@@ -305,3 +305,11 @@ Bot set-up on trap missions (long buffs of 5+ turns, permanence, every non-rogue
 ### Escape twist redesign (2026-12-13)
 Escape missions are now book-only like trap (killing everything no longer wins; you must take the book and walk back to the starting circle), taking the book wakes dormant foes within 8 squares, and the garrison is 0.8x (the map is crossed twice). Found and fixed a bot bug on the way: once no foes were left the bot stopped moving, so it never walked back to the circle (that also flattered the old 41% number, which came mostly from slaughter wins).
 Sim (1,800 retrieve battles, seeds 9401/9402, no endless waves), escape win rate: old 41.2% (book taken 29%); book-only at 1.0x 31.9% (book 57%; alone 39%); at 0.8x 39.9% (alone 45%; 50% at diff 1-2.5, 35% at 2.5-3, 33% at 3+). Other twists 52-58%, no twist 89%. Waking foes within 8 squares instead of the whole map made no difference to the numbers (most foes were not dormant). Escape is still the hardest twist for the bot, which cannot kite or cover a retreat; movement, slowing and wall spells are the intended answer.
+
+## Spell usage analysis (5,000 mixed battles, seeds 9501/9502)
+The sim now records which spells were cast (`used` in each row; `tests/usage_report.py` summarises).
+- Scoring note: a spell the AI never casts still occupies a slot, so it scores about -4.5 (mean of 13 never-cast spells with n>=30), not 0. It does not beat a spell that is cast but wasteful unless that spell scores below about -5.
+- 973 spells had n>=12 appearances: median cast rate 59%; 28 were never cast (mostly small n), 91 were cast in under 15% of battles.
+- Never cast with n>=70: Boomer Toss, Fastball Special, Hurl Foe, Rod to Serpent, Flame/Frost/Stone/Thunder/Vacuum Seekers, Mount Up, Sticky Coat, Blood Sacrifice (bot-use gaps or spells the AI scores below its 1.4 threshold).
+- Cast often but net negative (dAll <= -10, n>=40): Animate Dead, Confusing Touch, Mantle of Water, Waves of Sand, Reciprocal Gyre, Spectral Blade, Incinerate, Growing Clay Servant, Magma Eruption, Vampire Dagger, Troll Booth. Treat with care: SE is about 7 at n=50.
+- Casters-vs-non-casters comparisons are confounded (spells are cast more in harder fights), so dAll is the trusted number.

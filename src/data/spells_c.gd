@@ -20,7 +20,8 @@ static func list() -> Array:
 	L.append(SB.cone("crushing_despair", "Crushing Despair", "enchantment", 3, 3, [Fx.st("weakened", 3), Fx.st("slowed", 3)], "Hope curdles.", {"selective": true}))
 	L.append(SB.bolt("mind_raid", "Mind Raid", "enchantment", 3, 6, [Fx.lose_spells(2)], "Steal spells from a rival wizard's mind."))
 	L.append(SB.bolt("irresistible_dance", "Irresistible Dance", "enchantment", 4, 5, [Fx.st("confused", 4), Fx.st("slowed", 4)], "They cannot stop dancing."))
-	L.append(SB.aura("antipathy", "Antipathy", "enchantment", 4, 3, [Fx.st("feared", 3)], "A wave of loathing.", {"selective": true}))
+	L.append(SB.buff("antipathy", "Antipathy", "enchantment", 4, [Fx.self_st("aura_antipathy", 6, 1)],
+		"A constant wave of loathing: foes within 3 tiles are terrified for as long as they stay near you, and flee. Mind-proof creatures ignore it. Lasts six turns."))
 	L.append(SB.sp("mass_suggestion", "Mass Suggestion", "enchantment", 4, "self", 6, "los", 6, [Fx.st("feared", 3, 1, "foe")], "Everyone in sight is inclined to leave.", {"selective": true}))
 	L.append(SB.bolt("feeblemind", "Feeblemind", "enchantment", 4, 5, [Fx.st("weakened", 5), Fx.st("silenced", 5), Fx.st("slowed", 3)], "A fool, for now."))
 	L.append(SB.bolt("dominate", "Dominate Monster", "enchantment", 5, 6, [Fx.st("charmed", 6)], "A will of iron bends another."))

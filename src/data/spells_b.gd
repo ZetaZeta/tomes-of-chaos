@@ -67,7 +67,8 @@ static func list() -> Array:
 	L.append(SB.bolt("banishment", "Banishment", "abjuration", 3, 6, [Fx.kill("unholy")], "Fiends and undead are cast out."))
 	L.append(SB.aura("repulsion", "Repulsion", "abjuration", 3, 2, [Fx.push(3)], "Nothing may approach."))
 	L.append(SB.ally("protection_from_evil", "Protection from Evil", "abjuration", 2, 5, [Fx.st("blessed", 6), Fx.st("warded", 6)], "A holy ward."))
-	L.append(SB.aura("antimagic_field", "Antimagic Field", "abjuration", 4, 2, [Fx.dispel("all"), Fx.st("silenced", 3, 1, "foe")], "Magic fails here."))
+	L.append(SB.sp("antimagic_field", "Antimagic Field", "abjuration", 4, "tile", 5, "single", 0, [Fx.antimagic(6)],
+		"A true null-magic field, radius 2, for six rounds. Aim at an empty tile and it stays; aim at a creature (friend or foe) and it follows them. Inside it nobody can cast (you included), spells cannot reach in, magical effects on those inside are suspended, and summoned or conjured things unravel. Physical harm (wounds, poison, fire) is untouched."))
 	L.append(SB.sp("glyph_of_shock", "Glyph of Shock", "abjuration", 2, "free", 4, "single", 0, [Fx.obj("shock_rune", -1)], "A trap rune that zaps and stuns."))
 	L.append(SB.sp("glyph_of_fire", "Glyph of Fire", "abjuration", 2, "free", 4, "single", 0, [Fx.obj("fire_rune", -1)], "A rune of exploding flame."))
 	L.append(SB.sp("glyph_of_frost", "Glyph of Frost", "abjuration", 2, "free", 4, "single", 0, [Fx.obj("frost_rune", -1)], "A rune that freezes."))

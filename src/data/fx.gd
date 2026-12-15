@@ -74,6 +74,10 @@ static func cleanse(side: String = "") -> Dictionary:
 static func dispel(side: String = "", objs: bool = true) -> Dictionary:
 	return {"k": "dispel", "side": side, "objs": objs}
 
+## Antimagic Field: on a creature it follows them; on an empty tile it stays.
+static func antimagic(t: int = 6) -> Dictionary:
+	return {"k": "antimagic", "t": t}
+
 static func reveal() -> Dictionary:
 	return {"k": "reveal"}
 

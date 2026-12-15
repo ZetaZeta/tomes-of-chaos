@@ -136,6 +136,7 @@ func refresh_auras() -> void:
 	if _aura_busy:
 		return
 	_aura_busy = true
+	_antimagic_sweep()
 	var want := {}
 	var units := board.units()
 	# a decree cast by a creature (not by the wizard) ends when its caster does
@@ -156,14 +157,14 @@ func refresh_auras() -> void:
 					want[u.uid] = {}
 				want[u.uid][pair[0]] = maxi(int(want[u.uid].get(pair[0], 0)), int(pair[1]))
 	for src in units:
-		if not src.alive:
+		if not src.alive or antimagic_at(src.pos):
 			continue
 		for s in src.status.keys():
 			var a: Variant = DB.STATUS[s].get("aura")
 			if a == null:
 				continue
 			for u in units:
-				if not u.alive or Board.cheb(u.pos, src.pos) > int(a.r):
+				if not u.alive or Board.cheb(u.pos, src.pos) > int(a.r) or antimagic_at(u.pos):
 					continue
 				var list: Array = a.get("ally", []) if u.team == src.team else a.get("foe", [])
 				for pair in list:
@@ -1312,6 +1313,9 @@ func apply_status(tgt: Entity, s: String, t: int, n: int = 1, src: Entity = null
 		return false
 	var sd: Dictionary = DB.STATUS[s]
 	var bad: bool = sd.get("bad", false)
+	if not (s in AM_KEEP) and antimagic_at(tgt.pos):
+		ev("block", {"id": tgt.uid, "why": "ward"})
+		return false
 	if tgt.has_ab("immst:" + s):
 		ev("block", {"id": tgt.uid, "why": "immune"})
 		return false
@@ -2338,7 +2342,61 @@ func search_around(e: Entity) -> void:
 				reveal(o)
 
 ## True when e stands in a zone where magic does not work.
+## Statuses that are physical or mechanical, not magic: an Antimagic Field leaves them alone.
+const AM_KEEP := ["antimagic_field", "bleeding", "poisoned", "burning", "soaked", "prone", "diseased", "plagued", "blackpox", "swampfever",
+	"mounted", "hung", "netted", "rooted", "starving", "parched", "aged", "wasting", "frosted", "mudcake", "gummed", "slick", "bound",
+	"rampage", "concentrating", "centered", "inscribing", "contingent", "fading", "frozen", "stunned", "asleep", "petrified"]
+
+## True when the tile lies within 2 squares of an Antimagic Field (a ground field or one carried by a creature).
+func antimagic_at(p: Vector2i) -> bool:
+	for o in board.ents:
+		if o.alive and o.kind == Entity.OBJECT and o.def_id == "antimagic_zone" and Board.cheb(o.pos, p) <= 2:
+			return true
+	for u in board.units():
+		if u.has_st("antimagic_field") and Board.cheb(u.pos, p) <= 2:
+			return true
+	return false
+
+## Inside a field: suspend the magic on everyone, unravel summoned creatures, dispel spell-made objects.
+func _antimagic_sweep() -> void:
+	var any_field := false
+	for o in board.ents:
+		if o.alive and o.kind == Entity.OBJECT and o.def_id == "antimagic_zone":
+			any_field = true
+	for u in board.units():
+		if u.alive and u.has_st("antimagic_field"):
+			any_field = true
+	for u in board.units().duplicate():
+		if not u.alive:
+			continue
+		var held: Dictionary = u.props.get("am_held", {})
+		if any_field and antimagic_at(u.pos):
+			if u.props.get("conjured", false) and u != player:
+				msg("%s unravels in the dead magic!" % u.nm)
+				die(u, null, false)
+				continue
+			for s in u.status.keys():
+				if s in AM_KEEP or u.status[s].get("aura", false):
+					continue
+				held[s] = u.status[s]
+				u.status.erase(s)
+				ev("status", {"id": u.uid, "s": s, "on": false})
+			if not held.is_empty():
+				u.props["am_held"] = held
+		elif not held.is_empty():
+			for s in held:
+				if not u.status.has(s):
+					u.status[s] = held[s]
+					ev("status", {"id": u.uid, "s": s, "on": true, "t": held[s].t, "n": held[s].get("n", 1)})
+			u.props.erase("am_held")
+	if any_field:
+		for o in board.ents.duplicate():
+			if o.alive and o.kind == Entity.OBJECT and o.def_id != "antimagic_zone" and o.life >= 0 and not o.odef().get("book", false) and not o.odef().get("hidden", false) and antimagic_at(o.pos):
+				remove_entity(o, "dispel")
+
 func magic_dead(e: Entity) -> bool:
+	if antimagic_at(e.pos):
+		return true
 	for o in board.objects_at(e.pos):
 		if o.odef().get("nomagic", false):
 			return true
@@ -3229,6 +3287,7 @@ func round_end() -> void:
 	ev("round_end", {"round": round_no})
 	_belts_tick()
 	_aura_ticks()
+	_antimagic_sweep()
 	_decree_ticks()
 	_return_banished()
 	_tick_tod()

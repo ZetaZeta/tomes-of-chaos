@@ -252,6 +252,7 @@ static func register() -> void:
 	o("grove_seed", "Grove Seed", "3a8a30", "crystal", {"hp": 0, "life": 10,
 		"flow": {"to": "tree", "from": ["floor", "grass", "scorched", "sand", "mud", "snow"], "per": [1, 1], "start": 0}})
 	o("whirlpool", "Whirlpool", "3070c0", "cloud", {"hp": 0, "life": 7, "roam": {"mv": 1, "mode": "random"}, "pulse": {"r": 2, "fx": [Fx.push(-1, "", true), Fx.dmg(1, "cold", "foe")]}})
+	o("antimagic_zone", "Antimagic Field", "9090ff", "cloud", {"hp": 0, "life": 6, "amz": true})
 	o("dead_magic", "Dead Magic", "505070", "cloud", {"hp": 0, "life": 4, "nomagic": true})
 	o("mana_void", "Mana Void", "202040", "dark", {"hp": 0, "life": 6, "nomagic": true})
 	o("explosive_gas", "Explosive Gas", "c8e090", "cloud", {"hp": 0, "life": 8, "flam": true, "blast": {"r": 1, "n": 3}})

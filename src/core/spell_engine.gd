@@ -120,6 +120,8 @@ static func valid_targets(b: Battle, caster: Entity, sp: Dictionary) -> Array:
 			var p := Vector2i(x, y)
 			if p == caster.pos and sp.tgt != "ally":
 				continue
+			if b.antimagic_at(p):
+				continue
 			if not in_range(caster, p, sp):
 				continue
 			if needs_los and not b.board.los(org(caster), p, caster.team):
@@ -472,6 +474,7 @@ static func _mark_summon(b: Battle, f: Dictionary, m: Entity) -> void:
 		b.apply_status(m, "rampage", 99, 1, null)
 		m.props["fresh_rogue"] = int(f.get("grace", 1))      # its first actions are against the wizard's foes only
 		b.msg("%s is loose! It will strike your foes first, then answer to no one." % m.nm)
+	m.props["conjured"] = true
 	if f.get("timed", 0) > 0:
 		b.apply_status(m, "bound", f.timed, 1, null)
 	if f.has("st"):
@@ -590,6 +593,8 @@ static func cast(b: Battle, caster: Entity, sp: Dictionary, target: Vector2i, pi
 ## Apply a list of effects.  ctx: caster (may be null), team, origin, target, force
 static func apply_effects(b: Battle, ctx: Dictionary, fx: Array, tiles: Array) -> void:
 	var caster: Entity = ctx.caster
+	if not ctx.force:
+		tiles = tiles.filter(func(t): return not b.antimagic_at(t))
 	for f in fx:
 		if b.result != "":
 			return
@@ -2266,6 +2271,15 @@ static func _apply_one(b: Battle, ctx: Dictionary, f: Dictionary, tiles: Array, 
 						if o.odef().get("book", false):
 							continue
 						b.remove_entity(o, "dispel")
+		"antimagic":
+			var amu := b.board.unit_at(ctx.target)
+			if amu != null and amu.is_unit():
+				b.apply_status(amu, "antimagic_field", int(f.t), 1, caster)
+				b.msg("A field of nullified magic wraps %s." % amu.nm)
+			else:
+				b.spawn_object("antimagic_zone", ctx.target, int(f.t), caster.team if caster != null else 0)
+				b.msg("A field of nullified magic settles over the ground.")
+			b.refresh_auras()
 		"reveal":
 			for t in tiles:
 				for o in b.board.objects_at(t):

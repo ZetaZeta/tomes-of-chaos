@@ -100,6 +100,7 @@ func _init() -> void:
 	test_bound_decree()
 	test_ai_decree()
 	test_blobs()
+	test_antimagic()
 	test_trap()
 	test_escape()
 	test_escort_route()
@@ -6425,6 +6426,71 @@ func test_ai_decree() -> void:
 	b.end_player_phase()
 	if not b.decrees.any(func(d): return d.id == "warlord_banner" and d.team == Battle.ENEMY):
 		issue("A Banner Captain should raise its banner on its own (caster alive %s, spells %s)" % [cap.alive, str(cap.spells)])
+
+func test_antimagic() -> void:
+	var b := _wx(["antimagic_field", "antipathy", "spark"])
+	var pl: Entity = b.player
+	for e in b.board.units_of(Battle.ENEMY).duplicate():
+		b.remove_entity(e, "test")
+	# on a creature: the field follows it
+	var foe := b.spawn_creature("goblin", Vector2i(pl.pos.x + 4, pl.pos.y), Battle.ENEMY, -1)
+	pl.casts_left = 5
+	if not b.cast_spell(pl, "antimagic_field", foe.pos):
+		issue("Antimagic Field should be castable on a creature")
+	elif not foe.has_st("antimagic_field"):
+		issue("Antimagic Field cast on a creature should ride with it")
+	else:
+		var near := Vector2i(foe.pos.x - 2, foe.pos.y)
+		if not b.antimagic_at(near) or b.antimagic_at(Vector2i(foe.pos.x - 3, foe.pos.y)):
+			issue("The field should reach exactly 2 squares")
+		foe.pos = Vector2i(foe.pos.x + 1, foe.pos.y)
+		if not b.antimagic_at(Vector2i(foe.pos.x + 2, foe.pos.y)):
+			issue("The field should move with its bearer")
+	# summoned things unravel, magic is suspended and returns
+	var b2 := _wx([])
+	for e in b2.board.units_of(Battle.ENEMY).duplicate():
+		b2.remove_entity(e, "test")
+	var p2: Entity = b2.player
+	var spot := Vector2i(p2.pos.x + 5, p2.pos.y)
+	var g := b2.spawn_creature("goblin", spot, Battle.ENEMY, -1)
+	b2.apply_status(g, "hasted", 5, 1, null)
+	b2.apply_status(g, "poisoned", 5, 1, null)
+	var cj := b2.spawn_creature("goblin", Vector2i(spot.x + 1, spot.y), Battle.ENEMY, -1)
+	cj.props["conjured"] = true
+	b2.spawn_object("antimagic_zone", spot, 6, Battle.PLAYER)
+	b2.refresh_auras()
+	if cj.alive:
+		issue("A conjured creature should unravel inside an Antimagic Field")
+	if g.has_st("hasted"):
+		issue("Magical statuses should be suspended inside an Antimagic Field")
+	if not g.has_st("poisoned"):
+		issue("Physical statuses should survive an Antimagic Field")
+	if b2.apply_status(g, "slowed", 3, 1, null):
+		issue("Statuses cannot be applied inside an Antimagic Field")
+	g.pos = Vector2i(spot.x + 6, spot.y)
+	b2.refresh_auras()
+	if not g.has_st("hasted"):
+		issue("Suspended statuses should return when their bearer leaves the field")
+	# nobody casts inside
+	if not b2.magic_dead(p2) and false:
+		pass
+	p2.pos = spot
+	if b2.can_cast(p2):
+		issue("Nobody can cast inside an Antimagic Field")
+	# antipathy is an aura
+	var b3 := _wx(["antipathy"])
+	for e in b3.board.units_of(Battle.ENEMY).duplicate():
+		b3.remove_entity(e, "test")
+	var p3: Entity = b3.player
+	var f3 := b3.spawn_creature("goblin", Vector2i(p3.pos.x + 2, p3.pos.y), Battle.ENEMY, -1)
+	p3.casts_left = 5
+	b3.cast_spell(p3, "antipathy", p3.pos)
+	if not f3.has_st("feared"):
+		issue("Antipathy should terrify foes within 3 squares")
+	f3.pos = Vector2i(p3.pos.x + 7, p3.pos.y)
+	b3.refresh_auras()
+	if f3.has_st("feared"):
+		issue("Antipathy's terror should end when the foe is out of range")
 
 func test_blobs() -> void:
 	var b := _wx([])

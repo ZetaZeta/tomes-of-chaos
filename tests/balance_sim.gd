@@ -154,6 +154,9 @@ func run_aiprobe() -> void:
 			foe(b, Vector2i(7, 5))
 			foe(b, Vector2i(6, 6))
 			foe(b, Vector2i(9, 4))
+			if args.get("adj", "0") == "1":
+				foe(b, b.player.pos + Vector2i(0, 1))
+				foe(b, b.player.pos + Vector2i(2, 1))
 			var al := b.spawn_creature("goblin", b.player.pos + Vector2i(1, 0), Battle.PLAYER, -1, true)
 			al.ab = []
 			b.player.spells = [id]
@@ -168,7 +171,7 @@ func run_aiprobe() -> void:
 				else:
 					best = maxf(best, sc)
 		rows.append({"id": id, "lvl": sp.lvl, "best": best, "hurt": best_hurt})
-	var f := FileAccess.open("/home/claude/work/out/ai_probe.json", FileAccess.WRITE)
+	var f := FileAccess.open("/home/claude/work/out/ai_probe%s.json" % args.get("adj", ""), FileAccess.WRITE)
 	f.store_string(JSON.stringify(rows))
 	print("AIPROBED ", rows.size())
 

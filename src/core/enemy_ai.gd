@@ -1180,7 +1180,7 @@ static func _score_list(b: Battle, caster: Entity, fxl: Array, tiles: Array, tar
 				else:
 					total += 0.3
 			"opening", "knell", "dmg_allies", "dmg_clutter", "dmg_jump", "overflow", "nova", "cascade", "engaged", "dmg_per_status", \
-			"dmg_per_buff", "nonlethal", "dmg_lost", "kindred", "dmg_if_death", "echo_dmg", "detonate", "lunge", "toss", "seekers":
+			"dmg_per_buff", "nonlethal", "dmg_lost", "kindred", "dmg_if_death", "echo_dmg", "detonate", "lunge":
 				if v2:
 					var est := _dmg_estimate(b, caster, f)
 					for en in hit:
@@ -1662,7 +1662,7 @@ static func _score_special(b: Battle, caster: Entity, f: Dictionary, hit: Array,
 				tv2 += sv if u.team != caster.team else -1.5 * sv
 			if f.who == "ally" and splash > 0.0 and tv2 > 0.0:
 				tv2 += 0.4
-			return tv2
+			return minf(tv2, 7.0)
 		"tele", "banish", "yank", "hurl":
 			var tv := 0.0
 			for en in foes:
@@ -1728,8 +1728,10 @@ static func _score_special(b: Battle, caster: Entity, f: Dictionary, hit: Array,
 			var cmd: Dictionary = DB.monsters[f.m]
 			return clampf(0.9 * _steed_value(b, caster, int(cmd.mv), cmd.ab.has("fly"), int(cmd.hp)), 0.3, 3.2) * (1.0 if b.round_no <= 8 else 0.6)
 		"animate", "raise_from", "chimera", "copy_creature", "free_soul", "seekers", "leap_fire":
+			if k == "seekers" and b.board.units_of(1 - caster.team).is_empty():
+				return 0.0
 			var cnt := maxi(1, mini(int(f.get("c", f.get("n", 1))), b.board.free_near(target, 2).size()))
-			var base := 2.6 if k in ["copy_creature", "chimera"] else (1.0 if k == "seekers" else 2.0)
+			var base := 2.6 if k in ["copy_creature", "chimera"] else (1.5 if k == "seekers" else 2.0)
 			if k == "animate":
 				var found := 0
 				for oe in SpellEngine.ents_on(b, tiles, false):

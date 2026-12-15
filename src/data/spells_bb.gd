@@ -68,6 +68,6 @@ static func list() -> Array:
 		"A cheerful campfire for eight turns: everyone within two tiles is healed 1 each round."))
 	L.append(SB.buff("whirling_rock_aura", "Whirling Rock Aura", "earth", 4, [Fx.st("aura_rocks", 8)],
 		"For eight turns spinning rocks batter every foe next to you for 2 damage each round."))
-	L.append(SB.bolt("night_terror", "Night Terror", "enchantment", 2, 5, [Fx.only(Fx.dmg(3, "psychic"), "asleep"), Fx.only(Fx.st("feared", 3), "asleep")],
+	L.append(SB.bolt("night_terror", "Night Terror", "enchantment", 2, 5, [Fx.dmg(1, "psychic", "foe"), Fx.only(Fx.dmg(3, "psychic"), "asleep"), Fx.only(Fx.st("feared", 3), "asleep")],
 		"A terrible dream: a sleeping target takes 3 psychic damage and wakes in terror."))
 	return L

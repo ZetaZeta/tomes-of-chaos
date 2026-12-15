@@ -46,7 +46,7 @@ static func list() -> Array:
 	L.append(SB.sp("undeath_to_death", "Undeath to Death", "divine", 5, "tile", 6, "burst", 3, [Fx.kill("undead", 6, 1, "foe")], "The restless dead in the blast with 6 HP or less fall apart."))
 	# ---- small stuff
 	L.append(SB.sp("make_whole", "Make Whole", "transmutation", 2, "ally", 5, "single", 0, [_only(Fx.heal(6, "ally"), "construct")], "Mend a damaged construct."))
-	L.append(SB.bolt("heat_metal", "Heat Metal", "pyromancy", 2, 5, [_only(Fx.dmg(3, "fire", "foe"), "construct"), _only(Fx.st("burning", 3, 1, "foe"), "construct")], "Armour and automata glow cherry-red. Works only on constructs."))
+	L.append(SB.bolt("heat_metal", "Heat Metal", "pyromancy", 2, 5, [Fx.dmg(2, "fire", "foe"), Fx.st("burning", 2, 1, "foe"), _only(Fx.dmg(2, "fire", "foe"), "construct")], "Armour and automata glow cherry-red: 2 fire damage and burning to any foe, and constructs take 2 more."))
 	L.append(SB.burst("glitterdust", "Glitterdust", "conjuration", 2, 5, 2, [Fx.st("blind", 3, 1, "foe"), Fx.st("glowing", 4, 1, "foe")], "Golden specks blind and outline everything caught, invisible things included."))
 	L.append(SB.row_wall("blade_barrier", "Blade Barrier", "evocation", 5, 5, 5, [Fx.obj("blade_barrier", 6)], "A curtain of whirling blades. Stepping in or lingering hurts."))
 	L.append(SB.buff("transformation", "Transformation", "transmutation", 5, [Fx.wield("a battle-form's fists", "melee", 4, "phys"), Fx.st("empowered", 6), Fx.max_hp(4)], "You become a brawler: tougher, stronger, and hitting for 4."))

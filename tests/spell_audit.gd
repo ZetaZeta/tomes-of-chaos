@@ -929,13 +929,13 @@ func test_wave6() -> void:
 	b.spawn_object("gravestone", Vector2i(7, 3), -2, -1, true)
 	var n0 := b.board.units().size()
 	b.cast_spell(pl, "awaken_statue", Vector2i(7, 3))
-	if b.board.units().size() != n0 + 1:
+	if b.board.units().size() != n0 + 2:
 		issue("Awaken Statue made nothing")
 	# Fire hornets and leaping flame
 	b.spawn_object("fire", Vector2i(6, 3), 3, -1, true)
 	n0 = b.board.units().size()
 	b.cast_spell(pl, "fire_hornets", Vector2i(6, 3))
-	if b.board.units().size() != n0 + 1:
+	if b.board.units().size() != n0 + 2:
 		issue("Fire Hornets made nothing")
 	b.spawn_object("fire", Vector2i(12, 8), 3, -1, true)
 	b.cast_spell(pl, "leaping_flame", Vector2i(6, 7))

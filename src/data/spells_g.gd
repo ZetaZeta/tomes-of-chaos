@@ -42,7 +42,7 @@ static func list() -> Array:
 	# ---------------------------------------------------------------- crowd control
 	L.append(SB.burst("calm_emotions", "Calm Emotions", "enchantment", 2, 6, 2, [Fx.st("pacified", 3, 1, "foe")], "Foes lay down their arms until someone hurts them.", {"selective": true}))
 	L.append(SB.bolt("sleepwalker", "Sleepwalker", "enchantment", 3, 6, [Fx.only(Fx.st("charmed", 3), "asleep"), Fx.only(Fx.wake(), "asleep")], "A sleeping creature rises and fights for you. Works only on sleepers."))
-	L.append(SB.bolt("mercy_stroke", "Mercy Stroke", "necromancy", 3, 4, [Fx.only(Fx.kill("living"), "helpless")], "Slay a helpless creature (asleep, stunned, frozen or petrified) outright."))
+	L.append(SB.bolt("mercy_stroke", "Mercy Stroke", "necromancy", 3, 4, [Fx.only(Fx.kill("living"), "helpless"), Fx.dmg(2, "necro", "foe")], "Slay a helpless creature (asleep, stunned, frozen or petrified) outright; anything else takes 2 necrotic damage."))
 	L.append(SB.wall("lightning_screen", "Lightning Curtain", "storm", 4, 5, 4, [Fx.obj("lightning_screen")], "A curtain of lightning you can walk through, but wouldn't."))
 	L.append(SB.wall("dispelling_screen", "Dispelling Screen", "abjuration", 4, 5, 4, [Fx.obj("dispel_screen")], "Foes who cross it lose their protective magic."))
 	L.append(SB.wall("agonizing_screen", "Screen of Agony", "enchantment", 4, 5, 4, [Fx.obj("agony_screen")], "A grey curtain: anyone who crosses it is weakened and slowed."))

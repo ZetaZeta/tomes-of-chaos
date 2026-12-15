@@ -29,7 +29,7 @@ static func list() -> Array:
 	L.append(SB.burst("circle_of_death", "Circle of Death", "necromancy", 4, 6, 2, [Fx.kill("living", 2, 1, "foe")], "Weak creatures simply die.", {"selective": true}))
 	L.append(SB.bolt("finger_of_death", "Finger of Death", "necromancy", 5, 6, [Fx.kill("living")], "A single word of power. The living cannot resist."))
 	L.append(SB.bolt("command_undead", "Command Undead", "necromancy", 3, 6, [Fx.only(Fx.st("charmed", 4), "undead")], "The dead serve."))
-	L.append(SB.bolt("bone_shatter", "Bone Shatter", "necromancy", 2, 4, [Fx.only(Fx.dmg(2, "force"), "undead")], "Brittle things break."))
+	L.append(SB.bolt("bone_shatter", "Bone Shatter", "necromancy", 2, 4, [Fx.dmg(1, "force", "foe"), Fx.only(Fx.dmg(2, "force", "foe"), "undead")], "Brittle things break: 1 force damage to any foe, 3 to undead."))
 	# ================================================================ CONJURATION
 	L.append(SB.summon("summon_familiar", "Conjure Familiar", "conjuration", 1, 3, "familiar", 1, "A small spirit companion.", {"starter": true}))
 	L.append(SB.summon("rat_plague", "Rat Swarm", "conjuration", 1, 4, "rat_swarm", 1, "Squeaking, biting, unstoppable."))
@@ -97,6 +97,6 @@ static func list() -> Array:
 	L.append(SB.bolt("nightmare", "Nightmare", "illusion", 3, 5, [Fx.dmg(1, "psychic"), Fx.st("feared", 3)], "Visions of horror."))
 	L.append(SB.sp("shadow_pack", "Shadow Hounds", "illusion", 4, "free", 5, "single", 0, [Fx.summon("shadow_hound", 2)], "Unseen hunters."))
 	L.append(SB.aura("veil", "Veil", "illusion", 4, 3, [Fx.st("invisible", 4)], "Hide your whole party."))
-	L.append(SB.sp("disbelieve", "Disbelieve", "illusion", 1, "unit", 7, "single", 0, [Fx.only(Fx.kill(), "illusion")], "Illusions can't survive scrutiny."))
+	L.append(SB.sp("disbelieve", "Disbelieve", "illusion", 1, "unit", 7, "single", 0, [Fx.only(Fx.kill(), "illusion"), Fx.dmg(1, "psychic", "foe")], "Illusions can't survive scrutiny and die at once; real foes are only jarred (1 psychic damage)."))
 	L.append(SB.burst("mirage", "Mirage Arcane", "illusion", 5, 6, 3, [Fx.st("confused", 3), Fx.st("blind", 2)], "The battlefield swims.", {"selective": true}))
 	return L

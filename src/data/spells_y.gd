@@ -22,8 +22,8 @@ static func list() -> Array:
 	L.append(SB.buff("finding_the_center", "Finding the Center", "abjuration", 4, [Fx.st("centered", 8, 1)],
 		"Your unconscious mind holds on for you: for eight turns your concentration cannot be broken by damage or by casting other spells."))
 	# ---- backlash, reaving, absorption
-	L.append(SB.bolt("reciprocal_gyre", "Reciprocal Gyre", "abjuration", 5, 6, [Fx.dmg_per_buff(2, 12, "force", 1)],
-		"The magic upon a creature turns against it: 2 force damage for every beneficial effect it carries (up to 12), and it is stunned a turn."))
+	L.append(SB.bolt("reciprocal_gyre", "Reciprocal Gyre", "abjuration", 5, 6, [Fx.dmg(2, "force", "foe"), Fx.dmg_per_buff(2, 12, "force", 1)],
+		"A wrench of force (2 damage), and the magic upon the creature turns against it: 2 more force damage for every beneficial effect it carries (up to 12), and it is stunned a turn."))
 	L.append(SB.burst("reaving_dispel", "Reaving Dispel", "abjuration", 6, 6, 2, [Fx.reave()],
 		"Tear every beneficial effect off each foe in the area and wear them yourself, with their remaining time."))
 	L.append(SB.buff("absorption", "Absorption", "abjuration", 5, [Fx.st("absorbing", 8, 3)],

@@ -44,7 +44,7 @@ static func list() -> Array:
 	L.append(SB.aura("scrying_mirror", "Scrying Mirror", "divination", 2, 9,
 		[Fx.reveal(), Fx.st("truesight", 5, 1, "ally")], "A silver mirror shows everything hidden on the field: traps, ambushers and invisible foes are revealed, and your side sees through illusions for five turns.", G))
 	L.append(SB.buff("vampire_dagger", "Vampire Dagger", "necromancy", 3,
-		[Fx.wield_x("a vampire dagger", "melee", 2, "necro", 0, [], false, [], {"lifesteal": 1})], "A dagger that drinks: strikes do 2 necrotic damage and heal you 1.", G))
+		[Fx.wield_x("a vampire dagger", "melee", 3, "necro", 0, [], false, [], {"lifesteal": 1})], "A dagger that drinks: strikes do 3 necrotic damage and heal you 1.", G))
 	L.append(SB.burst("wildmagic_tempest", "Wildmagic Tempest", "chaos", 5, 6, 3,
 		[Fx.random([[Fx.dmg(4, "fire", "foe")], [Fx.dmg(4, "cold", "foe")], [Fx.dmg(4, "elec", "foe")], [Fx.st("stunned", 2, 1, "foe")],
 			[Fx.st("feared", 3, 1, "foe")], [Fx.push(3, "foe")], [Fx.st("asleep", 2, 1, "foe")], [Fx.st("burning", 3, 1, "foe")]], "foe")],

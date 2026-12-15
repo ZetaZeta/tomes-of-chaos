@@ -36,7 +36,7 @@ static func list() -> Array:
 	L.append(SB.burst("smoke_screen", "Smoke Screen", "pyromancy", 2, 6, 2, [Fx.obj("fog"), Fx.st("blind", 1, 1, "foe")], "Thick, choking smoke blocks sight and blinds foes for a moment."))
 	L.append(SB.burst("firestorm", "Firestorm", "pyromancy", 5, 6, 3, [Fx.dmg(1, "fire"), Fx.obj("fire", 3), Fx.st("burning", 3)], "The sky itself ignites."))
 	L.append(SB.cone("dragons_breath", "Dragon's Breath", "pyromancy", 5, 4, [Fx.dmg(4, "fire"), Fx.st("burning", 2)], "Exhale like a wyrm."))
-	L.append(SB.bolt("incinerate", "Incinerate", "pyromancy", 4, 5, [Fx.kill("", 3, 2, "", "fire")], "Flesh and bone become ash. Fire-proof targets are unharmed."))
+	L.append(SB.bolt("incinerate", "Incinerate", "pyromancy", 4, 5, [Fx.kill("", 5, 3, "", "fire")], "Flesh and bone become ash: anything with 5 HP or less dies at once, anything tougher takes 3. Fire-proof targets are unharmed."))
 	L.append(SB.aura("flame_nova", "Flame Nova", "pyromancy", 3, 2, [Fx.dmg(1, "fire")], "A ring of fire erupts around you."))
 	L.append(SB.sp("pyre", "Funeral Pyre", "pyromancy", 2, "corpse", 5, "burst", 1, [Fx.obj("fire", 3)], "Burn a corpse and everything near it.", {}))
 	L.append(SB.buff("heat_haze", "Heat Haze", "pyromancy", 2, [Fx.st("mirror", 8, 2), Fx.st("warded", 6)], "Shimmering heat distorts your outline."))

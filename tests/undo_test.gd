@@ -13,9 +13,12 @@ func _init() -> void:
 	DB.init()
 	var bad := 0
 	var total := 0
-	for env in ["foundry", "cavern", "ruins", "glacier", "forest"]:
+	var gales := 0
+	for env in ["foundry", "cavern", "ruins", "glacier", "forest", "volcano", "rift"]:
 		for sd in range(1, 7):
 			var b := make(env, sd * 13 + 1)
+			if b.weather == "gale":
+				gales += 1
 			var r := RandomNumberGenerator.new()
 			r.seed = sd
 			for turn in range(4):
@@ -80,5 +83,6 @@ func _init() -> void:
 			if sig(b2) != want:
 				bad += 1
 				print("MISMATCH ", env, " ", sd)
+	print("gale battles ", gales)
 	print("UNDO TEST mismatches ", bad, " of ", total)
 	quit()

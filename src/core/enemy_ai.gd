@@ -5,7 +5,7 @@ extends RefCounted
 const STATUS_VALUE := {
 	"burning": 2.0, "poisoned": 2.0, "bleeding": 1.5, "slowed": 1.5, "rooted": 2.0, "stunned": 3.0, "deferred": 2.5,
 	"frozen": 3.0, "petrified": 3.5, "gaseous": 2.0, "asleep": 3.5, "blind": 2.2, "silenced": 0.5, "confused": 2.0, "feared": 2.5,
-	"charmed": 5.0, "dominated": 6.0, "marked": 2.0, "doomed": 6.0, "weakened": 2.5, "cursed": 0.5, "glowing": 0.3,
+	"charmed": 5.0, "dominated": 6.0, "gummed": 1.6, "marked": 2.0, "doomed": 6.0, "weakened": 2.5, "cursed": 0.5, "glowing": 0.3,
 	# beneficial
 	"hasted": 3.0, "shielded": 3.0, "mirror": 3.0, "stoneskin": 2.0, "warded": 2.0, "invisible": 2.0,
 	"regen": 2.0, "empowered": 2.5, "reflect": 1.5, "deathward": 1.0, "levitating": 0.5, "thorns": 1.0,
@@ -1633,7 +1633,37 @@ static func _score_special(b: Battle, caster: Entity, f: Dictionary, hit: Array,
 			return clampf(gain, -3.0, 5.0) + 0.3
 		"shuffle", "swap", "rewind":
 			return clampf(_threat_at(b, caster, caster.pos) * 0.5, 0.2, 3.0)
-		"tele", "banish", "toss", "yank", "hurl":
+		"toss":
+			# the thrown creature is whoever stands beside the caster (as the spell picks it); value the landing, not the origin
+			var thrown: Entity = null
+			for u in b.board.units():
+				if not u.alive or u == caster or Board.cheb(u.pos, caster.pos) > 1:
+					continue
+				if f.who == "foe" and (u.team == caster.team or u.has_ab("boss") or u.has_st("anchored")):
+					continue
+				if f.who == "ally" and u.team != caster.team:
+					continue
+				if f.bomb and u.owner_uid != caster.uid:
+					continue
+				if thrown == null or u.hp > thrown.hp:
+					thrown = u
+			if thrown == null or not b.board.is_free(target):
+				return -3.0
+			var splash := float(f.get("splash", 0))
+			if f.bomb:
+				splash = float(mini(thrown.hp, int(f.get("cap", 8))))
+			var tv2 := 0.0
+			if f.who == "foe":
+				tv2 += float(f.get("impact", 0)) + 0.8              # it lands hurt, and out of the caster's face
+			for u in b.board.units():
+				if u == thrown or not u.alive or Board.cheb(u.pos, target) > 1:
+					continue
+				var sv := minf(splash, float(maxi(u.hp, 1))) * (1.0 if not f.bomb or splash >= 3.0 else 0.5)
+				tv2 += sv if u.team != caster.team else -1.5 * sv
+			if f.who == "ally" and splash > 0.0 and tv2 > 0.0:
+				tv2 += 0.4
+			return tv2
+		"tele", "banish", "yank", "hurl":
 			var tv := 0.0
 			for en in foes:
 				tv += 0.7 + 0.5 * _foe_power(en) * (1.0 if Board.cheb(en.pos, caster.pos) <= 3 else 0.5)
@@ -1698,8 +1728,8 @@ static func _score_special(b: Battle, caster: Entity, f: Dictionary, hit: Array,
 			var cmd: Dictionary = DB.monsters[f.m]
 			return clampf(0.9 * _steed_value(b, caster, int(cmd.mv), cmd.ab.has("fly"), int(cmd.hp)), 0.3, 3.2) * (1.0 if b.round_no <= 8 else 0.6)
 		"animate", "raise_from", "chimera", "copy_creature", "free_soul", "seekers", "leap_fire":
-			var cnt := maxi(1, mini(int(f.get("c", 1)), b.board.free_near(target, 2).size()))
-			var base := 2.6 if k in ["copy_creature", "chimera"] else 2.0
+			var cnt := maxi(1, mini(int(f.get("c", f.get("n", 1))), b.board.free_near(target, 2).size()))
+			var base := 2.6 if k in ["copy_creature", "chimera"] else (1.0 if k == "seekers" else 2.0)
 			if k == "animate":
 				var found := 0
 				for oe in SpellEngine.ents_on(b, tiles, false):

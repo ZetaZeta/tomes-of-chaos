@@ -1218,7 +1218,7 @@ func test_wave10() -> void:
 	b.spawn_object("barrel", Vector2i(6, 5), -2, -1, true)
 	var n0 := b.board.units().size()
 	b.cast_spell(pl, "rod_to_serpent", Vector2i(6, 5))
-	if b.board.units().size() != n0 + 1:
+	if b.board.units().size() != n0 + 2:
 		issue("Rod to Serpent made nothing")
 	b.board.terr[b.board.idx(Vector2i(8, 2))] = "tree"
 	if not SpellEngine.valid_targets(b, pl, DB.spells["forest_walk"]).has(Vector2i(8, 3)):

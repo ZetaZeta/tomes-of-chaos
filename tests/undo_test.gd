@@ -7,7 +7,7 @@ func sig(b: Battle) -> String:
 	return "r%d|%s|%d" % [b.round_no, ",".join(parts), b.rng.randi()]
 
 func make(env: String, seed_: int) -> Battle:
-	return LevelGen.generate(env, 3.0, "slay_all", seed_, {"nm": "T", "hp": 8, "spells": ["magic_missile", "raise_skeleton", "firestorm"], "move": 2})
+	return LevelGen.generate(env, 3.0, "slay_all", seed_, {"nm": "T", "hp": 8, "spells": ["magic_missile", "raise_skeleton", "firestorm", "infernal_pact"], "move": 2})
 
 func _init() -> void:
 	DB.init()
@@ -24,9 +24,9 @@ func _init() -> void:
 				var foes := b.board.units_of(Battle.ENEMY)
 				if not foes.is_empty():
 					var f: Entity = foes[r.randi() % foes.size()]
-					var sid: String = ["magic_missile", "raise_skeleton", "firestorm"][r.randi() % 3]
+					var sid: String = ["magic_missile", "raise_skeleton", "firestorm", "infernal_pact"][r.randi() % 4]
 					var tp: Vector2i = f.pos
-					if sid == "raise_skeleton":
+					if sid == "raise_skeleton" or sid == "infernal_pact":
 						tp = b.player.pos + Vector2i(1, 0)
 					if b.board.inb(tp):
 						var a := {"k": "cast", "u": b.player.uid, "id": sid, "p": tp, "placed": []}
@@ -47,6 +47,28 @@ func _init() -> void:
 						b.log_action(a2)
 						b.apply_action(a2)
 						b.events.clear()
+				# the wizard's summons act too: walk, then shoot or strike something
+				for al in b.board.units_of(Battle.PLAYER).duplicate():
+					if al == b.player or not al.alive or al.props.get("free", false):
+						continue
+					var pv := {}
+					var rc := b.board.reach(al, al.moves_left, pv, true)
+					var sp2: Array = rc.keys()
+					if not sp2.is_empty():
+						var d2: Vector2i = sp2[r.randi() % sp2.size()]
+						var p2: Array = b.board.path_from(pv, al.pos, d2)
+						if not p2.is_empty():
+							var aw := {"k": "walk", "u": al.uid, "path": p2}
+							b.log_action(aw)
+							b.apply_action(aw)
+							b.events.clear()
+					for fo in b.board.units_of(Battle.ENEMY).duplicate():
+						if al.alive and fo.alive and b.can_attack(al, fo):
+							var at := {"k": "attack", "u": al.uid, "t": fo.uid}
+							b.log_action(at)
+							b.apply_action(at)
+							b.events.clear()
+							break
 				var a3 := {"k": "end"}
 				b.log_action(a3)
 				b.apply_action(a3)

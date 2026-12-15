@@ -179,6 +179,13 @@ const PATTERNS := [
 	["tale", 1, 3, "{a} {A} Little {F}"],
 ]
 
+static func _merge(a: Dictionary, b: Dictionary, key) -> Array:
+	return a.get(key, []) + b.get(key, [])
+
+## An invented place or person name, "Vael", "Kessmere".
+static func _proper(rng: RandomNumberGenerator) -> String:
+	return str(_pick(BookNamesX.NAME_START, rng)) + str(_pick(BookNamesX.NAME_END, rng))
+
 static func _cap(s: String) -> String:
 	if s.begins_with("the "):
 		return "The " + s.substr(4)
@@ -204,8 +211,8 @@ static func make(school: String, tier: int, tally: Dictionary, used: Dictionary,
 	var themes: Array = tally.keys()
 	themes.sort_custom(func(a, b): return tally[a] > tally[b])
 	var strong: Array = themes.filter(func(t): return tally[t] >= 2)
-	var school_topics: Array = SCHOOL_TOPICS.get(school, BookDefs.TOPICS.get(school, ["Magic"]))
-	var pats: Array = PATTERNS.filter(func(p): return tier >= p[1] and tier <= p[2])
+	var school_topics: Array = SCHOOL_TOPICS.get(school, BookDefs.TOPICS.get(school, ["Magic"])) + BookNamesX.SCHOOL_TOPICS.get(school, [])
+	var pats: Array = (PATTERNS + BookNamesX.PATTERNS).filter(func(p): return tier >= p[1] and tier <= p[2])
 	for attempt in range(80):
 		var soft: bool = attempt < 40         # first pass: also avoid a pattern already on offer
 		var pat: Array = _pick(pats, rng)
@@ -215,22 +222,22 @@ static func make(school: String, tier: int, tally: Dictionary, used: Dictionary,
 		if not themes.is_empty():
 			theme = strong[0] if (not strong.is_empty() and rng.randf() < 0.8) else _pick(themes, rng)
 		# topics: drawn from the dominant theme most of the time, the school otherwise
-		var tpool: Array = THEME_TOPICS[theme] if (theme != "" and rng.randf() < 0.75) else school_topics
+		var tpool: Array = _merge(THEME_TOPICS, BookNamesX.THEME_TOPICS, theme) if (theme != "" and rng.randf() < 0.75) else school_topics
 		var t1: String = _pick(tpool, rng)
 		var t2 := ""
 		var t2pool: Array = school_topics
 		if themes.size() > 1 and rng.randf() < 0.7:
 			var th2: String = themes[1] if themes[0] == theme else themes[0]
-			t2pool = THEME_TOPICS[th2]
+			t2pool = _merge(THEME_TOPICS, BookNamesX.THEME_TOPICS, th2)
 		t2 = _pick(t2pool, rng)
 		if t2 == t1 or _taken(t1, used) or (pat[3].contains("{T2}") and _taken(t2, used)):
 			continue
-		var forms: Array = FORMS[tier]
-		var adj_pool: Array = ADJ_TIER[tier]
+		var forms: Array = FORMS[tier] + BookNamesX.FORMS[tier]
+		var adj_pool: Array = ADJ_TIER[tier] + BookNamesX.ADJ_TIER[tier]
 		if theme != "" and rng.randf() < 0.55:
 			adj_pool = THEME_ADJ[theme]
 		var stems: Array = THEME_STEMS[theme] if theme != "" else [school.capitalize()]
-		var owner: String = _pick(OWNERS, rng)
+		var owner: String = _pick(OWNERS + BookNamesX.OWNERS, rng)
 		var stem: String = _pick(stems, rng)
 		if pat[3].contains("{O}") and _taken(owner, used):
 			continue
@@ -238,13 +245,23 @@ static func make(school: String, tier: int, tally: Dictionary, used: Dictionary,
 			continue
 		var nm: String = pat[3]
 		nm = nm.replace("{F}", _pick(forms, rng)).replace("{T2}", t2).replace("{T}", t1).replace("{S}", stem)
-		nm = nm.replace("{A}", _pick(adj_pool, rng)).replace("{O}", owner).replace("{Z}", _pick(AUDIENCES, rng))
-		nm = nm.replace("{N}", _pick(NUMBERS, rng))
+		nm = nm.replace("{A}", _pick(adj_pool, rng)).replace("{O}", owner).replace("{Z}", _pick(AUDIENCES + BookNamesX.AUDIENCES, rng))
+		nm = nm.replace("{N}", _pick(NUMBERS + BookNamesX.NUMBERS, rng))
+		nm = nm.replace("{PL}", _pick(BookNamesX.PLACES, rng)).replace("{WHO}", _pick(BookNamesX.WHO, rng))
+		while nm.contains("{P}"):
+			var at := nm.find("{P}")
+			nm = nm.substr(0, at) + _proper(rng) + nm.substr(at + 3)
 		if nm.contains("{a}"):
 			var after := nm.get_slice("{a} ", 1)
 			nm = nm.replace("{a}", "An" if after.substr(0, 1).to_upper() in ["A", "E", "I", "O", "U"] else "A")
+		for lead in ["Pocket", "Quick", "Practical", "Collected", "Advanced", "Thy"]:
+			nm = nm.replace(lead + " the ", lead + " ")
 		nm = _cap(nm)
 		if used.has(nm):
 			continue
+		# now and then a subtitle: humble books are cheerful about it, grand ones ominous
+		if rng.randf() < 0.22 and not nm.contains(":"):
+			var sub_pool: Array = BookNamesX.SUBS_LOW if tier <= 2 else (BookNamesX.SUBS_MID if tier <= 3 else BookNamesX.SUBS_HIGH)
+			nm += ": " + str(_pick(sub_pool, rng)) if tier != 4 or rng.randf() < 0.5 else ": " + str(_pick(BookNamesX.SUBS_MID, rng))
 		return {"nm": nm, "tpl": pat[0]}
 	return {"nm": "%s of %s %d" % [FORMS[tier][0], DB.SCHOOLS[school].nm, used.size() + 1], "tpl": "of"}

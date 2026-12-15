@@ -177,6 +177,52 @@ func _smoke() -> void:
 		get_tree().create_timer(0.3).timeout.connect(func(): bs.reaction_answered.emit(true))
 		await bs._handle_offers()
 		assert(bs.b.reaction_offers.is_empty(), "the offer was answered")
+	# summons obey clicks and undo takes their moves back (a fresh battle, played only through the screen)
+	Game.s.prepared = ["infernal_pact", "magic_missile"]
+	start_battle(Game.s.offers[1])
+	for i in range(30):
+		await get_tree().process_frame
+	bs = current
+	for i in range(300):
+		if not bs.busy and bs.b.phase == "player":
+			break
+		await get_tree().process_frame
+	var imp_spot: Array = bs.b.board.free_near(bs.b.player.pos, 2)
+	if not imp_spot.is_empty() and bs.b.player.spells.has("infernal_pact"):
+		await bs._do_cast("infernal_pact", imp_spot[0])
+		await bs._end_turn(true)
+		for i in range(600):
+			if not bs.busy and (bs.b.phase == "player" or bs.b.result != ""):
+				break
+			await get_tree().process_frame
+		var imps: Array = bs.b.board.units().filter(func(u): return u.def_id == "imp_servant" and u.alive)
+		if not imps.is_empty() and bs.b.result == "" and bs.b.phase == "player":
+			var imp: Entity = imps[0]
+			var uid := imp.uid
+			var start := imp.pos
+			bs._click(imp.pos)
+			assert(bs.selected == imp, "clicking an imp selects it")
+			var pv2 := {}
+			var rc3 := bs.b.board.reach(imp, imp.moves_left, pv2, true)
+			var dest := start
+			for q in rc3:
+				if Board.cheb(q, start) >= 2:
+					dest = q
+					break
+			bs._click(dest)
+			for i in range(200):
+				if not bs.busy:
+					break
+				await get_tree().process_frame
+			print("IMPMOVE ", start, "->", imp.pos)
+			assert(imp.pos == dest, "the imp walked where it was told")
+			bs._undo()
+			for i in range(120):
+				await get_tree().process_frame
+			bs = current
+			var imp2: Entity = bs.b.ent_by_uid(uid)
+			print("IMPUNDO uid ", uid, " found ", imp2 != null, " pos ", imp2.pos if imp2 != null else Vector2i(-1, -1), " want ", start)
+			assert(imp2 != null and imp2.pos == start, "undo puts the imp back")
 	# a whole turn ending runs the stepwise enemy phase and returns control
 	await bs._end_turn(true)
 	for i in range(600):

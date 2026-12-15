@@ -456,9 +456,11 @@ static func _is_shooter(e: Entity) -> bool:
 	return e.ranged.size() >= 3 and int(e.ranged[1]) >= e.dmg and not e.has_ab("reach")
 
 static func _hit_kind_from(b: Battle, e: Entity, p: Vector2i, t: Entity) -> String:
-	if e.has_st("feared"):
+	if e.has_st("feared") or e.has_st("nauseous") or e.has_st("peacevow"):
 		return ""
 	var dist := Board.cheb(p, t.pos)
+	if e.has_st("netted") and dist > 1:
+		return ""
 	var reach := 2 if e.has_ab("reach") else 1
 	if dist <= reach:
 		if dist == 2 and not b.board.los(p, t.pos, e.team):
@@ -469,6 +471,8 @@ static func _hit_kind_from(b: Battle, e: Entity, p: Vector2i, t: Entity) -> Stri
 		var r: int = e.ranged[0]
 		if e.has_st("blind"):
 			r = 1
+		if b.weather == "gale":
+			r = maxi(1, r - 2)
 		if dist <= r and b.board.los(p, t.pos, e.team) and SpellEngine.is_targetable(e, t):
 			return "ranged"
 	return ""

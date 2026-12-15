@@ -102,6 +102,7 @@ func _init() -> void:
 	test_blobs()
 	test_antimagic()
 	test_wards()
+	test_imp_ranged()
 	test_trap()
 	test_escape()
 	test_escort_route()
@@ -6492,6 +6493,34 @@ func test_antimagic() -> void:
 	b3.refresh_auras()
 	if f3.has_st("feared"):
 		issue("Antipathy's terror should end when the foe is out of range")
+
+func test_imp_ranged() -> void:
+	var b := _wx([])
+	for e in b.board.units_of(Battle.ENEMY).duplicate():
+		b.remove_entity(e, "test")
+	var pl: Entity = b.player
+	var imp := b.spawn_creature("imp_servant", Vector2i(pl.pos.x + 1, pl.pos.y), Battle.PLAYER, pl.uid)
+	var foe := dummy(b, Vector2i(pl.pos.x + 4, pl.pos.y), Battle.ENEMY, 20)
+	imp.attacks_left = 1
+	imp.moves_left = 4
+	if b.attack_range_ok(imp, foe) != "ranged":
+		issue("An imp servant should be able to shoot a foe 3 squares away (got '%s', ranged %s, los %s, targetable %s)" % [b.attack_range_ok(imp, foe), imp.ranged, b.board.los(imp.pos, foe.pos, imp.team), SpellEngine.is_targetable(imp, foe)])
+	var hp0 := foe.hp
+	b.attack(imp, foe)
+	if foe.hp >= hp0:
+		issue("The imp's shot did nothing")
+	# walking up then shooting from afar (the click-to-attack path)
+	var far := dummy(b, Vector2i(pl.pos.x + 8, pl.pos.y), Battle.ENEMY, 20)
+	imp.attacks_left = 1
+	imp.moves_left = 5
+	var prev := {}
+	var reach := b.board.reach(imp, imp.moves_left, prev, true)
+	var found := false
+	for q in reach:
+		if q != imp.pos and EnemyAI._hit_kind_from(b, imp, q, far) != "":
+			found = true
+	if not found:
+		issue("An imp servant with 5 moves should find a firing position on a foe 8 squares off")
 
 func test_wards() -> void:
 	# Counterspell

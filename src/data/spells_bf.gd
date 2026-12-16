@@ -23,8 +23,8 @@ static func list() -> Array:
 		"Foes ignore you unless they are adjacent. It ends the moment you attack or cast."))
 	L.append(SB.buff("plant_your_feet", "Plant Your Feet", "nature", 1, [Fx.st("anchored", 3), Fx.st("stoneskin", 3)],
 		"You cannot be pushed, pulled or swapped, and take a little less from every blow."))
-	L.append(SB.ally("sticky_coat", "Sticky Coat", "alchemy", 1, 4, [Fx.st("gummed", 3, 1, "ally")],
-		"An ally is coated in glue: anyone who hits it in melee is stuck fast for a turn."))
+	L.append(SB.ally("sticky_coat", "Sticky Coat", "alchemy", 1, 4, [Fx.st("gummed", 3, 1, "ally"), Fx.ward(1)],
+		"An ally is coated in glue: the next hit it takes is turned aside, and for three turns anyone who hits it in melee is stuck fast."))
 	# ---- attacks with a condition
 	L.append(SB.bolt("rallying_bolt", "Rallying Bolt", "evocation", 1, 5, [Fx.dmg_allies(2, "force")],
 		"1 force damage, plus 1 for each allied creature in sight (up to 2 extra)."))

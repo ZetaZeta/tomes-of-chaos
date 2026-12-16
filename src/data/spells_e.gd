@@ -29,7 +29,7 @@ static func list() -> Array:
 	L.append(SB.bolt("bloodletting", "Bloodletting", "blood", 1, 5, [Fx.st("bleeding", 4)], "Open a wound."))
 	L.append(SB.bolt("vampiric_bite", "Vampiric Bite", "blood", 1, 1, [Fx.drain(1, "necro"), Fx.st("bleeding", 2)], "Sink in your fangs."))
 	L.append(SB.bolt("hemorrhage", "Hemorrhage", "blood", 2, 5, [Fx.st("bleeding", 3), Fx.st("marked", 3)], "Bleeding and exposed."))
-	L.append(SB.buff("blood_sacrifice", "Blood Sacrifice", "blood", 2, [Fx.dmg(1, "necro", "any"), Fx.extra_cast(1), Fx.restore(99, {"mode": "all", "school": "blood", "max": 2})], "Pay 1 HP for another spell, and every Blood spell of level 1-2 you used returns."))
+	L.append(SB.buff("blood_sacrifice", "Blood Sacrifice", "blood", 2, [Fx.dmg(1, "necro", "any"), Fx.extra_cast(1), Fx.restore(99, {"mode": "all", "school": "blood", "max": 2}), Fx.st("empowered", 3)], "Pay 1 HP for another spell and an empowered hand for three turns; every Blood spell of level 1-2 you used returns."))
 	L.append(SB.buff("blood_frenzy", "Blood Frenzy", "blood", 2, [Fx.st("empowered", 5), Fx.st("hasted", 3), Fx.st("marked", 3, 1, "any")], "Faster and deadlier, but exposed."))
 	L.append(SB.buff("vampiric_aura", "Vampiric Aura", "blood", 3, [Fx.st("regen", 5), Fx.st("empowered", 3)], "Feed on violence."))
 	L.append(SB.burst("blood_rain", "Blood Rain", "blood", 3, 6, 2, [Fx.st("bleeding", 3)], "A crimson downpour.", {"selective": true}))

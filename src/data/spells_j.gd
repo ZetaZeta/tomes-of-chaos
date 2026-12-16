@@ -21,7 +21,7 @@ static func list() -> Array:
 	L.append(SB.burst("circle_of_stone", "Circle of Stone", "earth", 4, 3, 2, [Fx.obj("stone_wall", 6)], "A ring of rising stone around the chosen square.", {"hole": true, "ring": true}))
 	# ---------------------------------------------------------------- fire
 	L.append(SB.burst("prison_of_flames", "Prison of Flames", "pyromancy", 4, 4, 1, [Fx.obj("fire", 3)], "Eight tongues of fire wall in the chosen square.", {"hole": true}))
-	L.append(SB.burst("fire_hornets", "Fire Hornets", "pyromancy", 3, 4, 2, [Fx.animate(["fire", "eternal_fire"], "fire_spirit"), Fx.summon("fire_spirit", 1)], "Flames in the area peel off as buzzing fire spirits that fight for you; if there is no fire, a spark of your own becomes one."))
+	L.append(SB.burst("fire_hornets", "Fire Hornets", "pyromancy", 3, 4, 2, [Fx.animate(["fire", "eternal_fire"], "fire_spirit"), Fx.summon("fire_spirit", 2)], "Flames in the area peel off as buzzing fire spirits that fight for you; if there is no fire, two sparks of your own do."))
 	L.append(SB.sp("leaping_flame", "Leaping Flame", "pyromancy", 2, "free", 5, "single", 0, [Fx.leap_fire(3)], "The nearest fire on the field jumps to where you point.", {"los": true}))
 	# ---------------------------------------------------------------- trickery
 	L.append(SB.buff("slippery_footsteps", "Slippery Footsteps", "alchemy", 2, [Fx.st("slick", 4)], "Leave a smear of grease behind you with every step."))

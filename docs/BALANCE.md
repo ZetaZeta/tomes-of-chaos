@@ -320,3 +320,6 @@ Usage fixes: the AI scored throw spells and seekers as zero (the damage branch o
 
 ## Usage re-check after the AI and spell fixes (5,000 mixed battles, seeds 9801/9802)
 Never-cast spells with n>=40 fell from about 16 to 2 (Blood Sacrifice, Sticky Coat). Cast rates: throw spells 15-40%, seekers 53-61%, condition-only spells 36-100%, Rod to Serpent 90%. Overall scores are within noise (about +/-7 at n=75); Hurl Foe -11 -> +3, Flame Seekers -6 -> +6, Vampire Dagger -12 -> -2, Reciprocal Gyre -10 -> -2. Watch: Fire Hornets -9.6 (n=38), Boomer Toss -6.4, Fastball Special -5.9. Gale fix: click-to-attack pathing now matches attack_range_ok (gale, nets, nausea, peace vow).
+
+## Last weak-spell pass (paired, m=200, SE about 3.7)
+Fire Hornets +5.5 (was -9.6), Boomer Toss -3.0, Fastball Special -4.5, Blood Sacrifice -1.5, Sticky Coat -5.0. All within about 1.3 SE of zero; no further changes. Sticky Coat and Fastball Special remain slightly negative, probably because the bot uses them in low-value spots.

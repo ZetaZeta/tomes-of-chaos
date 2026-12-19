@@ -128,10 +128,10 @@ func _build_ui() -> void:
 	spell_desc.size_flags_stretch_ratio = 1.0
 	panel.add_child(spell_desc)
 	UIKit.drag_rich(spell_desc)
-	var bh := HBoxContainer.new()
+	# a flow container: when mounted there are more buttons than the panel is wide, so the extras wrap to a second row
+	var bh := HFlowContainer.new()
 	panel.add_child(bh)
-	end_btn = UIKit.button("End Turn" if UIKit.touch else "End Turn  [Space]", func(): _end_turn(), Vector2(0, 40))
-	end_btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	end_btn = UIKit.button("End Turn" if UIKit.touch else "End Turn  [Space]", func(): _end_turn(), Vector2(150, 40))
 	end_btn.clip_text = true       # never let a long label widen the side panel
 	bh.add_child(end_btn)
 	undo_btn = UIKit.button("Undo", func(): _undo(), Vector2(0, 40))
@@ -1304,7 +1304,7 @@ func _handle_offers() -> void:
 		b.resolve_offer(o, use)
 		await _flush()
 
-const GUIDE := "Your wizard (gold ring) acts each turn: move, strike, and cast.\n\n- Click a blue tile to walk; click an enemy next to you to attack.\n- Spells are single use. Pick one in the list on the right, then click a highlighted target. Hover to see the area and a damage preview.\n- You prepare a limited number of spells before each battle, paying their Mind cost.\n- The eye button shows how far every enemy can walk and strike.\n- Z undoes your last action. Space ends your turn.\n- Win by clearing the objective (shown at the top). Lose when your wizard falls.\n- Winning lets you take a new spellbook for your library."
+const GUIDE := "Your wizard (gold ring) acts each turn: move, strike, and cast.\n\n- Click a blue tile to walk; click an enemy next to you to attack.\n- Spells are single use. Pick one in the list on the right, then click a highlighted target. Hover to see the area and a damage preview.\n- You prepare a limited number of spells before each battle, paying their Mind cost.\n- The eye button shows how far every enemy can walk and strike.\n- Z undoes your last action. Space ends your turn.\n- Win by clearing the objective (shown at the top). Lose when your wizard falls.\n- Winning lets you take a new spellbook for your library.\n- Missions: some bring reinforcements (the map marks where they will land a round ahead); hold missions need the circle held for many rounds while waves arrive; retrieve missions may add a trap (a force springs when you touch the book) or an escape (get out with it).\n- Some spells last as long as you stay near: auras follow their caster, Antimagic Field suppresses magic inside it (and follows a creature it is cast on), and wards such as Counterspell, Sanctuary and Globe are used up when they trigger. Some spells ask you to choose a reaction when an enemy acts.\n- Many buttons? When mounted the button row wraps; Dismount sits beside Undo."
 
 func _show_guide() -> void:
 	UIKit.confirm(self, "How to play", GUIDE, "Got it", func(): Prefs.set_v("seen_guide", true), "Close")

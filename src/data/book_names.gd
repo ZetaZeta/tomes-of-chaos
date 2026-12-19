@@ -174,7 +174,7 @@ const PATTERNS := [
 	["idle", 1, 2, "Idle Thoughts on {T}"],
 	["practical", 1, 3, "Practical {T}"],
 	["advanced", 4, 5, "Advanced {T}"],
-	["comp", 2, 5, "{F}: {A} {T}"],
+	["comp", 2, 5, "{F} of {A} {T}"],
 	["ruin", 4, 5, "{T} and Ruin"],
 	["tale", 1, 3, "{a} {A} Little {F}"],
 ]
@@ -204,6 +204,23 @@ static func _taken(w: String, used: Dictionary) -> bool:
 		if key.to_lower().contains(lw):
 			return true
 	return false
+
+## Adds a subtitle to a finished name in one of several typographic styles.
+static func _subtitled(nm: String, tier: int, rng: RandomNumberGenerator) -> String:
+	var pool: Array = BookNamesX.SUBS_LOW if tier <= 2 else (BookNamesX.SUBS_MID if tier <= 3 else BookNamesX.SUBS_HIGH)
+	if tier == 4 and rng.randf() < 0.5:
+		pool = BookNamesX.SUBS_MID
+	var sub: String = _pick(pool, rng)
+	var r := rng.randf()
+	if r < 0.34:
+		return "%s (%s)" % [nm, sub]
+	if r < 0.54 and not sub.contains(","):
+		return "%s, %s" % [nm, sub[0].to_lower() + sub.substr(1) if sub.begins_with("A ") or sub.begins_with("An ") or sub.begins_with("Being") or sub.begins_with("With") or sub.begins_with("Together") else sub]
+	if r < 0.74:
+		return "%s \u2014 %s" % [nm, sub]
+	if r < 0.88 and tier >= 2:
+		return "%s; or, %s" % [nm, _pick(BookNamesX.ALT_TITLES, rng)]
+	return "%s: %s" % [nm, sub]
 
 ## tally: theme -> count in the book's spells.  used: names owned or on offer (plus "tpl:<id>" markers).  Returns {"nm", "tpl"}.
 static func make(school: String, tier: int, tally: Dictionary, used: Dictionary, rng: RandomNumberGenerator) -> Dictionary:
@@ -259,9 +276,9 @@ static func make(school: String, tier: int, tally: Dictionary, used: Dictionary,
 		nm = _cap(nm)
 		if used.has(nm):
 			continue
-		# now and then a subtitle: humble books are cheerful about it, grand ones ominous
-		if rng.randf() < 0.22 and not nm.contains(":"):
-			var sub_pool: Array = BookNamesX.SUBS_LOW if tier <= 2 else (BookNamesX.SUBS_MID if tier <= 3 else BookNamesX.SUBS_HIGH)
-			nm += ": " + str(_pick(sub_pool, rng)) if tier != 4 or rng.randf() < 0.5 else ": " + str(_pick(BookNamesX.SUBS_MID, rng))
+		# now and then a subtitle (rare), set the way real books set theirs: in parentheses (editions, notes), after a comma,
+		# after a dash, as an "or, ..." alternative title, and only occasionally after a colon
+		if rng.randf() < 0.09 and not nm.contains(":"):
+			nm = _subtitled(nm, tier, rng)
 		return {"nm": nm, "tpl": pat[0]}
 	return {"nm": "%s of %s %d" % [FORMS[tier][0], DB.SCHOOLS[school].nm, used.size() + 1], "tpl": "of"}

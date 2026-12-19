@@ -134,7 +134,7 @@ static func survive_turns(diff: float) -> int:
 
 ## Rounds the circle must be held on a "hold" mission.
 static func hold_need(diff: float) -> int:
-	return clampi(3 + int(diff / 2.0), 3, 5)
+	return clampi(5 + int(diff / 1.5), 5, 8)
 
 ## The number shown after the goal text: rounds to survive or to hold (0 for other goals).
 static func obj_turns(objective: String, diff: float) -> int:
@@ -450,6 +450,14 @@ static func generate(env_id: String, diff: float, objective: String, p_seed: int
 			b.reinf["period"] = 2
 			b.reinf["budget"] = 2.6 + diff * 0.9
 			b.reinf["near"] = true
+		elif objective == "hold":
+			# the circle is contested for the whole hold: waves every third round (every other round on the harder
+			# levels), a good deal bigger than a plain garrison's, and enough of them to cover the hold
+			b.reinf["arrive"] = 2
+			b.reinf["period"] = 3 if diff < 2.5 else 2
+			b.reinf["budget"] = 1.3 + diff * 0.65
+			if rmode == "limited":
+				b.reinf["waves_left"] = clampi(int(ceil(float(hold_need(diff)) / float(b.reinf["period"]))) + 1, 3, 5)
 	if objective == "retrieve" and mods.has("escape") and not mods.has("trap"):
 		budget *= 0.8      # the whole map is crossed twice, with the foes alive and awake on the way back
 	if objective == "retrieve" and mods.has("trap"):

@@ -45,7 +45,7 @@ static func list() -> Array:
 	L.append(SB.bolt("weak_point", "Weak Point", "divination", 1, 6, [Fx.st("marked", 3), Fx.st("weakened", 2)], "See exactly where it is soft."))
 	L.append(SB.buff("second_sight", "Second Sight", "divination", 2, [Fx.extra_move(3), Fx.reveal()], "Move with certainty, and see what hides."))
 	L.append(SB.bolt("piercing_gaze", "Piercing Gaze", "divination", 2, 7, [Fx.dmg(1, "psychic"), Fx.st("glowing", 3)], "A look that hurts, and leaves its mark in light."))
-	L.append(SB.burst("cassandra", "Cassandra's Curse", "divination", 3, 6, 2, [Fx.st("marked", 4), Fx.st("weakened", 3)], "Doom foretold for everyone nearby.", {"selective": true}))
+	L.append(SB.burst("cassandra", "Doomsayer's Curse", "divination", 3, 6, 2, [Fx.st("marked", 4), Fx.st("weakened", 3)], "Doom foretold for everyone nearby.", {"selective": true}))
 	L.append(SB.buff("fates_gambit", "Fate's Gambit", "divination", 4, [Fx.ward(2), Fx.extra_move(3)], "Step around the death you foresaw."))
 	L.append(SB.buff("foresight", "Foresight", "divination", 5, [Fx.extra_cast(3), Fx.restore(99, {"mode": "all", "school": "divination", "max": 4}), Fx.ward(2)], "The future is an open book."))
 	# ================================================================ TRANSMUTATION

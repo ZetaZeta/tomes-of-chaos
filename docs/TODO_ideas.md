@@ -30,7 +30,7 @@ Raised on 2026-11-18. Each item is to be discussed with the user before work sta
 ## Housekeeping
 - [ ] CI on GitHub that runs the spell audit and smoke test on every push.
 - [ ] Regenerate the spell classification report (docs copy is from 2026-10-22).
-- [ ] Rename remaining proper-name spells (e.g. Cassandra's Curse) if the user agrees.
+- [x] Renamed Cassandra's Curse to Doomsayer's Curse.
 
 ## Art (in progress)
 - Decided: openRPG tiles (floor, wall, water, lava, grass, no edge tiles) + Dungeon Crawl Stone Soup monsters. Edge/corner autotiling was tried and dropped.

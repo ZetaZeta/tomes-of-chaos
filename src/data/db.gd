@@ -233,6 +233,7 @@ static var STATUS := {
 	"evil_ward": {"nm": "Protection from Evil", "col": Color("fff0a0"), "d": "Undead and fiends cannot strike this creature in melee, and it cannot be charmed, dominated or terrified."},
 	"globe": {"nm": "Globe of Invulnerability", "col": Color("a0c0ff"), "d": "Spells of level 3 or lower cast by foes cannot affect anything within 2 squares of this creature. Spells cast from inside work normally."},
 	"dominated": {"bad": true, "mind": true, "nm": "Dominated", "col": Color("ff60a0"), "d": "Under the caster's direct control; acts at once, on the caster's turn."},
+	"aura_failure": {"nm": "Aura of Spell Failure", "col": Color("a0a0e0"), "aura": {"r": 2, "foe": [["fizzle", 1]]}, "d": "Foes within 2 tiles have half their spells fizzle while they stay near you."},
 	"aura_dread": {"nm": "Aura of Dread", "col": Color("d0c080"), "aura": {"r": 3, "foe": [["weakened", 1]]}, "d": "Foes within 3 tiles are weakened (their attacks do 1 less) while they stay near you."},
 	"aura_lethargy": {"nm": "Aura of Lethargy", "col": Color("d0c080"), "aura": {"r": 2, "foe": [["slowed", 1]]}, "d": "Foes within 2 tiles are slowed while they stay near you."},
 	"aura_clarity": {"nm": "Aura of Clarity", "col": Color("d0c080"), "aura": {"r": 4, "ally": [["sighted", 1], ["truesight", 1]]}, "d": "Allies within 4 tiles cannot be blinded and can target invisible creatures while they stay near you."},

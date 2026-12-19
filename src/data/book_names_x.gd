@@ -87,6 +87,12 @@ const AUDIENCES := ["Idiots", "Optimists", "the Lazy", "the Terminally Curious",
 
 const NUMBERS := ["Four", "Six", "Eight", "Ten", "Fifteen", "Thirty", "Sixty", "Three Hundred", "One Thousand", "Nineteen", "Eleven"]
 
+# alternative titles for the "X; or, Y" style
+const ALT_TITLES := ["The Apprentice's Folly", "A Wizard's Misfortune", "What the Candle Showed", "The Cellar Lessons", "How the Tower Fell",
+	"The Unlikely Student", "A Short Way With Dragons", "The Cautious Path", "Everything the Master Forgot", "Notes Towards a Better End",
+	"The Last Honest Spell", "Wisdom, Dearly Bought", "A Practical Disappointment", "What Was Learned Underground",
+	"The Quiet Method", "A Treatise Upon Trouble"]
+
 # subtitles, appended now and then.  By tier band: humble, middling, grand/ominous.
 const SUBS_LOW := ["Second Edition", "Now With Diagrams", "Mostly Correct", "Water Damage Notwithstanding", "Do Not Lend", "Property of Someone Else",
 	"Annotated by a Friend", "Pages Missing", "Some Assembly Required", "Probably Safe", "Revised, Slightly", "As Overheard", "A Rough Guide",
@@ -110,7 +116,7 @@ const WHO := ["the Unburied", "the Hooded Scribe", "Nobody in Particular", "a Di
 # extra title patterns: [id, min tier, max tier, template]; {P} invented name, {PL} place, {WHO} author
 const PATTERNS := [
 	["guide", 1, 3, "{O}'s Guide to {T}"],
-	["caution", 1, 3, "{T}: A Cautionary Tale"],
+	["caution", 1, 3, "{T} (A Cautionary Tale)"],
 	["howto", 1, 2, "How to Survive {T}"],
 	["faq", 1, 2, "Frequently Asked Questions About {T}"],
 	["pocket", 1, 2, "The Pocket {T}"],

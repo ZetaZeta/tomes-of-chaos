@@ -102,6 +102,7 @@ func _init() -> void:
 	test_blobs()
 	test_antimagic()
 	test_wards()
+	test_fail_aura_and_turning()
 	test_imp_ranged()
 	test_trap()
 	test_escape()
@@ -6710,3 +6711,24 @@ func test_escape() -> void:
 	b.check_end()
 	if b.result != "win":
 		issue("Returning to the circle with the book should win an escape mission (%s)" % b.result)
+
+func test_fail_aura_and_turning() -> void:
+	var b := _wx(["aura_of_spell_failure", "spell_turning"])
+	var pl: Entity = b.player
+	for e in b.board.units_of(Battle.ENEMY).duplicate():
+		b.remove_entity(e, "test")
+	var g := b.spawn_creature("goblin", Vector2i(pl.pos.x + 2, pl.pos.y), Battle.ENEMY, -1)
+	b.apply_status(pl, "aura_failure", 6, 1, null)
+	b.refresh_auras()
+	if not g.has_st("fizzle"):
+		issue("Aura of Spell Failure should make a foe within 2 tiles fizzle")
+	g.pos = Vector2i(pl.pos.x + 6, pl.pos.y)
+	b.refresh_auras()
+	if g.has_st("fizzle"):
+		issue("Aura of Spell Failure should end when the foe leaves")
+	# Spell Turning sends the next single-target hostile spell back
+	b.apply_status(pl, "reflect", 6, 1, null)
+	var hp0 := g.hp
+	SpellEngine.cast(b, g, DB.spells["magic_missile"], pl.pos)
+	if pl.has_st("reflect"):
+		issue("Spell Turning should be used up by a hostile single-target spell")

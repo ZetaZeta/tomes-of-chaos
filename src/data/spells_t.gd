@@ -34,7 +34,7 @@ static func list() -> Array:
 	L.append(SB.buff("penetrating_spell", "Penetrating Spell", "evocation", 3, [Fx.st("piercing", 6)], "Your next damaging spell ignores resistances, vulnerabilities and armour."))
 	L.append(SB.buff("spell_sponge", "Spell Sponge", "abjuration", 3, [Fx.st("spellsponge", 8)], "The next spell that would hurt you is soaked up and heals you instead."))
 	L.append(SB.ally("sponge_ward", "Sponge Ward", "abjuration", 4, 5, [Fx.st("spellsponge", 8)], "An ally soaks up the next hostile spell and is healed by it."))
-	L.append(SB.bolt("aura_of_spell_failure", "Aura of Spell Failure", "abjuration", 3, 5, [Fx.st("fizzle", 4)], "Half of a wizard's spells fizzle for a few turns."))
+	L.append(SB.buff("aura_of_spell_failure", "Aura of Spell Failure", "abjuration", 3, [Fx.self_st("aura_failure", 6, 1)], "A shimmering unease follows you: foes within two tiles find half their spells fizzling for as long as they stay near you. Lasts six turns."))
 	L.append(SB.burst("spell_failure_field", "Spell Failure Field", "abjuration", 4, 5, 2, [Fx.st("fizzle", 3, 1, "foe")], "Every enemy wizard in the field has its spells fizzle half the time."))
 	L.append(SB.sp("gas_cloud", "Gas Cloud", "alchemy", 3, "free", 5, "burst", 2, [Fx.obj("explosive_gas")], "A cloud of invisible-seeming gas. Harmless alone, but any fire sets the whole cloud off in a chain of blasts."))
 	L.append(SB.buff("null_aura", "Null Aura", "abjuration", 3, [Fx.st("spellproof", 3), Fx.st("silenced", 3)], "Complete resistance to hostile magic, at the price of casting nothing yourself while it lasts."))

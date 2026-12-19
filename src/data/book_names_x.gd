@@ -5,7 +5,7 @@ extends RefCounted
 const FORMS := {
 	1: ["Exercise Book", "Cram Notes", "Doodle Pad", "Hand-Me-Down", "Recipe Cards", "Beginner's Folio", "Pamphlet of Doubtful Value",
 		"Margin Scrawls", "Almanack Fragment", "Rough Draft", "Tract", "Sheaf of Notes", "Study Aid", "Scratch Pad"],
-	2: ["Herbal", "Bestiary", "Breviary", "Lectionary", "Primer Maior", "Reckoner", "Daybook", "Pattern Book", "Gloss", "Workbook of Method",
+	2: ["Herbal", "Bestiary", "Breviary", "Lectionary", "Primer Maior", "Reckoner", "Daybook", "Pattern Book", "Gloss", "Workbook",
 		"Traveller's Notes", "Sketchbook", "Quarto", "Memorandum", "Cookbook", "Field Notes", "Practitioner's Guide"],
 	3: ["Liturgy", "Psalter", "Octavo", "Orrery", "Commentary", "Miscellanea", "Pandect", "Method Folio", "Treatise Maior",
 		"Cartulary", "Ephemeris", "Inventory", "Manuscript", "Index Arcanum", "Palimpsest", "Hexaglot", "Divers Works"],
@@ -113,10 +113,43 @@ const PLACES := ["the Hollow Library", "the Drowned Abbey", "the Salt Archive", 
 const WHO := ["the Unburied", "the Hooded Scribe", "Nobody in Particular", "a Disgraced Archmage", "the Dead Librarian", "an Anxious Apprentice",
 	"a Very Old Cat", "the Last Monk", "a Reformed Lich", "Three Arguing Wizards", "a Sleepless Cartographer", "the Candle-Maker's Widow"]
 
+# Latinised words for the grimoire-style titles ("Ars Ignis", "Clavicula Mortis"), by theme; GENERIC_LATIN when there is none
+const LATIN := {
+	"fire": ["Ignis", "Flammae", "Cineris"], "cold": ["Glaciei", "Hiemis", "Frigoris"], "elec": ["Fulminis", "Tonitrui"],
+	"force": ["Virtutis", "Impetus"], "acid": ["Acidi", "Corrosionis"], "poison": ["Veneni", "Toxici"],
+	"necro": ["Mortis", "Sepulchri", "Umbrarum"], "holy": ["Lucis", "Gratiae", "Sanctitatis"], "summon": ["Vocationis", "Conjurationis"],
+	"heal": ["Sanationis", "Medicinae"], "move": ["Transitus", "Viarum"], "terrain": ["Terrae", "Lapidum"],
+	"hex": ["Maleficii", "Vinculorum"], "ward": ["Custodiae", "Sigillorum"]}
+const GENERIC_LATIN := ["Arcanorum", "Magiae", "Secretorum", "Artis", "Veritatis", "Mysteriorum"]
+# "translated from ..." for the title-page style
+const TONGUES := ["the Elvish", "the Old Tongue", "the Draconic", "the Infernal", "the Dwarvish", "the Sylvan", "the Abyssal", "a Lost Dialect",
+	"the Celestial", "the Hebrew Language", "the Original Gibberish"]
+
 # extra title patterns: [id, min tier, max tier, template]; {P} invented name, {PL} place, {WHO} author
 const PATTERNS := [
+	# after the old grimoires: Greater/Lesser/True/Little Keys, Latin titles, Sworn and Veritable books (Key of Solomon, Lemegeton,
+	# Grimorium Verum, Heptameron), and the long descriptive title pages of the 1600s ("wherein", "being", "together with")
+	["lesser", 1, 3, "The Lesser {F} of {T}"],
+	["greater", 4, 5, "The Greater {F} of {T}"],
+	["little", 1, 3, "The Little {F} of {T}"],
+	["true", 2, 5, "The True {F} of {T}"],
+	["veritable", 3, 5, "The Veritable {F} of {T}"],
+	["key", 3, 5, "The Key of {T}"],
+	["lkey", 2, 4, "The Lesser Key of {T}"],
+	["sworn", 4, 5, "The Sworn Book of {T}"],
+	["ars", 2, 5, "Ars {L}"],
+	["liber", 3, 5, "Liber {L}"],
+	["clav", 3, 5, "Clavicula {L}"],
+	["wherein", 3, 5, "{F} of {T}, Wherein Are Set Forth the Secrets of {T2}"],
+	["being", 2, 4, "{F} of {T}, Being a Complete Account of {T2}"],
+	["together", 2, 4, "{F} of {T}, Together With Observations on {T2}"],
+	["translated", 3, 5, "The {A} {F}, Translated From {LG}"],
+	["compleat", 2, 3, "The Compleat {F} of {T}"],
+	["papers", 2, 4, "From the Papers of {O}, on {T}"],
+	["days", 1, 2, "{T} in {N} Days"],
+	["book", 2, 5, "The Book of {T}"],
 	["guide", 1, 3, "{O}'s Guide to {T}"],
-	["caution", 1, 3, "{T} (A Cautionary Tale)"],
+	["caution", 1, 3, "{T}: A Cautionary Tale"],
 	["howto", 1, 2, "How to Survive {T}"],
 	["faq", 1, 2, "Frequently Asked Questions About {T}"],
 	["pocket", 1, 2, "The Pocket {T}"],

@@ -11,9 +11,9 @@ const FORMS := {
 	2: ["Handbook", "Folio", "Notebook", "Manual", "Pocket Guide", "Almanac", "Field Guide", "Journal", "Ledger", "Casebook",
 		"Miscellany", "Commonplace Book", "Practicum", "Vade Mecum", "Companion", "Digest", "Reader", "Workshop Notes"],
 	3: ["Codex", "Treatise", "Grimoire", "Compendium", "Lexicon", "Anthology", "Formulary", "Gazetteer", "Canon", "Concordance",
-		"Principia", "Dissertation", "Syllabus", "Collection", "Atlas", "Bestiary of Method", "Chronicle", "Register"],
+		"Principia", "Dissertation", "Syllabus", "Collection", "Atlas", "Bestiary", "Chronicle", "Register"],
 	4: ["Grand Codex", "Great Grimoire", "Tome", "Opus", "Archive", "Atlas Maior", "Summa", "Thesaurus", "Library", "Folio Maximum",
-		"Encyclopedia", "Testament", "Cyclopedia", "Heptateuch", "Reliquary of Method", "Great Work"],
+		"Encyclopedia", "Testament", "Cyclopedia", "Heptateuch", "Reliquary", "Great Work"],
 	5: ["Forbidden Tome", "Arcanum", "Apocrypha", "Black Grimoire", "Magnum Opus", "Last Testament", "Sealed Codex", "Unholy Folio",
 		"Grand Arcanum", "Book Without End", "Chained Tome", "Dread Compendium", "Lost Principia", "Final Word", "Oubliette Codex"],
 }
@@ -174,7 +174,7 @@ const PATTERNS := [
 	["idle", 1, 2, "Idle Thoughts on {T}"],
 	["practical", 1, 3, "Practical {T}"],
 	["advanced", 4, 5, "Advanced {T}"],
-	["comp", 2, 5, "{F} of {A} {T}"],
+	["comp", 2, 5, "{F}: {A} {T}"],
 	["ruin", 4, 5, "{T} and Ruin"],
 	["tale", 1, 3, "{a} {A} Little {F}"],
 ]
@@ -264,6 +264,7 @@ static func make(school: String, tier: int, tally: Dictionary, used: Dictionary,
 		nm = nm.replace("{F}", _pick(forms, rng)).replace("{T2}", t2).replace("{T}", t1).replace("{S}", stem)
 		nm = nm.replace("{A}", _pick(adj_pool, rng)).replace("{O}", owner).replace("{Z}", _pick(AUDIENCES + BookNamesX.AUDIENCES, rng))
 		nm = nm.replace("{N}", _pick(NUMBERS + BookNamesX.NUMBERS, rng))
+		nm = nm.replace("{L}", _pick(BookNamesX.LATIN.get(theme, BookNamesX.GENERIC_LATIN), rng)).replace("{LG}", _pick(BookNamesX.TONGUES, rng))
 		nm = nm.replace("{PL}", _pick(BookNamesX.PLACES, rng)).replace("{WHO}", _pick(BookNamesX.WHO, rng))
 		while nm.contains("{P}"):
 			var at := nm.find("{P}")
@@ -278,7 +279,7 @@ static func make(school: String, tier: int, tally: Dictionary, used: Dictionary,
 			continue
 		# now and then a subtitle (rare), set the way real books set theirs: in parentheses (editions, notes), after a comma,
 		# after a dash, as an "or, ..." alternative title, and only occasionally after a colon
-		if rng.randf() < 0.09 and not nm.contains(":"):
+		if rng.randf() < 0.09 and not nm.contains(":") and not nm.contains(",") and nm.length() < 40:
 			nm = _subtitled(nm, tier, rng)
 		return {"nm": nm, "tpl": pat[0]}
 	return {"nm": "%s of %s %d" % [FORMS[tier][0], DB.SCHOOLS[school].nm, used.size() + 1], "tpl": "of"}
